@@ -4,6 +4,7 @@ import "./globals.css";
 import { themeInitScript } from "@/lib/theme";
 import { ToastProvider } from "@/components/ui/Toast";
 import { TooltipProvider } from "@/components/ui/Data";
+import { QueryProvider } from "@/components/providers/QueryProvider";
 
 export const metadata: Metadata = {
   title: {
@@ -27,9 +28,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </Script>
       </head>
       <body>
-        <ToastProvider>
-          <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
-        </ToastProvider>
+        <QueryProvider>
+          <ToastProvider>
+            <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
+          </ToastProvider>
+        </QueryProvider>
       </body>
     </html>
   );
