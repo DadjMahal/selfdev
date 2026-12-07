@@ -1,6 +1,6 @@
 {
   "$comment": "Єдине джерело правди для дизайн-токенів. НЕ редагувати tokens.css вручну: python3 tools/sync_contracts.py",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "default_theme": "shadow",
   "theme_labels": {
     "shadow": "Тінь",
@@ -12,6 +12,7 @@
       "bg.surface": "#16151C",
       "bg.elevated": "#1E1C26",
       "bg.overlay": "#0A090DCC",
+      "bg.skeleton": "#24222D",
       "border.subtle": "#2A2733",
       "border.strong": "#3D394A",
       "border.control": "#6F6880",
@@ -33,6 +34,7 @@
       "bg.surface": "#FFFDF8",
       "bg.elevated": "#FFFFFF",
       "bg.overlay": "#1C1A2266",
+      "bg.skeleton": "#ECE5D7",
       "border.subtle": "#E4DCCD",
       "border.strong": "#CBBFAA",
       "border.control": "#8C8272",
@@ -310,7 +312,8 @@
     "sidebar-collapsed": "72px",
     "topbar": "56px",
     "content-max": "1200px",
-    "touch-target-min": "44px"
+    "touch-target-min": "44px",
+    "nav-item-compact": "36px"
   },
   "breakpoints": {
     "sm": "640px",
