@@ -33,6 +33,8 @@ Cormorant Garamond, Manrope, JetBrains Mono — файли `.woff2` (підмн�
 
 ## Playwright у Docker
 
-Окремий сервіс `e2e` у `docker-compose.yml` на образі `mcr.microsoft.com/playwright:v1.65.2-noble`
-(браузери вже в образі, нічого не завантажується під час запуску). `make e2e` і `make screens`
-виконують `docker compose --profile e2e run --rm e2e ...`, тому на хості Node не потрібен.
+Окремий сервіс `e2e` у `docker-compose.yml` збирається з `infra/docker/e2e/Dockerfile`: базовий образ
+`mcr.microsoft.com/playwright:v1.65.2-noble` (браузери вже в образі) плюс `pnpm` 10.34.9. Профіль `e2e`,
+тому `make up` його не піднімає. `make e2e` і `make screens` виконують
+`docker compose --profile e2e run --rm e2e ...`, тому на хості Node не потрібен. Перший запуск збирає
+образ: `make up-e2e`.

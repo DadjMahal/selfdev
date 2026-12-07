@@ -1,4 +1,4 @@
-# Згенеровано лідом. Знімки екранів (Playwright) та їх артефакт додає T-009.
+# Знімки екранів (Playwright) і артефакт `screens` — додано у T-009.
 name: CI
 "on":
   pull_request: {}
@@ -56,3 +56,72 @@ jobs:
         run: "pnpm test"
       - if: "steps.detect.outputs.present == 'true'"
         run: "pnpm build"
+  e2e:
+    name: "E2E"
+    runs-on: ubuntu-latest
+    needs:
+      - web
+    container:
+      image: "mcr.microsoft.com/playwright:v1.65.2-noble"
+      options: "--user 1001"
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      PLAYWRIGHT_BASE_URL: "http://localhost:3000"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: "pnpm"
+        run: "npm install -g pnpm@10.34.9"
+      - name: "Залежності"
+        run: "pnpm install --frozen-lockfile"
+      - name: "Збірка"
+        run: "pnpm build"
+      - name: "Сервер і димові тести"
+        run: |
+          nohup pnpm start --hostname 127.0.0.1 --port 3000 > /tmp/next.log 2>&1 &
+          for _ in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3000/today > /dev/null; then break; fi
+            sleep 2
+          done
+          if ! curl -sf http://127.0.0.1:3000/today > /dev/null; then cat /tmp/next.log; exit 1; fi
+          pnpm e2e
+  screens:
+    name: "Знімки екранів"
+    runs-on: ubuntu-latest
+    needs:
+      - web
+    container:
+      image: "mcr.microsoft.com/playwright:v1.65.2-noble"
+      options: "--user 1001"
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      PLAYWRIGHT_BASE_URL: "http://localhost:3000"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: "pnpm"
+        run: "npm install -g pnpm@10.34.9"
+      - name: "Залежності"
+        run: "pnpm install --frozen-lockfile"
+      - name: "Збірка"
+        run: "pnpm build"
+      - name: "Сервер і знімки"
+        run: |
+          nohup pnpm start --hostname 127.0.0.1 --port 3000 > /tmp/next.log 2>&1 &
+          for _ in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3000/today > /dev/null; then break; fi
+            sleep 2
+          done
+          if ! curl -sf http://127.0.0.1:3000/today > /dev/null; then cat /tmp/next.log; exit 1; fi
+          pnpm screens
+      - name: "Артефакт screens"
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: apps/web/.screens
+          if-no-files-found: error
+          retention-days: 30

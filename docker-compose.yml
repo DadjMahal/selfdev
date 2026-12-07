@@ -28,7 +28,11 @@ services:
   # Playwright: браузери вже в образі, тому `make e2e` і `make screens` не завантажують їх
   # і не потребують Node на хості. Запускається лише через профіль e2e (T-009).
   e2e:
-    image: "mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION:-1.65.2}-noble"
+    build:
+      context: "./infra/docker/e2e"
+      args:
+        PLAYWRIGHT_VERSION: "${PLAYWRIGHT_VERSION:-1.65.2}"
+        PNPM_VERSION: "${PNPM_VERSION:-10}"
     profiles:
       - e2e
     init: true

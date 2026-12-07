@@ -56,7 +56,7 @@ export function Topbar() {
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              aria-label={t.shell.profileMenu}
+              aria-label={`${t.shell.profileMenu}: ${t.common.initials}`}
               className="ml-1 inline-flex touch-target items-center justify-center rounded-full"
             >
               <Avatar initials={t.common.initials} label={t.shell.profile} />
