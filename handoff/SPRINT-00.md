@@ -44,7 +44,7 @@ https://selfdev.local) і проходить оформлену оболонку
 
 | Файл | Було | Стало | Чому |
 |---|---|---|---|
-| `docker-compose.yml` | лише сервіс `web` | додано сервіс `e2e` (профіль `e2e`, build із `infra/docker/e2e`, `user: HOST_UID:GID`, `PLAYWRIGHT_BASE_URL=http://web:3000`) | T-009: Playwright треба запускати в Docker, без Node на хості |
+| `docker-compose.yml` | лише сервіс `web` | додано сервіс `e2e` (профіль `e2e`, build із `infra/docker/e2e`, `user: HOST_UID:GID`, `PLAYWRIGHT_BASE_URL=http://web:3000`); `web` отримав `restart: unless-stopped` | T-009: Playwright треба запускати в Docker, без Node на хості; `restart` — машина спільна з іншими сесіями, випадковий docker stop не має класти застосунок |
 | `infra/docker/e2e/Dockerfile` (новий) | — | `mcr.microsoft.com/playwright:v1.65.2-noble` + `pnpm@10.34.9` | в образі Playwright немає pnpm, а `make e2e` викликає `pnpm` |
 | `Makefile` | `e2e`/`screens` викликали `pnpm` у контейнері `web` | викликають `docker compose --profile e2e run --rm e2e …`; додано цілі `up-e2e` (збірка образу) і `up-lan` (HTTPS-вхід) | у `web` немає браузерів, `pnpm e2e` там падав би; `up-lan` — вимога власника на https://selfdev.local |
 | `.github/workflows/ci.yml` | роботи `Контракти` і `Web` | додано `E2E` і `Знімки екранів` (контейнер Playwright, `pnpm install`, `pnpm build`, `pnpm start` + curl-очікування, `pnpm e2e`/`pnpm screens`), артефакт `screens` з `apps/web/.screens` (`if-no-files-found: error`) | T-009: e2e, знімки й артефакт у CI |
