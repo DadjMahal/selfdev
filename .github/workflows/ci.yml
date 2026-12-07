@@ -138,6 +138,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: screens
+          # .screens — прихований каталог, тому include-hidden-files обов'язковий
           path: apps/web/.screens
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
