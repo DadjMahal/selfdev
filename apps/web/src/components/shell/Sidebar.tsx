@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { ChevronLeft, ChevronRight, Map as MapIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/useT";
-import { registry } from "@/lib/registry";
+import { useRegistry } from "@/lib/registry-context";
 import { WorldSign, isWorldId } from "@/components/worlds/WorldSign";
 import { IconButton } from "@/components/ui/IconButton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/Data";
@@ -31,6 +31,7 @@ export function Sidebar() {
   const t = useT();
   const pathname = usePathname();
   const collapsed = React.useSyncExternalStore(subscribeSidebar, readCollapsed, () => false);
+  const registry = useRegistry();
 
   const toggle = () => {
     window.localStorage.setItem(STORAGE_KEY, readCollapsed() ? "0" : "1");

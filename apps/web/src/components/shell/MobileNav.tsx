@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { BookOpen, LayoutGrid, Menu, NotebookPen, Sparkles, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/useT";
-import { registry } from "@/lib/registry";
+import { useRegistry } from "@/lib/registry-context";
 import { WorldSign, isWorldId } from "@/components/worlds/WorldSign";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/Sheet";
 import { useShellUi } from "@/components/shell/ShellProvider";
@@ -21,6 +21,7 @@ export function MobileNav() {
   const t = useT();
   const pathname = usePathname();
   const { openCapture } = useShellUi();
+  const registry = useRegistry();
   const [menuOpen, setMenuOpen] = React.useState(false);
 
   return (

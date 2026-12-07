@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/useT";
-import { registry } from "@/lib/registry";
+import { useRegistry } from "@/lib/registry-context";
 import { WorldSign, isWorldId } from "@/components/worlds/WorldSign";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
@@ -21,6 +21,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   const router = useRouter();
   const pathname = usePathname();
   const { toast } = useToast();
+  const registry = useRegistry();
   const [query, setQuery] = React.useState("");
   const [active, setActive] = React.useState(0);
 
@@ -34,7 +35,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
         route: module.route,
         world: module.world,
       })),
-    [],
+    [registry],
   );
 
   const actionItems = React.useMemo<Item[]>(

@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight } from "lucide-react";
-import { registry } from "@/lib/registry";
+import { useRegistry } from "@/lib/registry-context";
 import { useT } from "@/i18n/useT";
 
 export function Breadcrumbs() {
   const t = useT();
   const pathname = usePathname();
+  const registry = useRegistry();
   const entry = registry.moduleByRoute(pathname);
   const world = entry ? registry.worldById(entry.world) : undefined;
 

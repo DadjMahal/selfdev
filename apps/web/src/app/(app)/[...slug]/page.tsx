@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { registry } from "@/lib/registry";
 import { PageHeader } from "@/components/patterns/PageHeader";
+import { ModulePreview } from "@/components/patterns/ModulePreview";
 import { WorldSign, isWorldId } from "@/components/worlds/WorldSign";
 import { Badge } from "@/components/ui/Badge";
 import { getDictionary } from "@/i18n";
@@ -37,12 +38,12 @@ export default async function ModulePage({ params }: RouteParams) {
         title={entry.title_uk}
         description={entry.purpose_uk}
         actions={
-          <Badge tone="neutral">
+          <Badge tone="accent">
             {t.preview.interfaceSprint}: {entry.ui_sprint}
           </Badge>
         }
       />
-      <p className="text-sm text-fg-secondary">{t.preview.comingSoon}</p>
+      <ModulePreview entry={entry} />
     </div>
   );
 }
