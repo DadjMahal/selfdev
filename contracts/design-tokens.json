@@ -1,0 +1,321 @@
+{
+  "$comment": "Єдине джерело правди для дизайн-токенів. НЕ редагувати tokens.css вручну: python3 tools/sync_contracts.py",
+  "version": "0.1.0",
+  "default_theme": "shadow",
+  "theme_labels": {
+    "shadow": "Тінь",
+    "light": "Світло"
+  },
+  "themes": {
+    "shadow": {
+      "bg.base": "#0E0D12",
+      "bg.surface": "#16151C",
+      "bg.elevated": "#1E1C26",
+      "bg.overlay": "#0A090DCC",
+      "border.subtle": "#2A2733",
+      "border.strong": "#3D394A",
+      "border.control": "#6F6880",
+      "text.primary": "#EDE8DF",
+      "text.secondary": "#B5AEA3",
+      "text.muted": "#8F8999",
+      "accent.primary": "#C9A96A",
+      "accent.primary-hover": "#E0C388",
+      "accent.on-primary": "#16130C",
+      "accent.violet": "#9C8BD0",
+      "accent.moon": "#9DB4C0",
+      "state.success": "#7FB69A",
+      "state.warning": "#D9A55B",
+      "state.danger": "#E08377",
+      "state.info": "#7FA6C9"
+    },
+    "light": {
+      "bg.base": "#F6F1E8",
+      "bg.surface": "#FFFDF8",
+      "bg.elevated": "#FFFFFF",
+      "bg.overlay": "#1C1A2266",
+      "border.subtle": "#E4DCCD",
+      "border.strong": "#CBBFAA",
+      "border.control": "#8C8272",
+      "text.primary": "#1C1A22",
+      "text.secondary": "#4A4553",
+      "text.muted": "#6B6573",
+      "accent.primary": "#7A5C22",
+      "accent.primary-hover": "#644A18",
+      "accent.on-primary": "#FFFDF8",
+      "accent.violet": "#5B4A96",
+      "accent.moon": "#3F6272",
+      "state.success": "#2F7355",
+      "state.warning": "#85560F",
+      "state.danger": "#A8443A",
+      "state.info": "#2F6190"
+    }
+  },
+  "contrast_requirements": [
+    {
+      "fg": "text.primary",
+      "bg": "bg.base",
+      "min": 7.0
+    },
+    {
+      "fg": "text.secondary",
+      "bg": "bg.base",
+      "min": 4.5
+    },
+    {
+      "fg": "text.muted",
+      "bg": "bg.base",
+      "min": 4.5
+    },
+    {
+      "fg": "accent.primary",
+      "bg": "bg.base",
+      "min": 4.5
+    },
+    {
+      "fg": "accent.violet",
+      "bg": "bg.base",
+      "min": 4.5
+    },
+    {
+      "fg": "accent.moon",
+      "bg": "bg.base",
+      "min": 4.5
+    },
+    {
+      "fg": "border.control",
+      "bg": "bg.base",
+      "min": 3.0
+    },
+    {
+      "fg": "state.success",
+      "bg": "bg.base",
+      "min": 4.5
+    },
+    {
+      "fg": "state.warning",
+      "bg": "bg.base",
+      "min": 4.5
+    },
+    {
+      "fg": "state.danger",
+      "bg": "bg.base",
+      "min": 4.5
+    },
+    {
+      "fg": "state.info",
+      "bg": "bg.base",
+      "min": 4.5
+    },
+    {
+      "fg": "text.primary",
+      "bg": "bg.surface",
+      "min": 7.0
+    },
+    {
+      "fg": "text.secondary",
+      "bg": "bg.surface",
+      "min": 4.5
+    },
+    {
+      "fg": "text.muted",
+      "bg": "bg.surface",
+      "min": 4.5
+    },
+    {
+      "fg": "accent.primary",
+      "bg": "bg.surface",
+      "min": 4.5
+    },
+    {
+      "fg": "accent.violet",
+      "bg": "bg.surface",
+      "min": 4.5
+    },
+    {
+      "fg": "accent.moon",
+      "bg": "bg.surface",
+      "min": 4.5
+    },
+    {
+      "fg": "border.control",
+      "bg": "bg.surface",
+      "min": 3.0
+    },
+    {
+      "fg": "state.success",
+      "bg": "bg.surface",
+      "min": 4.5
+    },
+    {
+      "fg": "state.warning",
+      "bg": "bg.surface",
+      "min": 4.5
+    },
+    {
+      "fg": "state.danger",
+      "bg": "bg.surface",
+      "min": 4.5
+    },
+    {
+      "fg": "state.info",
+      "bg": "bg.surface",
+      "min": 4.5
+    },
+    {
+      "fg": "text.primary",
+      "bg": "bg.elevated",
+      "min": 7.0
+    },
+    {
+      "fg": "text.secondary",
+      "bg": "bg.elevated",
+      "min": 4.5
+    },
+    {
+      "fg": "text.muted",
+      "bg": "bg.elevated",
+      "min": 4.5
+    },
+    {
+      "fg": "accent.primary",
+      "bg": "bg.elevated",
+      "min": 4.5
+    },
+    {
+      "fg": "accent.violet",
+      "bg": "bg.elevated",
+      "min": 4.5
+    },
+    {
+      "fg": "accent.moon",
+      "bg": "bg.elevated",
+      "min": 4.5
+    },
+    {
+      "fg": "border.control",
+      "bg": "bg.elevated",
+      "min": 3.0
+    },
+    {
+      "fg": "state.success",
+      "bg": "bg.elevated",
+      "min": 4.5
+    },
+    {
+      "fg": "state.warning",
+      "bg": "bg.elevated",
+      "min": 4.5
+    },
+    {
+      "fg": "state.danger",
+      "bg": "bg.elevated",
+      "min": 4.5
+    },
+    {
+      "fg": "state.info",
+      "bg": "bg.elevated",
+      "min": 4.5
+    },
+    {
+      "fg": "accent.on-primary",
+      "bg": "accent.primary",
+      "min": 4.5
+    },
+    {
+      "fg": "accent.on-primary",
+      "bg": "accent.primary-hover",
+      "min": 4.5
+    }
+  ],
+  "typography": {
+    "font.display": {
+      "family": "Cormorant Garamond",
+      "fallback": "Georgia, 'Times New Roman', serif",
+      "use": "заголовки сторінок, цитати, числа-акценти",
+      "subsets": [
+        "latin",
+        "cyrillic",
+        "cyrillic-ext"
+      ]
+    },
+    "font.ui": {
+      "family": "Manrope",
+      "fallback": "system-ui, -apple-system, 'Segoe UI', sans-serif",
+      "use": "інтерфейс, основний текст",
+      "subsets": [
+        "latin",
+        "cyrillic",
+        "cyrillic-ext"
+      ]
+    },
+    "font.mono": {
+      "family": "JetBrains Mono",
+      "fallback": "ui-monospace, 'SFMono-Regular', monospace",
+      "use": "ідентифікатори, код, технічні значення",
+      "subsets": [
+        "latin",
+        "cyrillic"
+      ]
+    },
+    "scale": {
+      "xs": "0.75rem",
+      "sm": "0.875rem",
+      "base": "1rem",
+      "lg": "1.125rem",
+      "xl": "1.375rem",
+      "2xl": "1.75rem",
+      "3xl": "2.25rem",
+      "4xl": "3rem"
+    },
+    "line": {
+      "tight": "1.15",
+      "snug": "1.35",
+      "body": "1.6"
+    },
+    "measure": "68ch"
+  },
+  "space": {
+    "0": "0",
+    "1": "0.25rem",
+    "2": "0.5rem",
+    "3": "0.75rem",
+    "4": "1rem",
+    "5": "1.5rem",
+    "6": "2rem",
+    "7": "3rem",
+    "8": "4rem",
+    "9": "6rem"
+  },
+  "radius": {
+    "sm": "6px",
+    "md": "10px",
+    "lg": "16px",
+    "xl": "24px",
+    "full": "9999px"
+  },
+  "shadow": {
+    "sm": "0 1px 2px rgb(0 0 0 / 0.25)",
+    "md": "0 8px 24px rgb(0 0 0 / 0.28)",
+    "glow": "0 0 0 1px var(--ms-accent-primary), 0 0 24px rgb(201 169 106 / 0.18)"
+  },
+  "motion": {
+    "fast": "120ms",
+    "base": "200ms",
+    "slow": "320ms",
+    "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+    "reduced_motion": "усі анімації вимикаються при prefers-reduced-motion: reduce"
+  },
+  "layout": {
+    "sidebar": "272px",
+    "sidebar-collapsed": "72px",
+    "topbar": "56px",
+    "content-max": "1200px",
+    "touch-target-min": "44px"
+  },
+  "breakpoints": {
+    "sm": "640px",
+    "md": "768px",
+    "lg": "1024px",
+    "xl": "1280px"
+  }
+}

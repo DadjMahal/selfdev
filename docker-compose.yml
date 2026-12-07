@@ -1,0 +1,26 @@
+# Локальна розробка (Ubuntu + Docker). Бекенд-сервіси (api, postgres, redis, сховище, пошта) додасть лід окремим патчем на етапі B0.
+name: mizh-svitamy
+services:
+  web:
+    build:
+      context: "./infra/docker/web"
+      args:
+        NODE_VERSION: "${NODE_VERSION:-24}"
+        PNPM_VERSION: "${PNPM_VERSION:-10}"
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    working_dir: "/repo"
+    init: true
+    volumes:
+      - ".:/repo"
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    environment:
+      HOME: "/tmp/home"
+      NEXT_TELEMETRY_DISABLED: "1"
+      npm_config_store_dir: "/repo/.pnpm-store"
+      NEXT_PUBLIC_REAL_MODULES: "${NEXT_PUBLIC_REAL_MODULES:-}"
+      NEXT_PUBLIC_API_BASE_URL: "${NEXT_PUBLIC_API_BASE_URL:-/api/v1}"
+    command:
+      - sh
+      - "-c"
+      - "if [ -f apps/web/package.json ]; then pnpm --dir apps/web install && exec pnpm --dir apps/web dev --hostname 0.0.0.0; else echo 'apps/web ще не створено: виконайте T-003 (make shell)'; exec sleep infinity; fi"

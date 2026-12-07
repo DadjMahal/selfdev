@@ -1,0 +1,58 @@
+# Згенеровано лідом. Знімки екранів (Playwright) та їх артефакт додає T-009.
+name: CI
+"on":
+  pull_request: {}
+  push:
+    branches:
+      - main
+concurrency:
+  group: "ci-${{ github.ref }}"
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  contracts:
+    name: "Контракти"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: "Валідація контрактів"
+        run: "python3 tools/validate_contracts.py"
+      - name: "Синхронізація похідних файлів"
+        run: "python3 tools/sync_contracts.py --check"
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - id: detect
+        name: "Чи існує apps/web"
+        working-directory: "."
+        run: |
+          if [ -f apps/web/package.json ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+      - if: "steps.detect.outputs.present == 'true'"
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: apps/web/package.json
+      - if: "steps.detect.outputs.present == 'true'"
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: apps/web/.nvmrc
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - if: "steps.detect.outputs.present == 'true'"
+        run: "pnpm install --frozen-lockfile"
+      - if: "steps.detect.outputs.present == 'true'"
+        run: "pnpm lint"
+      - if: "steps.detect.outputs.present == 'true'"
+        run: "pnpm typecheck"
+      - if: "steps.detect.outputs.present == 'true'"
+        run: "pnpm test"
+      - if: "steps.detect.outputs.present == 'true'"
+        run: "pnpm build"
