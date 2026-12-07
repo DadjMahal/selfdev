@@ -1,6 +1,7 @@
 // Єдина точка HTTP-доступу. Компоненти та хуки НЕ викликають fetch напряму.
 
 import { baseUrl, type ApiModule } from "./config";
+import { getDictionary } from "@/i18n";
 
 /** RFC 9457 problem details (див. contracts/openapi.json → Problem). */
 export interface Problem {
@@ -60,7 +61,7 @@ export async function api<T>(module: ApiModule, path: string, init: ApiInit = {}
   if (!res.ok) {
     const fallback: Problem = {
       type: "about:blank",
-      title: res.statusText || "Помилка запиту",
+      title: res.statusText || getDictionary().errors.apiTitle,
       status: res.status,
     };
     throw new ApiError(res.status, (data as Problem | undefined) ?? fallback);

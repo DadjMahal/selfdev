@@ -59,7 +59,7 @@ export function Topbar() {
               aria-label={t.shell.profileMenu}
               className="ml-1 inline-flex touch-target items-center justify-center rounded-full"
             >
-              <Avatar initials="МС" label={t.shell.profile} />
+              <Avatar initials={t.common.initials} label={t.shell.profile} />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">

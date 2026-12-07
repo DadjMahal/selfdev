@@ -97,6 +97,6 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
 
 export function useShellUi(): ShellUi {
   const context = React.useContext(ShellUiContext);
-  if (!context) throw new Error("useShellUi має бути всередині ShellProvider");
+  if (!context) throw new Error("useShellUi must be used within ShellProvider");
   return context;
 }

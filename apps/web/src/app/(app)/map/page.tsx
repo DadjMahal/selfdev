@@ -8,7 +8,9 @@ import { Badge } from "@/components/ui/Badge";
 import { WorldSign, isWorldId } from "@/components/worlds/WorldSign";
 import { getDictionary } from "@/i18n";
 
-export const metadata: Metadata = { title: "Карта світів" };
+export function generateMetadata(): Metadata {
+  return { title: getDictionary().map.title };
+}
 
 export default function MapPage() {
   const t = getDictionary();

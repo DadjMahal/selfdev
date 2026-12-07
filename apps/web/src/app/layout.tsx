@@ -5,13 +5,16 @@ import { themeInitScript } from "@/lib/theme";
 import { ToastProvider } from "@/components/ui/Toast";
 import { TooltipProvider } from "@/components/ui/Data";
 import { QueryProvider } from "@/components/providers/QueryProvider";
+import { getDictionary } from "@/i18n";
+
+const dictionary = getDictionary();
 
 export const metadata: Metadata = {
   title: {
-    default: "Між світами",
-    template: "%s · Між світами",
+    default: dictionary.common.appName,
+    template: `%s · ${dictionary.common.appName}`,
   },
-  description: "Персональна платформа саморозвитку, знань, творчості та спільноти.",
+  description: dictionary.common.appDescription,
 };
 
 export const viewport = {

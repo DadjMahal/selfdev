@@ -98,6 +98,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
 export function useToast(): ToastContextValue {
   const context = React.useContext(ToastContext);
-  if (!context) throw new Error("useToast має бути всередині ToastProvider");
+  if (!context) throw new Error("useToast must be used within ToastProvider");
   return context;
 }
