@@ -1,6 +1,6 @@
 # Handoff · SPRINT-00
 
-- **Гілка:** `sprint-00/foundation` · **PR:** https://github.com/DadjMahal/selfdev/pull/1 · **Останній коміт:** `ad9c789`
+- **Гілка:** `sprint-00/foundation` · **PR:** https://github.com/DadjMahal/selfdev/pull/1 · **Останній коміт із кодом:**  (далі — лише документація)`ad9c789`
 - **Дата:** 2026-12-07
 
 ## Підсумок одним абзацом
