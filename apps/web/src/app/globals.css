@@ -1,0 +1,10 @@
+@import "../contracts/tokens.css";
+@import "tailwindcss";
+
+@layer base {
+  html {
+    font-family: var(--ms-font-ui);
+    background-color: var(--ms-bg-base);
+    color: var(--ms-text-primary);
+  }
+}
