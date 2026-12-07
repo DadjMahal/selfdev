@@ -3,14 +3,18 @@ DC = docker compose
 DC_E2E = docker compose --profile e2e
 WEB = $(DC) exec web pnpm --dir apps/web
 
-.PHONY: up up-e2e down logs shell contracts lint typecheck test build e2e screens check review-bundle
+.PHONY: up up-lan up-e2e down logs shell contracts lint typecheck test build e2e screens check review-bundle
 
 up: ## Запустити середовище розробки (http://localhost:3000)
 	@test -f .env || cp .env.example .env
 	$(DC) up -d --build
 
-up-e2e: ## Додатково підготувати образ Playwright (потрібно для make e2e / make screens)
-	$(DC_E2E) pull e2e
+up-e2e: ## Зібрати образ Playwright (потрібно для make e2e / make screens)
+	$(DC_E2E) build e2e
+
+up-lan: ## Локальний HTTPS-вхід https://selfdev.local (Caddy із внутрішнім CA)
+	@test -f .env || cp .env.example .env
+	$(DC) -f docker-compose.yml -f docker-compose.lan.yml up -d --build
 
 down: ## Зупинити
 	$(DC) down

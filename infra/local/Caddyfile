@@ -1,0 +1,21 @@
+# Локальний HTTPS-вхід для розробки: https://selfdev.local → web:3000.
+# Сертифікат видає внутрішній CA Caddy (tls internal). Щоб браузер не сварився,
+# кореневий сертифікат додається в довірені (див. handoff/SPRINT-00.md).
+{
+	auto_https disable_redirects
+}
+
+selfdev.local {
+	tls internal
+	encode gzip zstd
+	reverse_proxy web:3000
+}
+
+# MEME OS (Sprint 01) — added by the meme-os session, 2026-12-07.
+# The app is served by the meme-os compose stack on http://web:8000; this container reaches it through
+# the extra docker network attachment created by  (alias memeos-web).
+memeos.local {
+	tls internal
+	encode gzip zstd
+	reverse_proxy memeos-web:8000
+}

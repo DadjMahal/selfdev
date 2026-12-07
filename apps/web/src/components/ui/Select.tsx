@@ -6,6 +6,10 @@ import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const Select = SelectPrimitive.Root;
+/**
+ * Radix показує текст обраного пункту з children, а не з реєстру пунктів,
+ * тому підпис передається явно: <SelectValue>{label}</SelectValue>.
+ */
 export const SelectValue = SelectPrimitive.Value;
 
 export function SelectTrigger({

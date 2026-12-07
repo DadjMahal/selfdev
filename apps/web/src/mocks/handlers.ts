@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { uk as ukErrors } from "zod/locales";
 import type { components } from "@/contracts/api";
 import { db as defaultDb, hydrateGoal, hydrateHabit, newId, nowIso, type MockDb } from "./db";
 import type { Scenario } from "./scenarios";
@@ -26,6 +27,9 @@ export interface MockResponse {
   status: number;
   body?: unknown;
 }
+
+// Повідомлення валідації українською, як і решта тексту інтерфейсу.
+z.config(ukErrors());
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Очікується дата у форматі YYYY-MM-DD");
 const visibility = z.enum(["private", "workspace", "shared", "public"]);

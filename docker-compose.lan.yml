@@ -1,0 +1,20 @@
+# Додатковий шар для локального доступу через HTTPS (https://selfdev.local).
+# Запуск:  make up-lan
+# Разом із профілем e2e (Playwright):  make up-lan && make screens
+services:
+  caddy:
+    image: "caddy:2-alpine"
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - "./infra/local/Caddyfile:/etc/caddy/Caddyfile:ro"
+      - "caddy-data:/data"
+      - "caddy-config:/config"
+    depends_on:
+      - web
+
+volumes:
+  caddy-data:
+  caddy-config:
