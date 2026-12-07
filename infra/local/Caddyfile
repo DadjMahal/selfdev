@@ -19,3 +19,12 @@ memeos.local {
 	encode gzip zstd
 	reverse_proxy memeos-web:8000
 }
+
+# Muster Web (додано сесією Muster, 2026-12-07) → https://muster.local
+# Фронтенд Muster публікується на хості як 3001 (порт 3000 тут зайнятий mizh-svitamy-web),
+# тому Caddy ходить до нього через host.docker.internal:3001 (див. extra_hosts у compose).
+muster.local {
+	tls internal
+	encode gzip zstd
+	reverse_proxy host.docker.internal:3001
+}
