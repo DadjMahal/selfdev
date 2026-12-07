@@ -1,0 +1,96 @@
+/* ЗГЕНЕРОВАНО з contracts/design-tokens.json. Не редагувати. python3 tools/sync_contracts.py */
+
+:root {
+  --ms-font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --ms-font-ui: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ms-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --ms-text-xs: 0.75rem;
+  --ms-text-sm: 0.875rem;
+  --ms-text-base: 1rem;
+  --ms-text-lg: 1.125rem;
+  --ms-text-xl: 1.375rem;
+  --ms-text-2xl: 1.75rem;
+  --ms-text-3xl: 2.25rem;
+  --ms-text-4xl: 3rem;
+  --ms-leading-tight: 1.15;
+  --ms-leading-snug: 1.35;
+  --ms-leading-body: 1.6;
+  --ms-measure: 68ch;
+  --ms-space-0: 0;
+  --ms-space-1: 0.25rem;
+  --ms-space-2: 0.5rem;
+  --ms-space-3: 0.75rem;
+  --ms-space-4: 1rem;
+  --ms-space-5: 1.5rem;
+  --ms-space-6: 2rem;
+  --ms-space-7: 3rem;
+  --ms-space-8: 4rem;
+  --ms-space-9: 6rem;
+  --ms-radius-sm: 6px;
+  --ms-radius-md: 10px;
+  --ms-radius-lg: 16px;
+  --ms-radius-xl: 24px;
+  --ms-radius-full: 9999px;
+  --ms-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.25);
+  --ms-shadow-md: 0 8px 24px rgb(0 0 0 / 0.28);
+  --ms-shadow-glow: 0 0 0 1px var(--ms-accent-primary), 0 0 24px rgb(201 169 106 / 0.18);
+  --ms-layout-sidebar: 272px;
+  --ms-layout-sidebar-collapsed: 72px;
+  --ms-layout-topbar: 56px;
+  --ms-layout-content-max: 1200px;
+  --ms-layout-touch-target-min: 44px;
+  --ms-motion-fast: 120ms;
+  --ms-motion-base: 200ms;
+  --ms-motion-slow: 320ms;
+  --ms-motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root, [data-theme="shadow"] {
+  --ms-bg-base: #0E0D12;
+  --ms-bg-surface: #16151C;
+  --ms-bg-elevated: #1E1C26;
+  --ms-bg-overlay: #0A090DCC;
+  --ms-border-subtle: #2A2733;
+  --ms-border-strong: #3D394A;
+  --ms-border-control: #6F6880;
+  --ms-text-primary: #EDE8DF;
+  --ms-text-secondary: #B5AEA3;
+  --ms-text-muted: #8F8999;
+  --ms-accent-primary: #C9A96A;
+  --ms-accent-primary-hover: #E0C388;
+  --ms-accent-on-primary: #16130C;
+  --ms-accent-violet: #9C8BD0;
+  --ms-accent-moon: #9DB4C0;
+  --ms-state-success: #7FB69A;
+  --ms-state-warning: #D9A55B;
+  --ms-state-danger: #E08377;
+  --ms-state-info: #7FA6C9;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --ms-bg-base: #F6F1E8;
+  --ms-bg-surface: #FFFDF8;
+  --ms-bg-elevated: #FFFFFF;
+  --ms-bg-overlay: #1C1A2266;
+  --ms-border-subtle: #E4DCCD;
+  --ms-border-strong: #CBBFAA;
+  --ms-border-control: #8C8272;
+  --ms-text-primary: #1C1A22;
+  --ms-text-secondary: #4A4553;
+  --ms-text-muted: #6B6573;
+  --ms-accent-primary: #7A5C22;
+  --ms-accent-primary-hover: #644A18;
+  --ms-accent-on-primary: #FFFDF8;
+  --ms-accent-violet: #5B4A96;
+  --ms-accent-moon: #3F6272;
+  --ms-state-success: #2F7355;
+  --ms-state-warning: #85560F;
+  --ms-state-danger: #A8443A;
+  --ms-state-info: #2F6190;
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --ms-motion-fast: 0ms; --ms-motion-base: 0ms; --ms-motion-slow: 0ms; }
+}

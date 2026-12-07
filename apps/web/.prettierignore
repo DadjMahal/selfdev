@@ -1,0 +1,9 @@
+# Згенеровані файли — не форматувати (див. T-003)
+src/contracts/
+.next/
+node_modules/
+test-results/
+playwright-report/
+.screens/
+pnpm-lock.yaml
+coverage/

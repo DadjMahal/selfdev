@@ -1,0 +1,493 @@
+{
+  "version": "0.1.0",
+  "$comment": "ТЗ §7.10 описує один ланцюжок статусів. Тут він розділений на чотири машини станів для різних сутностей, пов'язаних через походження (provenance). actors: user | ai | system",
+  "invariants_uk": [
+    "Жоден шлях до published не існує без події approve, яку може виконати лише user (принцип 10 ТЗ)",
+    "Будь-яка зміна тексту після approve повертає матеріал у draft і потребує нового погодження",
+    "Запис щоденника стає джерелом лише через явну дію user (share_to_inbox)"
+  ],
+  "machines": {
+    "source_material": {
+      "initial": "uploaded",
+      "states": [
+        "uploaded",
+        "analyzing",
+        "analyzed",
+        "analysis_failed",
+        "archived"
+      ],
+      "transitions": [
+        {
+          "event": "start_analysis",
+          "from": "uploaded",
+          "to": "analyzing",
+          "actors": [
+            "system",
+            "user"
+          ]
+        },
+        {
+          "event": "analysis_done",
+          "from": "analyzing",
+          "to": "analyzed",
+          "actors": [
+            "system"
+          ]
+        },
+        {
+          "event": "analysis_error",
+          "from": "analyzing",
+          "to": "analysis_failed",
+          "actors": [
+            "system"
+          ]
+        },
+        {
+          "event": "retry",
+          "from": "analysis_failed",
+          "to": "analyzing",
+          "actors": [
+            "user",
+            "system"
+          ]
+        },
+        {
+          "event": "reanalyze",
+          "from": "analyzed",
+          "to": "analyzing",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "archive",
+          "from": "analyzed",
+          "to": "archived",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "archive",
+          "from": "analysis_failed",
+          "to": "archived",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "archive",
+          "from": "uploaded",
+          "to": "archived",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "restore",
+          "from": "archived",
+          "to": "uploaded",
+          "actors": [
+            "user"
+          ]
+        }
+      ]
+    },
+    "idea": {
+      "initial": "proposed",
+      "states": [
+        "proposed",
+        "accepted",
+        "rejected",
+        "planned",
+        "archived"
+      ],
+      "transitions": [
+        {
+          "event": "accept",
+          "from": "proposed",
+          "to": "accepted",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "reject",
+          "from": "proposed",
+          "to": "rejected",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "reconsider",
+          "from": "rejected",
+          "to": "proposed",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "plan",
+          "from": "accepted",
+          "to": "planned",
+          "actors": [
+            "user",
+            "ai"
+          ],
+          "note_uk": "AI може запропонувати місце в плані; сам план затверджує user"
+        },
+        {
+          "event": "unplan",
+          "from": "planned",
+          "to": "accepted",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "archive",
+          "from": "accepted",
+          "to": "archived",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "archive",
+          "from": "planned",
+          "to": "archived",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "archive",
+          "from": "rejected",
+          "to": "archived",
+          "actors": [
+            "user"
+          ]
+        }
+      ]
+    },
+    "plan": {
+      "initial": "proposed",
+      "$comment": "Спільна машина для стратегії та контент-плану",
+      "states": [
+        "proposed",
+        "revising",
+        "approved",
+        "active",
+        "completed",
+        "archived"
+      ],
+      "transitions": [
+        {
+          "event": "request_changes",
+          "from": "proposed",
+          "to": "revising",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "regenerate",
+          "from": "revising",
+          "to": "proposed",
+          "actors": [
+            "ai",
+            "user"
+          ]
+        },
+        {
+          "event": "approve",
+          "from": "proposed",
+          "to": "approved",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "activate",
+          "from": "approved",
+          "to": "active",
+          "actors": [
+            "user",
+            "system"
+          ]
+        },
+        {
+          "event": "complete",
+          "from": "active",
+          "to": "completed",
+          "actors": [
+            "user",
+            "system"
+          ]
+        },
+        {
+          "event": "revise",
+          "from": "active",
+          "to": "revising",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "archive",
+          "from": "proposed",
+          "to": "archived",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "archive",
+          "from": "approved",
+          "to": "archived",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "archive",
+          "from": "completed",
+          "to": "archived",
+          "actors": [
+            "user"
+          ]
+        }
+      ]
+    },
+    "content_item": {
+      "initial": "in_production",
+      "states": [
+        "in_production",
+        "draft",
+        "in_review",
+        "changes_requested",
+        "approved",
+        "ready_to_publish",
+        "scheduled",
+        "publishing",
+        "manual_handoff",
+        "published",
+        "failed",
+        "archived"
+      ],
+      "transitions": [
+        {
+          "event": "produce",
+          "from": "in_production",
+          "to": "draft",
+          "actors": [
+            "ai",
+            "user"
+          ]
+        },
+        {
+          "event": "submit",
+          "from": "draft",
+          "to": "in_review",
+          "actors": [
+            "user",
+            "ai"
+          ],
+          "note_uk": "AI може подати чернетку на розгляд, але не погодити"
+        },
+        {
+          "event": "request_changes",
+          "from": "in_review",
+          "to": "changes_requested",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "rework",
+          "from": "changes_requested",
+          "to": "draft",
+          "actors": [
+            "user",
+            "ai"
+          ]
+        },
+        {
+          "event": "approve",
+          "from": "in_review",
+          "to": "approved",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "edit",
+          "from": "approved",
+          "to": "draft",
+          "actors": [
+            "user",
+            "ai"
+          ],
+          "note_uk": "Зміна після погодження скасовує погодження"
+        },
+        {
+          "event": "mark_ready",
+          "from": "approved",
+          "to": "ready_to_publish",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "edit",
+          "from": "ready_to_publish",
+          "to": "draft",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "schedule",
+          "from": "ready_to_publish",
+          "to": "scheduled",
+          "actors": [
+            "user"
+          ],
+          "requires_confirmation": true
+        },
+        {
+          "event": "unschedule",
+          "from": "scheduled",
+          "to": "ready_to_publish",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "publish_now",
+          "from": "ready_to_publish",
+          "to": "publishing",
+          "actors": [
+            "user"
+          ],
+          "requires_confirmation": true
+        },
+        {
+          "event": "due",
+          "from": "scheduled",
+          "to": "publishing",
+          "actors": [
+            "system"
+          ]
+        },
+        {
+          "event": "published",
+          "from": "publishing",
+          "to": "published",
+          "actors": [
+            "system"
+          ]
+        },
+        {
+          "event": "publish_error",
+          "from": "publishing",
+          "to": "failed",
+          "actors": [
+            "system"
+          ]
+        },
+        {
+          "event": "retry",
+          "from": "failed",
+          "to": "ready_to_publish",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "handoff",
+          "from": "ready_to_publish",
+          "to": "manual_handoff",
+          "actors": [
+            "user"
+          ],
+          "note_uk": "Платформа без API-публікації: система видає набір для ручної публікації"
+        },
+        {
+          "event": "confirm_manual",
+          "from": "manual_handoff",
+          "to": "published",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "cancel_handoff",
+          "from": "manual_handoff",
+          "to": "ready_to_publish",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "archive",
+          "from": "draft",
+          "to": "archived",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "archive",
+          "from": "published",
+          "to": "archived",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "archive",
+          "from": "failed",
+          "to": "archived",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "archive",
+          "from": "in_production",
+          "to": "archived",
+          "actors": [
+            "user"
+          ]
+        },
+        {
+          "event": "restore",
+          "from": "archived",
+          "to": "draft",
+          "actors": [
+            "user"
+          ]
+        }
+      ]
+    }
+  },
+  "tz_status_mapping": {
+    "Source Material": "source_material.uploaded",
+    "Analyzing": "source_material.analyzing",
+    "Analyzed": "source_material.analyzed",
+    "Idea": "idea.proposed",
+    "Strategy Proposed": "plan.proposed",
+    "Plan Proposed": "plan.proposed",
+    "In Production": "content_item.in_production",
+    "Draft": "content_item.draft",
+    "In Review": "content_item.in_review",
+    "Approved": "content_item.approved",
+    "Ready to Publish": "content_item.ready_to_publish",
+    "Scheduled": "content_item.scheduled",
+    "Published": "content_item.published",
+    "Failed": "content_item.failed",
+    "Archived": "content_item.archived"
+  }
+}

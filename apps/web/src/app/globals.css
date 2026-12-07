@@ -1,0 +1,170 @@
+@import "tailwindcss";
+@import "../contracts/tokens.css";
+@import "../styles/fonts.css";
+
+/*
+ * Прив'язка токенів (--ms-*) до теми Tailwind і до семантичних змінних примітивів.
+ * Класи на кшталт bg-canvas, text-fg, border-line беруть значення звідси, тому тема
+ * перемикається атрибутом data-theme на <html> без жодних правил у компонентах.
+ * Назви кольорів обрані так, щоб не збігатися з ключами типографіки (--text-*):
+ * інакше клас text-base читався б як колір, а не як розмір шрифту.
+ */
+@theme inline {
+  --color-canvas: var(--ms-bg-base);
+  --color-surface: var(--ms-bg-surface);
+  --color-elevated: var(--ms-bg-elevated);
+  --color-overlay: var(--ms-bg-overlay);
+
+  --color-fg: var(--ms-text-primary);
+  --color-fg-secondary: var(--ms-text-secondary);
+  --color-fg-muted: var(--ms-text-muted);
+
+  --color-line: var(--ms-border-subtle);
+  --color-line-strong: var(--ms-border-strong);
+  --color-line-control: var(--ms-border-control);
+
+  --color-accent: var(--ms-accent-primary);
+  --color-accent-hover: var(--ms-accent-primary-hover);
+  --color-on-accent: var(--ms-accent-on-primary);
+  --color-violet: var(--ms-accent-violet);
+  --color-moon: var(--ms-accent-moon);
+
+  --color-success: var(--ms-state-success);
+  --color-warning: var(--ms-state-warning);
+  --color-danger: var(--ms-state-danger);
+  --color-info: var(--ms-state-info);
+
+  --font-display: var(--ms-font-display);
+  --font-ui: var(--ms-font-ui);
+  --font-mono: var(--ms-font-mono);
+
+  --text-xs: var(--ms-text-xs);
+  --text-sm: var(--ms-text-sm);
+  --text-base: var(--ms-text-base);
+  --text-lg: var(--ms-text-lg);
+  --text-xl: var(--ms-text-xl);
+  --text-2xl: var(--ms-text-2xl);
+  --text-3xl: var(--ms-text-3xl);
+  --text-4xl: var(--ms-text-4xl);
+
+  --leading-tight: var(--ms-leading-tight);
+  --leading-snug: var(--ms-leading-snug);
+  --leading-body: var(--ms-leading-body);
+
+  --spacing-0: var(--ms-space-0);
+  --spacing-1: var(--ms-space-1);
+  --spacing-2: var(--ms-space-2);
+  --spacing-3: var(--ms-space-3);
+  --spacing-4: var(--ms-space-4);
+  --spacing-5: var(--ms-space-5);
+  --spacing-6: var(--ms-space-6);
+  --spacing-7: var(--ms-space-7);
+  --spacing-8: var(--ms-space-8);
+  --spacing-9: var(--ms-space-9);
+
+  --radius-sm: var(--ms-radius-sm);
+  --radius-md: var(--ms-radius-md);
+  --radius-lg: var(--ms-radius-lg);
+  --radius-xl: var(--ms-radius-xl);
+  --radius-full: var(--ms-radius-full);
+
+  --shadow-sm: var(--ms-shadow-sm);
+  --shadow-md: var(--ms-shadow-md);
+  --shadow-glow: var(--ms-shadow-glow);
+
+  --ease-ms: var(--ms-motion-ease);
+  --animate-fade-in: fade-in var(--ms-motion-base) var(--ms-motion-ease);
+  --animate-slide-in: slide-in var(--ms-motion-base) var(--ms-motion-ease);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--ms-space-1));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--ms-bg-base);
+    color: var(--ms-text-primary);
+    font-family: var(--ms-font-ui);
+    font-size: var(--ms-text-base);
+    line-height: var(--ms-leading-body);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--ms-bg-base);
+    color: var(--ms-text-primary);
+  }
+
+  ::selection {
+    background-color: var(--ms-accent-primary);
+    color: var(--ms-accent-on-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ms-accent-primary);
+    outline-offset: 2px;
+    border-radius: var(--ms-radius-sm);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Розміри каркаса з токенів (щоб не писати довільні px у компонентах). */
+@layer components {
+  .shell-sidebar {
+    width: var(--ms-layout-sidebar);
+  }
+  .shell-sidebar-collapsed {
+    width: var(--ms-layout-sidebar-collapsed);
+  }
+  .shell-topbar {
+    height: var(--ms-layout-topbar);
+  }
+  .shell-content {
+    max-width: var(--ms-layout-content-max);
+  }
+  .measure {
+    max-width: var(--ms-measure);
+  }
+  .touch-target {
+    min-width: var(--ms-layout-touch-target-min);
+    min-height: var(--ms-layout-touch-target-min);
+  }
+}

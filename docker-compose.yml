@@ -7,6 +7,9 @@ services:
       args:
         NODE_VERSION: "${NODE_VERSION:-24}"
         PNPM_VERSION: "${PNPM_VERSION:-10}"
+    # Машина спільна з іншими проєктами: випадковий `docker stop`/`compose down` чужої
+    # сесії не має лишати застосунок лежати.
+    restart: unless-stopped
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     working_dir: "/repo"
     init: true
@@ -24,3 +27,26 @@ services:
       - sh
       - "-c"
       - "if [ -f apps/web/package.json ]; then pnpm --dir apps/web install && exec pnpm --dir apps/web dev --hostname 0.0.0.0; else echo 'apps/web ще не створено: виконайте T-003 (make shell)'; exec sleep infinity; fi"
+
+  # Playwright: браузери вже в образі, тому `make e2e` і `make screens` не завантажують їх
+  # і не потребують Node на хості. Запускається лише через профіль e2e (T-009).
+  e2e:
+    build:
+      context: "./infra/docker/e2e"
+      args:
+        PLAYWRIGHT_VERSION: "${PLAYWRIGHT_VERSION:-1.65.2}"
+        PNPM_VERSION: "${PNPM_VERSION:-10}"
+    profiles:
+      - e2e
+    init: true
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    working_dir: "/repo"
+    volumes:
+      - ".:/repo"
+    environment:
+      HOME: "/tmp/home"
+      NEXT_TELEMETRY_DISABLED: "1"
+      CI: "1"
+      PLAYWRIGHT_BASE_URL: "http://web:3000"
+    depends_on:
+      - web

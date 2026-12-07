@@ -1,0 +1,84 @@
+import { expect, test } from "@playwright/test";
+import { allRoutes, loadRegistry } from "./registry";
+
+const registry = loadRegistry();
+
+test("корінь перенаправляє на /today", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/today$/);
+});
+
+test.describe("димовий тест кожного маршруту реєстру", () => {
+  for (const { route, title } of allRoutes()) {
+    test(`${route} відкривається, h1 правильний, консоль чиста`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+      });
+      page.on("pageerror", (error) => errors.push(String(error)));
+
+      const response = await page.goto(route, { waitUntil: "networkidle" });
+      expect(response?.status(), `статус відповіді для ${route}`).toBe(200);
+
+      await expect(page.locator("h1")).toHaveText(title);
+      expect(errors, `помилки в консолі на ${route}`).toEqual([]);
+    });
+  }
+});
+
+test("невідомий шлях віддає 404 з оформленою сторінкою", async ({ page }) => {
+  const response = await page.goto("/nema-takoho-modulia");
+  expect(response?.status()).toBe(404);
+  await expect(page.locator("h1")).toHaveText("Сторінку не знайдено");
+});
+
+test("бічна панель веде на всі модулі реєстру", async ({ page }) => {
+  await page.goto("/today", { waitUntil: "networkidle" });
+  const hrefs = await page.$$eval("aside nav a", (links) =>
+    links.map((link) => new URL(link.getAttribute("href") ?? "", link.baseURI).pathname),
+  );
+  for (const entry of registry.modules) {
+    expect(hrefs, `пункт меню для ${entry.route}`).toContain(entry.route);
+  }
+});
+
+test("командна палітра: Ctrl+K, пошук модуля, Esc і повернення фокуса", async ({ page }) => {
+  await page.goto("/today", { waitUntil: "networkidle" });
+
+  const search = page.getByRole("button", { name: "Пошук і команди" }).first();
+  await search.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(search).toBeFocused();
+
+  await page.keyboard.press("Control+k");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.type("Центр агентів");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/ai\/agents$/);
+});
+
+test("перемикач теми зберігає вибір між перезавантаженнями", async ({ page }) => {
+  await page.goto("/today", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /Тема/ }).click();
+  await page.getByRole("menuitemradio", { name: "Світло" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});
+
+test("на 390px немає горизонтальної прокрутки й видно нижню панель", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const route of ["/today", "/map", "/design", "/ai/agents"]) {
+    await page.goto(route, { waitUntil: "networkidle" });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, `горизонтальна прокрутка на ${route}`).toBeLessThanOrEqual(1);
+  }
+  await expect(page.getByRole("navigation", { name: "Головна навігація" })).toBeVisible();
+});
