@@ -1,5 +1,8 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import "./globals.css";
+import { themeInitScript } from "@/lib/theme";
+import { ToastProvider } from "@/components/ui/Toast";
+import { TooltipProvider } from "@/components/ui/Data";
 
 export const metadata: Metadata = {
   title: {
@@ -9,19 +12,22 @@ export const metadata: Metadata = {
   description: "Персональна платформа саморозвитку, знань, творчості та спільноти.",
 };
 
-export const viewport: Viewport = {
+export const viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0E0D12" },
-    { media: "(prefers-color-scheme: light)", color: "#F6F1E8" },
-  ],
-};
+} as const;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="uk" data-theme="shadow">
-      <body>{children}</body>
+    <html lang="uk" data-theme="shadow" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body>
+        <ToastProvider>
+          <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
+        </ToastProvider>
+      </body>
     </html>
   );
 }
