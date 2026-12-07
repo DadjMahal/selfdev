@@ -8,6 +8,9 @@ services:
     ports:
       - "80:80"
       - "443:443"
+    # щоб Caddy бачив сервіси, опубліковані на хості (фронтенд Muster на :3001)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - "./infra/local/Caddyfile:/etc/caddy/Caddyfile:ro"
       - "caddy-data:/data"
