@@ -70,10 +70,18 @@ jobs:
     env:
       PLAYWRIGHT_BASE_URL: "http://localhost:3000"
       NEXT_TELEMETRY_DISABLED: "1"
+      HOME: "/tmp/home"
+      PNPM_HOME: "/tmp/pnpm-home"
     steps:
       - uses: actions/checkout@v4
       - name: "pnpm"
-        run: "npm install -g pnpm@10.34.9"
+        run: |
+          mkdir -p "$PNPM_HOME" "$HOME"
+          npm config set prefix "$PNPM_HOME"
+          npm install -g pnpm@10.34.9
+          echo "$PNPM_HOME/bin" >> "$GITHUB_PATH"
+      - name: "Версія pnpm"
+        run: pnpm --version
       - name: "Залежності"
         run: "pnpm install --frozen-lockfile"
       - name: "Збірка"
@@ -101,10 +109,18 @@ jobs:
     env:
       PLAYWRIGHT_BASE_URL: "http://localhost:3000"
       NEXT_TELEMETRY_DISABLED: "1"
+      HOME: "/tmp/home"
+      PNPM_HOME: "/tmp/pnpm-home"
     steps:
       - uses: actions/checkout@v4
       - name: "pnpm"
-        run: "npm install -g pnpm@10.34.9"
+        run: |
+          mkdir -p "$PNPM_HOME" "$HOME"
+          npm config set prefix "$PNPM_HOME"
+          npm install -g pnpm@10.34.9
+          echo "$PNPM_HOME/bin" >> "$GITHUB_PATH"
+      - name: "Версія pnpm"
+        run: pnpm --version
       - name: "Залежності"
         run: "pnpm install --frozen-lockfile"
       - name: "Збірка"
