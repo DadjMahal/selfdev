@@ -38,3 +38,18 @@ Cormorant Garamond, Manrope, JetBrains Mono — файли `.woff2` (підмн�
 тому `make up` його не піднімає. `make e2e` і `make screens` виконують
 `docker compose --profile e2e run --rm e2e ...`, тому на хості Node не потрібен. Перший запуск збирає
 образ: `make up-e2e`.
+
+## HTTPS локально (спільний edge, поза цим репозиторієм)
+
+Порти 80/443 на машині належать спільному проксі `~/projects/_edge` (проєкт compose `edge`,
+Caddy), а не цьому стеку: у репозиторії немає і не має бути сервісу `caddy`. Кожен проєкт лише
+публікує свій порт і додає vhost у `~/projects/_edge/sites/<домен>.caddy`.
+
+| Застосунок | Порт | Vhost |
+|---|---|---|
+| Між світами (цей репо) | 3000 (`WEB_PORT`) | `selfdev.local` |
+| Muster Web | 3001 (`MUSTER_PORT`) | `muster.local` |
+| MEME OS | 8000 | `memeos.local` |
+
+`make up` → http://localhost:3000. `make up-lan` → додатково піднімає спільний edge і дає
+https://selfdev.local. Правила співіснування: `~/projects/_edge/TEAM-RULES.md`.

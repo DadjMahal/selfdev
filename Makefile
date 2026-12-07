@@ -2,6 +2,8 @@
 DC = docker compose
 DC_E2E = docker compose --profile e2e
 WEB = $(DC) exec web pnpm --dir apps/web
+# Спільний HTTPS-вхід для всіх локальних проєктів; порти 80/443 належать йому, не цьому стеку.
+EDGE ?= $(HOME)/projects/_edge
 
 .PHONY: up up-lan up-e2e down logs shell contracts lint typecheck test build e2e screens check review-bundle
 
@@ -12,9 +14,11 @@ up: ## Запустити середовище розробки (http://localhos
 up-e2e: ## Зібрати образ Playwright (потрібно для make e2e / make screens)
 	$(DC_E2E) build e2e
 
-up-lan: ## Локальний HTTPS-вхід https://selfdev.local (Caddy із внутрішнім CA)
-	@test -f .env || cp .env.example .env
-	$(DC) -f docker-compose.yml -f docker-compose.lan.yml up -d --build
+up-lan: ## Локальний HTTPS https://selfdev.local через спільний edge-проксі (~/projects/_edge)
+	@test -x "$(EDGE)/edge.sh" || (echo "Спільний edge не знайдено: $(EDGE) — див. $(EDGE)/TEAM-RULES.md"; exit 1)
+	$(DC) up -d --build
+	$(EDGE)/edge.sh up
+	@echo "Відкрий https://selfdev.local (hosts: 127.0.0.1 selfdev.local)"
 
 down: ## Зупинити
 	$(DC) down
