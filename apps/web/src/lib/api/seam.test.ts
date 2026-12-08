@@ -10,6 +10,8 @@ import { join, relative } from "node:path";
 const SRC = join(process.cwd(), "src");
 const ALLOWED = [
   "lib/api/client.ts",
+  // Службова адреса поза контрактом (скидання демо-даних), T-109.
+  "lib/api/dev.ts",
   "app/mock-api/v1/[[...path]]/route.ts",
   "mocks/",
 ];

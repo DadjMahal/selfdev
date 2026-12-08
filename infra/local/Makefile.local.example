@@ -1,0 +1,16 @@
+# Приклад локальних цілей для конкретної машини.
+# Скопіюйте у корінь репозиторію як Makefile.local (файл у .gitignore) і поправте шляхи.
+#
+# EDGE — тека зі спільним HTTPS-проксі (Caddy), якщо ви ним користуєтесь.
+# Ціль up-lan піднімає застосунок і проксі, щоб відкривати сайт за іменем, а не за портом.
+
+EDGE ?= $(HOME)/projects/local-proxy
+LOCAL_DOMAIN ?= app.local
+
+.PHONY: up-lan
+
+up-lan: ## Застосунок + локальний HTTPS-проксі (файл поза репозиторієм)
+	@test -x "$(EDGE)/edge.sh" || (echo "Немає проксі: $(EDGE)"; exit 1)
+	$(MAKE) up
+	$(EDGE)/edge.sh up
+	@echo "Відкрий https://$(LOCAL_DOMAIN)"

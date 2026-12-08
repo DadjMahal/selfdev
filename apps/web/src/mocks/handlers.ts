@@ -772,6 +772,17 @@ export function handleMockApi(request: MockRequest, store: MockDb = defaultDb): 
   const today = todayFor(store.me.timezone, now);
 
   try {
+    if (scenario === "error-write" && method !== "GET") {
+      return {
+        status: 500,
+        body: problem(
+          500,
+          "Демо-збій запису",
+          "Увімкнено сценарій error-write: читання працює, зміни повертають помилку",
+        ),
+      };
+    }
+
     if (scenario === "error") {
       return {
         status: 500,

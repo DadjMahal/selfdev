@@ -18,6 +18,7 @@ import { Breadcrumbs } from "@/components/shell/Breadcrumbs";
 import { useShellUi } from "@/components/shell/ShellProvider";
 import { useRegistry } from "@/lib/registry-context";
 import { usePageTitle } from "@/lib/page-title";
+import { DemoBadge, DemoSection } from "@/components/shell/DemoPanel";
 
 export function Topbar() {
   const t = useT();
@@ -43,6 +44,7 @@ export function Topbar() {
         <span className="min-w-0 truncate text-sm font-medium text-fg" data-testid="topbar-title">
           {title}
         </span>
+        <DemoBadge />
       </div>
 
       <div className="hidden min-w-0 flex-1 items-center gap-2 md:flex">
@@ -111,6 +113,7 @@ export function Topbar() {
               {t.shell.aiPanel}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
+            {process.env.NEXT_PUBLIC_DEV_TOOLS === "1" ? <DemoSection /> : null}
             <DropdownMenuItem disabled>
               <LogOut aria-hidden="true" className="size-4" strokeWidth={1.5} />
               {t.shell.signOut}

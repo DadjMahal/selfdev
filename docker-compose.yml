@@ -28,6 +28,42 @@ services:
       - "-c"
       - "if [ -f apps/web/package.json ]; then pnpm --dir apps/web install && exec pnpm --dir apps/web dev --hostname 0.0.0.0; else echo 'apps/web ще не створено: виконайте T-003 (make shell)'; exec sleep infinity; fi"
 
+  # Production-збирання для перевірок і показу (T-108): той самий код, окремий порт
+  # і окрема тека .next-prod, щоб не заважати dev-серверу.
+  web-prod:
+    build:
+      context: "./infra/docker/web"
+      args:
+        NODE_VERSION: "${NODE_VERSION:-24}"
+        PNPM_VERSION: "${PNPM_VERSION:-10}"
+    profiles:
+      - prod
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    working_dir: "/repo"
+    init: true
+    volumes:
+      - ".:/repo"
+    ports:
+      - "${WEB_PROD_PORT:-3100}:3100"
+    environment:
+      HOME: "/tmp/home"
+      NEXT_TELEMETRY_DISABLED: "1"
+      npm_config_store_dir: "/repo/.pnpm-store"
+      NEXT_DIST_DIR: ".next-prod"
+      PORT: "3100"
+      NEXT_PUBLIC_REAL_MODULES: "${NEXT_PUBLIC_REAL_MODULES:-}"
+      NEXT_PUBLIC_API_BASE_URL: "${NEXT_PUBLIC_API_BASE_URL:-/api/v1}"
+      NEXT_PUBLIC_DEV_TOOLS: "${NEXT_PUBLIC_DEV_TOOLS:-0}"
+    command:
+      - sh
+      - "-c"
+      - "pnpm --dir apps/web install && pnpm --dir apps/web build && exec pnpm --dir apps/web start --port 3100 --hostname 0.0.0.0"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+
   # Playwright: браузери вже в образі, тому `make e2e` і `make screens` не завантажують їх
   # і не потребують Node на хості. Запускається лише через профіль e2e (T-009).
   e2e:
@@ -47,6 +83,7 @@ services:
       HOME: "/tmp/home"
       NEXT_TELEMETRY_DISABLED: "1"
       CI: "1"
-      PLAYWRIGHT_BASE_URL: "http://web:3000"
+      PLAYWRIGHT_BASE_URL: "http://web-prod:3100"
     depends_on:
-      - web
+      web-prod:
+        condition: service_healthy

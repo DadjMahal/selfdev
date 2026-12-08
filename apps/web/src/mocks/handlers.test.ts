@@ -10,7 +10,7 @@ function call(
   options: {
     query?: Record<string, string>;
     body?: unknown;
-    scenario?: "default" | "empty" | "error" | "slow";
+    scenario?: "default" | "empty" | "error" | "error-write" | "slow";
     now?: Date;
   } = {},
 ): MockResponse {
@@ -569,5 +569,27 @@ describe("час у моках (R-03)", () => {
       call("GET", "/journal/entries", { query: { limit: "5" }, now: new Date("2026-12-20T09:00:00Z") }),
     );
     expect(later.map((entry) => entry.entry_date)).toEqual(before.map((entry) => entry.entry_date));
+  });
+});
+
+describe("сценарій error-write (T-109)", () => {
+  it("читання працює, а зміни повертають 500", () => {
+    const list = call("GET", "/journal/entries", { scenario: "error-write" });
+    expect(list.status).toBe(200);
+
+    const create = call("POST", "/journal/entries", {
+      scenario: "error-write",
+      body: { body_md: "Текст, який не має загубитися", entry_date: "2026-12-07" },
+    });
+    expect(create.status).toBe(500);
+    const problem = create.body as { title: string };
+    expect(problem.title).toBeTruthy();
+  });
+
+  it("після вимкнення сценарію запис створюється", () => {
+    const create = call("POST", "/journal/entries", {
+      body: { body_md: "Текст", entry_date: "2026-12-07" },
+    });
+    expect(create.status).toBe(201);
   });
 });

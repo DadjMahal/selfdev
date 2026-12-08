@@ -39,17 +39,28 @@ Cormorant Garamond, Manrope, JetBrains Mono — файли `.woff2` (підмн�
 `docker compose --profile e2e run --rm e2e ...`, тому на хості Node не потрібен. Перший запуск збирає
 образ: `make up-e2e`.
 
-## HTTPS локально (спільний edge, поза цим репозиторієм)
+## HTTPS локально (поза цим репозиторієм)
 
-Порти 80/443 на машині належать спільному проксі `~/projects/_edge` (проєкт compose `edge`,
-Caddy), а не цьому стеку: у репозиторії немає і не має бути сервісу `caddy`. Кожен проєкт лише
-публікує свій порт і додає vhost у `~/projects/_edge/sites/<домен>.caddy`.
+Репозиторій не містить жодного імені хоста чи шляху конкретної машини. Локальний HTTPS
+робиться так:
 
-| Застосунок | Порт | Vhost |
-|---|---|---|
-| Між світами (цей репо) | 3000 (`WEB_PORT`) | `selfdev.local` |
-| Muster Web | 3001 (`MUSTER_PORT`) | `muster.local` |
-| MEME OS | 8000 | `memeos.local` |
+1. `cp .env.example .env` і за потреби змініть `WEB_PORT`.
+2. `cp infra/local/Makefile.local.example Makefile.local` — файл у `.gitignore`, тому
+   локальні цілі не потрапляють у репозиторій.
+3. У `Makefile.local` задайте `EDGE` (тека зі спільним HTTPS-проксі на Caddy) і `LOCAL_DOMAIN`,
+   додайте відповідний vhost у проксі.
+4. `make up` → http://localhost:3000; `make up-lan` (з `Makefile.local`) → за вашим доменом.
 
-`make up` → http://localhost:3000. `make up-lan` → додатково піднімає спільний edge і дає
-https://selfdev.local. Правила співіснування: `~/projects/_edge/TEAM-RULES.md`.
+Dev-сервер приймає запити лише з хостів зі списку `DEV_ALLOWED_ORIGINS` (`.env`): без цього
+в Docker ламається гідратація й HMR. Типово `localhost,127.0.0.1,web`.
+
+## Службові адреси моку (поза контрактом)
+
+| Адреса | Навіщо |
+|---|---|
+| `POST /mock-api/__dev/reset` | скидає демо-дані до початкових (кнопка «Скинути демо-дані») |
+
+Сценарії `GET /mock-api/v1/*` задаються cookie `mock-scenario` або заголовком `x-mock-scenario`:
+`empty`, `error`, `error-write` (читання працює, записи падають), `slow`. Керований час —
+cookie `mock-now` або заголовок `x-mock-now` з ISO-датою; усе обчислюється в `Me.timezone` (D-019).
+Доступ до демо-панелі — `NEXT_PUBLIC_DEV_TOOLS=1` (розділ «Службове» в меню профілю).
