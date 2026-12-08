@@ -54,6 +54,9 @@ export const uk = {
     navJournal: "Щоденник",
     navGrowth: "Розвиток",
     navMap: "Карта світів",
+    expandAll: "Розгорнути всі",
+    collapseAll: "Згорнути всі",
+    scrollHint: "Прокрутіть список світів",
   },
   palette: {
     title: "Командна палітра",

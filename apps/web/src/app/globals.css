@@ -168,3 +168,25 @@
     min-height: var(--ms-layout-touch-target-min);
   }
 }
+
+/* Пункт навігації: 44 px на дотикових ширинах, 36 px токеном на екранах із мишею (D-023). */
+.shell-nav-item {
+  min-height: 44px;
+}
+
+@media (min-width: 1024px) {
+  .shell-nav-item {
+    min-height: var(--ms-layout-nav-item-compact);
+  }
+}
+
+/* Видима підказка прокрутки зверху й знизу списку світів. */
+.shell-nav-scroll {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    black 12px,
+    black calc(100% - 12px),
+    transparent 100%
+  );
+}

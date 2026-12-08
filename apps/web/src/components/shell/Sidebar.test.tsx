@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import * as React from "react";
 import { createRegistry, type Module, type RegistrySource, type World } from "@/lib/registry";
 import { RegistryProvider } from "@/lib/registry-context";
@@ -75,5 +75,55 @@ describe("бічна панель", () => {
       "page",
     );
     expect(screen.getByRole("link", { name: /Сьогодні/ })).not.toHaveAttribute("aria-current");
+  });
+});
+
+describe("згортання світів (T-103)", () => {
+  const extended = createRegistry({
+    ...source,
+    modules: [
+      module("today", "/today", "Сьогодні"),
+      module("journal", "/journal", "Щоденник"),
+      module("atlas", "/knowledge/atlas", "Атлас", "knowledge"),
+    ],
+  });
+
+  it("заголовок світу має aria-expanded і згортає список", async () => {
+    window.localStorage.clear();
+    const { Sidebar } = await import("@/components/shell/Sidebar");
+    render(
+      <RegistryProvider value={extended}>
+        <Sidebar />
+      </RegistryProvider>,
+    );
+
+    const header = screen.getByRole("button", { name: "Я" });
+    expect(header).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: /Щоденник/ })).toBeInTheDocument();
+
+    await act(async () => header.click());
+    expect(screen.getByRole("button", { name: "Я" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("link", { name: /Щоденник/ })).toBeNull();
+  });
+
+  it("«Розгорнути всі» показує модулі всіх світів, «Згорнути всі» ховає", async () => {
+    window.localStorage.clear();
+    const { Sidebar } = await import("@/components/shell/Sidebar");
+    render(
+      <RegistryProvider value={extended}>
+        <Sidebar />
+      </RegistryProvider>,
+    );
+
+    // Типово розгорнутий лише світ поточної сторінки.
+    expect(screen.queryByRole("link", { name: /Атлас/ })).toBeNull();
+
+    await act(async () => screen.getByRole("button", { name: /Розгорнути всі/ }).click());
+    expect(await screen.findByRole("link", { name: /Атлас/ })).toBeInTheDocument();
+
+    await act(async () => screen.getByRole("button", { name: /Згорнути всі/ }).click());
+    expect(screen.queryByRole("link", { name: /Атлас/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Щоденник/ })).toBeNull();
+    window.localStorage.clear();
   });
 });
