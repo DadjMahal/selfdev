@@ -63,6 +63,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 40
+      start_period: 360s
 
   # Playwright: браузери вже в образі, тому `make e2e` і `make screens` не завантажують їх
   # і не потребують Node на хості. Запускається лише через профіль e2e (T-009).
