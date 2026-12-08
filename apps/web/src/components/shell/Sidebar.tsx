@@ -32,6 +32,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const collapsed = React.useSyncExternalStore(subscribeSidebar, readCollapsed, () => false);
   const registry = useRegistry();
+  const activeModule = registry.moduleForPath(pathname);
 
   const toggle = () => {
     window.localStorage.setItem(STORAGE_KEY, readCollapsed() ? "0" : "1");
@@ -93,7 +94,7 @@ export function Sidebar() {
                 </div>
                 <ul className="flex flex-col gap-0.5">
                   {modules.map((module) => {
-                    const active = pathname === module.route;
+                    const active = activeModule?.id === module.id;
                     const link = (
                       <Link
                         href={module.route}

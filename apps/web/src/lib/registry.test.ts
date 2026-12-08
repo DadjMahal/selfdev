@@ -86,3 +86,43 @@ describe("реєстр модулів", () => {
     expect(registry.modules.every((entry) => entry.route.startsWith("/"))).toBe(true);
   });
 });
+
+
+// Спільний реєстр із реальних контрактів: перевіряємо вкладені маршрути на ньому.
+const shared = createRegistry({
+  worlds,
+  modules: [
+    module({ id: "today", route: "/today", world: "self" }),
+    module({ id: "journal", route: "/journal", world: "self" }),
+    module({ id: "growth", route: "/growth", world: "self" }),
+    module({ id: "knowledge", route: "/knowledge", world: "knowledge" }),
+    module({ id: "atlas", route: "/knowledge/atlas", world: "knowledge" }),
+  ],
+  ui_sprints: { F1: "Світ «Я»" },
+  backend_stages: { B1: "«Я»: щоденник" },
+});
+
+describe("moduleForPath: вкладені маршрути (R-09)", () => {
+  it("бере найдовший маршрут, що є префіксом шляху", () => {
+    expect(shared.moduleForPath("/knowledge/atlas/x")?.id).toBe("atlas");
+    expect(shared.moduleForPath("/knowledge/atlas")?.id).toBe("atlas");
+    expect(shared.moduleForPath("/knowledge/x")?.id).toBe("knowledge");
+    expect(shared.moduleForPath("/knowledge")?.id).toBe("knowledge");
+  });
+
+  it("не приймає сусідній шлях за префікс", () => {
+    expect(shared.moduleForPath("/journalx")).toBeUndefined();
+    expect(shared.moduleForPath("/growthx/habits")).toBeUndefined();
+  });
+
+  it("кінцевий слеш не заважає", () => {
+    expect(shared.moduleForPath("/growth/habits/")?.id).toBe("growth");
+  });
+
+  it("для кожної сторінки світу «Я» знаходить свій модуль", () => {
+    expect(shared.moduleForPath("/today")?.id).toBe("today");
+    expect(shared.moduleForPath("/journal/new")?.id).toBe("journal");
+    expect(shared.moduleForPath("/growth/goals/123")?.id).toBe("growth");
+    expect(shared.moduleForPath("/growth/review")?.id).toBe("growth");
+  });
+});

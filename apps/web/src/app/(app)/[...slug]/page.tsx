@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { registry } from "@/lib/registry";
 import { PageHeader } from "@/components/patterns/PageHeader";
 import { ModulePreview } from "@/components/patterns/ModulePreview";
+import { SetPageTitle } from "@/components/shell/SetPageTitle";
 import { WorldSign, isWorldId } from "@/components/worlds/WorldSign";
 import { Badge } from "@/components/ui/Badge";
 import { getDictionary } from "@/i18n";
@@ -28,6 +29,7 @@ export default async function ModulePage({ params }: RouteParams) {
 
   return (
     <div className="flex flex-col gap-6">
+      <SetPageTitle title={entry.title_uk} />
       <PageHeader
         eyebrow={
           <>
