@@ -97,12 +97,12 @@ describe("згортання світів (T-103)", () => {
       </RegistryProvider>,
     );
 
-    const header = screen.getByRole("button", { name: "Я" });
+    const header = screen.getByRole("button", { name: /^Я/ });
     expect(header).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("link", { name: /Щоденник/ })).toBeInTheDocument();
 
     await act(async () => header.click());
-    expect(screen.getByRole("button", { name: "Я" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: /^Я/ })).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("link", { name: /Щоденник/ })).toBeNull();
   });
 

@@ -1,6 +1,6 @@
 # Усі команди запускаються з кореня репозиторію на хості (Ubuntu).
 DC = docker compose
-DC_E2E = docker compose --profile e2e
+DC_E2E = docker compose --profile e2e --profile prod
 WEB = $(DC) exec web pnpm --dir apps/web
 .PHONY: up up-prod up-e2e down logs shell contracts lint typecheck test build e2e screens check review-bundle
 

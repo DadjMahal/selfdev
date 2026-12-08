@@ -34,6 +34,8 @@ test("невідомий шлях віддає 404 з оформленою ст�
 
 test("бічна панель веде на всі модулі реєстру", async ({ page }) => {
   await page.goto("/today", { waitUntil: "networkidle" });
+  // Типово розгорнуті лише «Я» і світ поточної сторінки — розгортаємо всі (T-103).
+  await page.getByRole("button", { name: /Розгорнути всі/ }).click();
   const hrefs = await page.$$eval("aside nav a", (links) =>
     links.map((link) => new URL(link.getAttribute("href") ?? "", link.baseURI).pathname),
   );

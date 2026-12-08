@@ -189,7 +189,6 @@ export function Sidebar() {
                       type="button"
                       onClick={() => toggleWorld(world.id)}
                       aria-expanded={expanded}
-                      aria-label={world.title_uk}
                       className="flex shell-nav-item items-center gap-2 rounded-md px-2 text-left text-xs uppercase tracking-wide text-fg-muted hover:bg-surface hover:text-fg"
                     >
                       <ChevronDown
