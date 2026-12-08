@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/journal/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Зведення щоденника за період (включно з обома датами, не більше 366 днів) */
+        get: operations["getJournalSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/journal/entries": {
         parameters: {
             query?: never;
@@ -63,7 +80,7 @@ export interface paths {
             cookie?: never;
         };
         /** Список: запис щоденника */
-        get: operations["listJournalEntrys"];
+        get: operations["listJournalEntries"];
         put?: never;
         /** Створити: запис щоденника */
         post: operations["createJournalEntry"];
@@ -253,6 +270,7 @@ export interface components {
         AiAccess: "none" | "on_request" | "allowed";
         PageMeta: {
             next_cursor: string | null;
+            /** @description Кількість об'єктів після застосування фільтрів (не на сторінці і не загалом у системі) */
             total?: number;
         };
         /** @description RFC 9457 problem details */
@@ -288,6 +306,8 @@ export interface components {
                 /** @enum {string} */
                 role: "owner" | "editor" | "viewer";
             };
+            /** @description Часовий пояс IANA, наприклад Europe/Kyiv. «Сьогодні», серії звичок і межі тижня рахуються в ньому. */
+            timezone: string;
         };
         Milestone: {
             id: components["schemas"]["Id"];
@@ -311,8 +331,11 @@ export interface components {
             entry_date: string;
             mood?: number | null;
             tags: string[];
-            /** @enum {string} */
-            kind: "note" | "reflection" | "dream" | "gratitude" | "idea";
+            /**
+             * @description intention — намір дня: не більше одного запису на entry_date; повторне створення на ту саму дату повертає 422 з помилкою поля entry_date
+             * @enum {string}
+             */
+            kind: "note" | "reflection" | "dream" | "gratitude" | "idea" | "intention";
             word_count?: number;
             /** @description true лише після явної дії авторки */
             shared_to_inbox?: boolean;
@@ -325,8 +348,11 @@ export interface components {
             entry_date: string;
             mood?: number | null;
             tags?: string[];
-            /** @enum {string} */
-            kind?: "note" | "reflection" | "dream" | "gratitude" | "idea";
+            /**
+             * @description intention — намір дня: не більше одного запису на entry_date; повторне створення на ту саму дату повертає 422 з помилкою поля entry_date
+             * @enum {string}
+             */
+            kind?: "note" | "reflection" | "dream" | "gratitude" | "idea" | "intention";
             visibility?: components["schemas"]["Visibility"];
             ai_access?: components["schemas"]["AiAccess"];
         };
@@ -338,8 +364,11 @@ export interface components {
             entry_date?: string;
             mood?: number | null;
             tags?: string[];
-            /** @enum {string} */
-            kind?: "note" | "reflection" | "dream" | "gratitude" | "idea";
+            /**
+             * @description intention — намір дня: не більше одного запису на entry_date; повторне створення на ту саму дату повертає 422 з помилкою поля entry_date
+             * @enum {string}
+             */
+            kind?: "note" | "reflection" | "dream" | "gratitude" | "idea" | "intention";
             visibility?: components["schemas"]["Visibility"];
             ai_access?: components["schemas"]["AiAccess"];
         };
@@ -491,11 +520,46 @@ export interface components {
                 ref: components["schemas"]["ObjectRef"];
             }[];
             journal_prompt?: string | null;
+            /** @description Намір дня: запис щоденника виду intention з entry_date = date, або null */
+            intention: components["schemas"]["JournalEntry"] | null;
         };
         CaptureInput: {
             /** @enum {string} */
             kind: "note" | "task" | "idea";
             text: string;
+        };
+        /** @description Зведення щоденника за період. Рахує сервер, бо список записів посторінковий. */
+        JournalSummary: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            entries_count: number;
+            words_count: number;
+            days_with_entries: {
+                /** Format: date */
+                date: string;
+                count: number;
+            }[];
+            /** @description Лише дні, де є записи з настроєм; mood — середнє за день */
+            mood_by_day: {
+                /** Format: date */
+                date: string;
+                mood: number;
+            }[];
+            mood_avg: number | null;
+            /** @description До 10 тегів за спаданням кількості */
+            top_tags: {
+                tag: string;
+                count: number;
+            }[];
+            kinds: {
+                /** @enum {string} */
+                kind: "note" | "reflection" | "dream" | "gratitude" | "idea" | "intention";
+                count: number;
+            }[];
+            /** @description Скільки записів періоду мають ai_access, відмінний від none. Потрібно, щоб чесно показати, що саме бачить AI. */
+            ai_visible_count: number;
         };
     };
     responses: {
@@ -626,7 +690,35 @@ export interface operations {
             default: components["responses"]["Problem"];
         };
     };
-    listJournalEntrys: {
+    getJournalSummary: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["JournalSummary"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Validation"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listJournalEntries: {
         parameters: {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
@@ -635,6 +727,9 @@ export interface operations {
                 to?: string;
                 tag?: string;
                 q?: string;
+                /** @description Один вид або кілька через кому */
+                kind?: string;
+                mood?: number;
             };
             header?: never;
             path?: never;
@@ -774,7 +869,8 @@ export interface operations {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
-                status?: string;
+                status?: "active" | "paused" | "achieved" | "dropped";
+                horizon?: "long" | "short";
             };
             header?: never;
             path?: never;
@@ -914,6 +1010,9 @@ export interface operations {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
+                /** @description false (типово) — лише активні; true — лише архівні */
+                archived?: boolean;
+                goal_id?: components["schemas"]["Id"];
             };
             header?: never;
             path?: never;
@@ -1053,8 +1152,15 @@ export interface operations {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
-                status?: string;
+                /** @description Без параметра повертаються всі статуси */
+                status?: "todo" | "doing" | "done";
+                /** @description Точна дата терміну */
                 due?: string;
+                due_from?: string;
+                due_to?: string;
+                /** @description true — лише завдання без терміну */
+                no_due?: boolean;
+                goal_id?: components["schemas"]["Id"];
             };
             header?: never;
             path?: never;

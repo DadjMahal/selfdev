@@ -330,6 +330,7 @@ export function buildFixtures(today: string): Fixtures {
       avatar_url: null,
       locale: "uk",
       theme: "system",
+      timezone: "Europe/Kyiv",
       workspace: { id: WORKSPACE_ID, name: "Між світами", role: "owner" },
     },
     workspaceId: WORKSPACE_ID,
