@@ -7,10 +7,25 @@ const TODAY = new Date("2026-12-07T09:00:00.000Z");
 function call(
   method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE",
   path: string,
-  options: { query?: Record<string, string>; body?: unknown; scenario?: "default" | "empty" | "error" | "slow" } = {},
+  options: {
+    query?: Record<string, string>;
+    body?: unknown;
+    scenario?: "default" | "empty" | "error" | "slow";
+    now?: Date;
+  } = {},
 ): MockResponse {
   const query = new URLSearchParams(options.query ?? {});
-  return handleMockApi({ method, path, query, body: options.body, scenario: options.scenario }, db);
+  return handleMockApi(
+    {
+      method,
+      path,
+      query,
+      body: options.body,
+      scenario: options.scenario,
+      now: options.now ?? TODAY,
+    },
+    db,
+  );
 }
 
 function data<T>(response: MockResponse): T {
@@ -503,5 +518,56 @@ describe("фільтри цілей v0.2", () => {
 
   it("відхиляє невідомий горизонт", () => {
     expect(call("GET", "/growth/goals", { query: { horizon: "eternal" } }).status).toBe(422);
+  });
+});
+
+describe("час у моках (R-03)", () => {
+  it("перехід через опівніч змінює дату у зведенні дня", () => {
+    const lateEvening = call("GET", "/today", { now: new Date("2026-12-07T21:59:00Z") });
+    const afterMidnight = call("GET", "/today", { now: new Date("2026-12-07T22:01:00Z") });
+    expect(data<{ date: string }>(lateEvening).date).toBe("2026-12-07");
+    expect(data<{ date: string }>(afterMidnight).date).toBe("2026-12-08");
+  });
+
+  it("дата рахується в поясі Києва, а не UTC", () => {
+    const response = call("GET", "/today", { now: new Date("2026-12-07T22:30:00Z") });
+    expect(data<{ date: string }>(response).date).toBe("2026-12-08");
+  });
+
+  it("відмітка вчора не переноситься на сьогодні, а серія тримається", () => {
+    const created = data<{ id: string }>(
+      call("POST", "/growth/habits", {
+        body: { title: "Ранкова тиша", cadence: "daily" },
+        now: new Date("2026-12-06T09:00:00Z"),
+      }),
+    );
+    const habitId = created.id;
+
+    call("PUT", `/growth/habits/${habitId}/checkins/2026-12-06`, {
+      now: new Date("2026-12-06T09:00:00Z"),
+    });
+
+    const morning = data<{ habits: { id: string; checkins_last_30: string[]; current_streak: number }[] }>(
+      call("GET", "/today", { now: new Date("2026-12-07T06:00:00Z") }),
+    );
+    const todayHabit = morning.habits.find((item) => item.id === habitId);
+    expect(todayHabit?.checkins_last_30).toContain("2026-12-06");
+    expect(todayHabit?.checkins_last_30).not.toContain("2026-12-07");
+    expect(todayHabit?.current_streak ?? 0).toBeGreaterThanOrEqual(1);
+
+    const nextDay = data<{ habits: { id: string; checkins_last_30: string[] }[] }>(
+      call("GET", "/today", { now: new Date("2026-12-08T06:00:00Z") }),
+    );
+    expect(nextDay.habits.find((item) => item.id === habitId)?.checkins_last_30).toContain("2026-12-06");
+  });
+
+  it("фікстури не перераховуються при зміні дати запиту", () => {
+    const before = data<{ entry_date: string }[]>(
+      call("GET", "/journal/entries", { query: { limit: "5" }, now: new Date("2026-12-07T09:00:00Z") }),
+    );
+    const later = data<{ entry_date: string }[]>(
+      call("GET", "/journal/entries", { query: { limit: "5" }, now: new Date("2026-12-20T09:00:00Z") }),
+    );
+    expect(later.map((entry) => entry.entry_date)).toEqual(before.map((entry) => entry.entry_date));
   });
 });

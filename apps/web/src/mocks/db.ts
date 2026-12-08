@@ -1,5 +1,7 @@
 import type { components } from "@/contracts/api";
-import { addDays, computeStreak, recentCheckins } from "@/features/growth/lib/streak";
+import { addDays, todayInZone } from "@/lib/dates";
+import { computeStreak, recentCheckins } from "@/features/growth/lib/streak";
+import { clockNow } from "./clock";
 import { buildFixtures, MOCK_USER_ID, MOCK_WORKSPACE_ID, ulid } from "./fixtures";
 
 type JournalEntry = components["schemas"]["JournalEntry"];
@@ -9,7 +11,8 @@ type Task = components["schemas"]["Task"];
 type Me = components["schemas"]["Me"];
 
 export interface MockDb {
-  today: string;
+  /** День, у який побудовані фікстури: далі вони не перераховуються, а «старіють». */
+  launchDay: string;
   me: Me;
   workspaceId: string;
   entries: JournalEntry[];
@@ -20,16 +23,11 @@ export interface MockDb {
   nextIdSeed: number;
 }
 
-/** Сьогоднішня дата в часовому поясі проєкту (Europe/Kyiv), формат YYYY-MM-DD. */
-export function todayIso(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Kyiv" }).format(now);
-}
-
-export function createDb(now: Date = new Date()): MockDb {
-  const today = todayIso(now);
-  const fixtures = buildFixtures(today);
+export function createDb(now: Date = clockNow()): MockDb {
+  const launchDay = todayInZone(now, "Europe/Kyiv");
+  const fixtures = buildFixtures(launchDay);
   return {
-    today,
+    launchDay,
     me: fixtures.me,
     workspaceId: fixtures.workspaceId,
     entries: fixtures.entries,
@@ -42,15 +40,15 @@ export function createDb(now: Date = new Date()): MockDb {
 }
 
 /**
- * Сховище в пам'яті процесу. Початкові дані детерміновані й відраховані від
- * поточного дня, тому демо не «застаріває». Перезапуск сервера скидає зміни.
+ * Сховище в пам'яті процесу. Початкові дані детерміновані й відраховані від дня
+ * запуску сервера, тому демо не «застаріває». Перезапуск сервера скидає зміни.
  */
 export const db: MockDb = createDb();
 
 /** Скидання стану (тести й службові потреби). */
-export function resetDb(now: Date = new Date()): void {
+export function resetDb(now: Date = clockNow()): void {
   const fresh = createDb(now);
-  db.today = fresh.today;
+  db.launchDay = fresh.launchDay;
   db.me = fresh.me;
   db.workspaceId = fresh.workspaceId;
   db.entries = fresh.entries;
@@ -66,16 +64,16 @@ export function newId(): string {
   return ulid(db.nextIdSeed, db.nextIdSeed);
 }
 
-export function nowIso(): string {
-  return new Date().toISOString();
-}
-
-/** Звичка з обчисленими серіями та відмітками за 30 днів. */
-export function hydrateHabit(habit: Habit, store: MockDb): Habit {
+/**
+ * Звичка з обчисленими серіями та відмітками за 30 днів.
+ * `today` приходить із запиту, а не зі стану сховища: інакше після опівночі
+ * серії рахувалися б від учора.
+ */
+export function hydrateHabit(habit: Habit, store: MockDb, today: string): Habit {
   const dates = store.checkins[habit.id] ?? [];
   const streak = computeStreak({
     checkins: dates,
-    today: store.today,
+    today,
     cadence: habit.cadence,
     timesPerPeriod: habit.times_per_period,
   });
@@ -83,7 +81,7 @@ export function hydrateHabit(habit: Habit, store: MockDb): Habit {
     ...habit,
     current_streak: streak.current,
     best_streak: streak.best,
-    checkins_last_30: recentCheckins(dates, store.today, 30),
+    checkins_last_30: recentCheckins(dates, today, 30),
   };
 }
 
