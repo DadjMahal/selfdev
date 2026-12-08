@@ -1,0 +1,389 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowUpRight, Bot, Plus } from "lucide-react";
+import type { components } from "@/contracts/api";
+import { useToday } from "@/features/today/api";
+import { useMe } from "@/features/me/api";
+import {
+  useCheckHabit,
+  useCreateHabit,
+  useCreateTask,
+  useUpdateTask,
+} from "@/features/growth/api";
+import { useCreateEntry } from "@/features/journal/api";
+import { reflectionQuestion } from "@/features/journal/lib/feed";
+import { PageHeader, SectionHeading } from "@/components/patterns/PageHeader";
+import { EmptyState, ErrorState } from "@/components/patterns/States";
+import { ProgressBar, QuickAddRow, RoundCheck } from "@/components/patterns/F1";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { useToast } from "@/components/ui/Toast";
+import { useShellUi } from "@/components/shell/ShellProvider";
+import { SetPageTitle } from "@/components/shell/SetPageTitle";
+import { formatDayMonth, weekday } from "@/lib/dates";
+import { useT } from "@/i18n/useT";
+
+type Habit = components["schemas"]["Habit"];
+
+export function TodayScreen() {
+  const t = useT();
+  const { data, isLoading, isError, refetch } = useToday();
+  const { data: me } = useMe();
+  const { toast } = useToast();
+  const { openCapture } = useShellUi();
+  const queryClient = useQueryClient();
+
+  const checkHabit = useCheckHabit();
+  const updateTask = useUpdateTask();
+  const createTask = useCreateTask();
+  const createHabit = useCreateHabit();
+  const createEntry = useCreateEntry();
+
+  const [intentDraft, setIntentDraft] = React.useState("");
+  const [editingIntent, setEditingIntent] = React.useState(false);
+  const [skippedOnboarding, setSkippedOnboarding] = React.useState(
+    () => typeof window !== "undefined" && window.localStorage.getItem("ms-onboarding-skipped") === "1",
+  );
+
+  const intention = data?.intention ?? null;
+  const evening = React.useMemo(() => {
+    if (!data?.date) return false;
+    const hour = new Date().getHours();
+    return hour >= 18;
+  }, [data?.date]);
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-40 w-full" />
+        <Skeleton className="h-32 w-full" />
+      </div>
+    );
+  }
+
+  if (isError || !data) {
+    return <ErrorState title={t.today.error} description={t.today.errorHint} onRetry={() => void refetch()} />;
+  }
+
+  const isEmptyDay =
+    !intention && data.habits.length === 0 && data.tasks.length === 0 && data.goals.length === 0;
+
+  const saveIntention = async () => {
+    const text = intentDraft.trim();
+    if (!text) return;
+    try {
+      await createEntry.mutateAsync({
+        body_md: text,
+        entry_date: data.date,
+        kind: "intention",
+        visibility: "private",
+        ai_access: "none",
+      });
+      setEditingIntent(false);
+      setIntentDraft("");
+      toast({ title: t.today.intentSaved, tone: "success" });
+      void queryClient.invalidateQueries({ queryKey: ["today"] });
+    } catch {
+      toast({ title: t.common.errorTitle, description: t.today.intentError, tone: "danger" });
+    }
+  };
+
+  const toggleHabit = async (habit: Habit) => {
+    const done = !habit.checkins_last_30.includes(data.date);
+    try {
+      await checkHabit.mutateAsync({ id: habit.id, date: data.date, done });
+    } catch {
+      toast({ title: t.common.errorTitle, description: t.habits.saveError, tone: "danger" });
+    }
+  };
+
+  const toggleTask = async (id: string, done: boolean) => {
+    try {
+      await updateTask.mutateAsync({ id, patch: { status: done ? "done" : "todo" } });
+    } catch {
+      toast({ title: t.common.errorTitle, description: t.tasks.saveError, tone: "danger" });
+    }
+  };
+
+  const startOnboarding = async (kind: "intent" | "habit" | "entry") => {
+    if (kind === "intent") {
+      setEditingIntent(true);
+      return;
+    }
+    if (kind === "habit") {
+      await createHabit.mutateAsync({ title: t.today.onboarding.habitTitle, cadence: "daily" });
+      return;
+    }
+    await createEntry.mutateAsync({
+      body_md: t.today.onboarding.firstEntryText,
+      entry_date: data.date,
+      kind: "note",
+    });
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      <SetPageTitle title={t.today.title} />
+      <PageHeader
+        eyebrow={
+          <span>
+            {t.today.greeting}, {me?.name ?? t.shell.demoAccount}
+          </span>
+        }
+        title={t.today.title}
+        description={`${weekday(data.date) === 1 ? t.journal.weekdays[0] : ""} ${formatDayMonth(data.date)}`.trim()}
+        actions={
+          <Button size="sm" variant="secondary" onClick={openCapture}>
+            <Plus aria-hidden="true" className="size-4" strokeWidth={1.5} />
+            {t.shell.quickCapture}
+          </Button>
+        }
+      />
+
+      {isEmptyDay && !skippedOnboarding ? (
+        <Card className="flex flex-col gap-3 border-dashed">
+          <p className="font-display text-xl text-fg">{t.today.onboarding.title}</p>
+          <p className="text-sm text-fg-secondary">{t.today.onboarding.hint}</p>
+          <ol className="flex flex-col gap-2">
+            {(
+              [
+                ["intent", t.today.onboarding.intent],
+                ["habit", t.today.onboarding.habit],
+                ["entry", t.today.onboarding.entry],
+              ] as ["intent" | "habit" | "entry", string][]
+            ).map(([kind, label], index) => (
+              <li key={kind} className="flex items-center justify-between gap-2 rounded-md border border-line p-2">
+                <span className="text-sm text-fg">
+                  {index + 1}. {label}
+                </span>
+                <Button size="sm" variant="ghost" onClick={() => void startOnboarding(kind)}>
+                  {t.common.add}
+                </Button>
+              </li>
+            ))}
+          </ol>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              window.localStorage.setItem("ms-onboarding-skipped", "1");
+              setSkippedOnboarding(true);
+            }}
+          >
+            {t.today.onboarding.skip}
+          </Button>
+        </Card>
+      ) : null}
+
+      <section aria-labelledby="today-intent" className="flex flex-col gap-2">
+        <SectionHeading title={evening ? t.today.intentEvening : t.today.intentTitle} />
+        {intention && !editingIntent ? (
+          <Card className="flex flex-col gap-2">
+            <p className="font-display text-lg text-fg">{intention.body_md}</p>
+            {evening ? (
+              <Link
+                href={`/journal/new?kind=reflection&prompt=${encodeURIComponent(t.today.intentQuestion)}&quote=${encodeURIComponent(intention.body_md)}`}
+                className="inline-flex min-h-11 items-center gap-1 text-sm text-accent"
+              >
+                {t.today.intentQuestion}
+                <ArrowUpRight aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
+              </Link>
+            ) : (
+              <Button size="sm" variant="ghost" onClick={() => setEditingIntent(true)}>
+                {t.common.edit}
+              </Button>
+            )}
+          </Card>
+        ) : (
+          <Card className="flex flex-col gap-2">
+            <label htmlFor="intent-input" className="text-sm text-fg-secondary">
+              {t.today.intentPlaceholder}
+            </label>
+            <textarea
+              id="intent-input"
+              value={intentDraft}
+              onChange={(event) => setIntentDraft(event.target.value.slice(0, 280))}
+              rows={2}
+              className="w-full rounded-md border border-line bg-canvas p-3 text-base text-fg"
+            />
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs text-fg-muted tabular-nums">{intentDraft.length}/280</span>
+              <Button size="sm" onClick={() => void saveIntention()} loading={createEntry.isPending}>
+                {t.common.save}
+              </Button>
+            </div>
+          </Card>
+        )}
+      </section>
+
+      <section aria-labelledby="today-habits" className="flex flex-col gap-2">
+        <SectionHeading
+          title={t.today.habitsTitle}
+          actions={
+            <Link href="/growth/habits" className="text-sm text-accent">
+              {t.common.all}
+            </Link>
+          }
+        />
+        {data.habits.length === 0 ? (
+          <EmptyState title={t.habits.empty} description={t.habits.emptyHint} />
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {data.habits.map((habit) => {
+              const done = habit.checkins_last_30.includes(data.date);
+              return (
+                <li
+                  key={habit.id}
+                  className="flex items-center gap-3 rounded-md border border-line bg-surface p-2"
+                >
+                  <RoundCheck
+                    checked={done}
+                    label={`${habit.title}: ${done ? t.common.done : t.common.add}`}
+                    onToggle={() => void toggleHabit(habit)}
+                  />
+                  <span className="min-w-0 flex-1 truncate text-sm text-fg">{habit.title}</span>
+                  <span className="text-xs text-fg-muted">
+                    {habit.cadence === "weekly"
+                      ? t.habits.timesOfWeek.replace("{done}", String(habit.times_per_period))
+                      : `${t.habits.streakShort} ${habit.current_streak}`}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="today-tasks" className="flex flex-col gap-2">
+        <SectionHeading
+          title={t.today.tasksTitle}
+          actions={
+            <Link href="/growth/tasks" className="text-sm text-accent">
+              {t.common.all}
+            </Link>
+          }
+        />
+        <ul className="flex flex-col gap-1">
+          {data.tasks.map((task) => (
+            <li key={task.id} className="flex items-center gap-3 rounded-md border border-line p-2">
+              <RoundCheck
+                checked={false}
+                label={`${t.common.done}: ${task.title}`}
+                onToggle={() => void toggleTask(task.id, true)}
+              />
+              <span className="min-w-0 flex-1 truncate text-sm text-fg">{task.title}</span>
+              {task.due_date && task.due_date < data.date ? (
+                <span className="text-xs text-fg-muted">{formatDayMonth(task.due_date)}</span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        <QuickAddRow
+          placeholder={t.today.addTaskPlaceholder}
+          submitLabel={t.common.add}
+          onSubmit={(title) =>
+            void createTask.mutateAsync({ title, due_date: data.date, status: "todo" })
+          }
+        />
+      </section>
+
+      <section aria-labelledby="today-prompt" className="flex flex-col gap-2">
+        <SectionHeading title={t.today.promptTitle} />
+        <Card className="flex flex-col gap-2">
+          <p className="text-sm text-fg">{data.journal_prompt ?? reflectionQuestion(data.date, t.journal.reflectionQuestions)}</p>
+          <Link
+            href={`/journal/new?kind=reflection&prompt=${encodeURIComponent(data.journal_prompt ?? reflectionQuestion(data.date, t.journal.reflectionQuestions))}&date=${data.date}`}
+            className="inline-flex min-h-11 items-center gap-1 text-sm text-accent"
+          >
+            {t.journal.newEntry}
+            <ArrowUpRight aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
+          </Link>
+        </Card>
+      </section>
+
+      <section aria-labelledby="today-goals" className="flex flex-col gap-2">
+        <SectionHeading
+          title={t.today.goalsTitle}
+          actions={
+            <Link href="/growth" className="text-sm text-accent">
+              {t.common.all}
+            </Link>
+          }
+        />
+        {data.goals.length === 0 ? (
+          <EmptyState title={t.goals.empty} description={t.goals.emptyHint} />
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {data.goals.map((goal) => (
+              <li key={goal.id}>
+                <Link
+                  href={`/growth/goals/${goal.id}`}
+                  className="flex flex-col gap-2 rounded-md border border-line bg-surface p-3 hover:border-line-strong"
+                >
+                  <span className="text-sm text-fg">{goal.title}</span>
+                  <ProgressBar value={goal.progress} label={t.growth.progress} caption={`${Math.round(goal.progress * 100)}%`} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="today-upcoming" className="flex flex-col gap-2">
+        <SectionHeading title={t.today.upcomingTitle} />
+        <ul className="flex flex-col gap-1">
+          {data.upcoming.map((item, index) => {
+            const ref = item.ref as { label?: string; route?: string } | undefined;
+            const title = item.title ?? ref?.label ?? "";
+            return (
+              <li key={`${item.at}-${index}`} className="rounded-md border border-line p-2 text-sm">
+                {ref?.route ? (
+                  <Link href={ref.route as never} className="text-accent">
+                    {title}
+                  </Link>
+                ) : (
+                  <span className="text-fg">{title}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section aria-labelledby="today-ai" className="flex flex-col gap-2">
+        <SectionHeading
+          title={t.today.aiTitle}
+          actions={<Badge tone="violet">{t.common.demo}</Badge>}
+        />
+        <ul className="flex flex-col gap-2">
+          {data.recommendations.map((item) => (
+            <li key={item.id} className="rounded-md border border-line bg-surface p-3">
+              <p className="text-sm text-fg">{item.text}</p>
+              <details className="mt-1">
+                <summary className="cursor-pointer text-xs text-fg-secondary">{t.today.aiWhy}</summary>
+                <p className="mt-1 text-xs text-fg-secondary">{item.reason}</p>
+              </details>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <Badge tone="violet">
+                  <Bot aria-hidden="true" className="size-3" strokeWidth={1.5} />
+                  {item.agent ?? "ai"}
+                </Badge>
+                {item.refs.map((ref) => (
+                  <Link key={`${ref.type}-${ref.id}`} href={(ref.route ?? "/today") as never} className="text-xs text-accent">
+                    {ref.label}
+                  </Link>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
