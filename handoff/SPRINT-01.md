@@ -5,6 +5,33 @@
 - **Останній коміт:** `5d11f93` (після нього змінено лише `e2e/smoke.spec.ts` для T-103; повторні перевірки — нижче)
 - **Дата:** 2026-12-08
 
+## Стан сесії
+
+- **Останній коміт з кодом:** `ed342d6` (T-131, межі часу, `make doctor`, цілі лише свого проєкту).
+- **Патчі ліда:** `7fe8b05` (01a), `3bb4dd9` (01b) — контрольні суми зійшлися.
+- **Зроблено цієї сесії:** відповідність правилам спільної машини (9/9, `ws-check.sh selfdev` — три `OK`),
+  T-131 у частині, що не потребує збирання; прибрано наші сліди в `~/projects/_edge` (дозвіл власника).
+- **T-131 — PARTIAL:** не виконані досліди «зламаний healthcheck» і «`down` + `up` не чіпає сусідів»:
+  збирання `web-prod` на цій машині зависає на `Recreate`. Причина середовища, не коду.
+- **T-127 — BLOCKED:** дослід кроку 0 не завершився, тестів не запущено; гіпотеза про старе збирання
+  не підтверджена й не спростована.
+- **Наступна сесія починає з:** `make up-prod` (нова ціль із `--wait --wait-timeout 420` і діагностикою),
+  потім досліди T-131 → T-127 (мітка збирання, `/health`, `globalSetup`) → T-128 (`make ci-local`).
+
+### Відповідність правилам спільної машини (`~/projects/_workspace/WORKSPACE-RULES.md`)
+
+| # | Пункт | Стан | Доказ |
+|---|---|---|---|
+| 1 | Тека з реєстром, одна копія | ✅ | `~/projects/selfdev-ai`, гілка `sprint-01/self-world` |
+| 2 | `name:` у compose = реєстр | ✅ | `docker-compose.yml:2: name: mizh-svitamy`; `docker compose ls` → `mizh-svitamy running(1)` |
+| 3 | Лише свої порти, без 80/443, без свого проксі | ✅ | `web 0.0.0.0:1002->3000/tcp`; типовий `WEB_PORT` = 1002; `caddy/nginx/traefik` у compose і Makefile немає |
+| 4 | Без `container_name`, `network_mode: host`, external | ✅ | `grep -nE "container_name|network_mode|external" docker-compose.yml` — порожньо |
+| 5 | Немає команд W-3 | ✅ | `grep -rnE "prune|docker stop|docker kill|systemctl|wsl |pkill|killall|sudo|_edge"` — лише пояснювальний коментар у compose |
+| 6 | Нічого поза текою проєкту | ⚠️ | створювали раніше: `selfdev-work/tools/set-hosts.ps1`, `wsl-firewall.ps1`, `remove-wsl-tasks.cmd`; у `_edge` — `windows-hosts.sh` і підкоманда `windows-hosts`, **прибрано цієї сесії з дозволу власника** |
+| 7 | `restart: unless-stopped` | ✅ | `docker-compose.yml:12` |
+| 8 | Очікування з межею часу | ✅ | `--wait-timeout 420`, `timeout 25m`, `for i in $(seq 1 60)` |
+| 9 | `ws-check.sh selfdev` → OK | ✅ | три рядки `OK`: застосунок :1002, edge → selfdev.local, edge → selfdev.localhost |
+
 ## Підсумок одним абзацом
 
 Патч ліда 01 застосовано першим комітом без змін (контрольні суми збіглися). Контракт v0.2
@@ -31,9 +58,9 @@ T-111…T-122) і частину C (T-123…T-126) **не розпочато**: 
 | T-108 | DONE | `curl localhost:3100/health`, `make e2e` (проти production) | `web-prod` у профілі `prod`, CI чекає `/health` |
 | T-109 | DONE | демо-панель у меню профілю, `pnpm vitest run src/mocks/handlers.test.ts` | сценарій `error-write`, `/mock-api/__dev/reset`, позначка «Демо: …» |
 | T-110 | DONE | `pnpm vitest run src/lib/api/optimistic.test.ts`, `pnpm lint:i18n` | шаблони F1 у `components/patterns/F1.tsx` |
-| T-111 | PARTIAL | `/today`: намір дня, звички, завдання, рефлексія, цілі, найближче, AI-блок | Коміт `__SHA__`. Немає оптимістичного відкату (зміни йдуть через мутації) і не знято вечірній варіант знімком |
+| T-111 | PARTIAL | `/today`: намір дня, звички, завдання, рефлексія, цілі, найближче, AI-блок | Коміт `9757a41`. Немає оптимістичного відкату (зміни йдуть через мутації) і не знято вечірній варіант знімком |
 | T-112 | SKIPPED | — | швидке захоплення лишилось старим (T-112 не розпочато) |
-| T-113 | PARTIAL | `/journal`: стрічка за днями, фільтри в адресі, смуга місяця, «Показати ще» | Коміт `__SHA__`. Кнопки «Новий запис» ведуть на ще не створений `/journal/new` |
+| T-113 | PARTIAL | `/journal`: стрічка за днями, фільтри в адресі, смуга місяця, «Показати ще» | Коміт `9757a41`. Кнопки «Новий запис» ведуть на ще не створений `/journal/new` |
 | T-114…T-122 | SKIPPED | — | не розпочато |
 | T-123…T-126 | SKIPPED | — | залежать від екранів |
 
@@ -79,6 +106,15 @@ T-111…T-122) і частину C (T-123…T-126) **не розпочато**: 
 | `.env.example` | `DEV_ALLOWED_ORIGINS`, `NEXT_PUBLIC_DEV_TOOLS` | T-107, T-109 |
 | `.gitignore` | `Makefile.local`, `apps/web/.next-prod/` | T-107, T-108 |
 | `apps/web/next.config.ts` | `allowedDevOrigins` з оточення; `distDir` з `NEXT_DIST_DIR` | T-107, T-108 |
+
+### Правки цієї сесії (T-131)
+
+| Файл | Суть |
+|---|---|
+| `Makefile` | `up-prod`: `--wait --wait-timeout 420` + друк `ps -a` і журналу при збої; `e2e` і `screens` залежать від `up-prod` і мають `timeout 25m`; `down` гасить профілі `prod` і `e2e`; нова ціль `doctor` (лише читає) |
+| `docker-compose.yml` | healthcheck `web-prod` отримав `start_period: 360s`; типовий `WEB_PORT` = 1002 (рядок реєстру) |
+| `infra/local/Makefile.local.example` | ціль `up-lan` (піднімала спільний проксі) замінена на `where` — проєкт піднімає лише себе |
+| `AGENTS.md` (правка ліда) | правила 16–17 тепер посилаються на `WORKSPACE-RULES.md` замість власного опису портів, доменів, `hosts` і WSL |
 
 ## Зміни поза репозиторієм
 
