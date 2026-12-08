@@ -94,7 +94,9 @@ async function hideFixed(page: Page): Promise<void> {
 }
 
 test.describe("група C: заглушки, карта й службові сторінки", () => {
+  const f1Routes = new Set(F1_SCREENS.map((screen) => screen.route));
   for (const { route, title } of allRoutes()) {
+    if (f1Routes.has(route)) continue;
     test(`${route} — 1280 обидві теми, 390 «Тінь»`, async ({ browser }) => {
       for (const theme of THEMES) {
         const page = await openPage(browser, route, theme, DESKTOP);
