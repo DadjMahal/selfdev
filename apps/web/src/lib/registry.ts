@@ -79,11 +79,11 @@ export function createRegistry(source: RegistrySource): Registry {
     moduleForPath: (pathname) => {
       const path = normaliseRoute(pathname);
       let best: Module | undefined;
-      for (const module of modules) {
-        const route = normaliseRoute(module.route);
+      for (const entry of modules) {
+        const route = normaliseRoute(entry.route);
         const matches = path === route || path.startsWith(route + "/");
         if (!matches) continue;
-        if (!best || route.length > normaliseRoute(best.route).length) best = module;
+        if (!best || route.length > normaliseRoute(best.route).length) best = entry;
       }
       return best;
     },
