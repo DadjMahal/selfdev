@@ -131,12 +131,19 @@ function MobileItem({
       href={route}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-xs",
+        "relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-md text-xs",
         active ? "text-fg" : "text-fg-secondary",
       )}
     >
-      <Icon aria-hidden="true" className="size-5" strokeWidth={1.5} />
-      {t.shell[labelKey]}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-x-4 top-0 h-0.5 rounded-full",
+          active ? "bg-accent" : "bg-transparent",
+        )}
+      />
+      <Icon aria-hidden="true" className="size-5" strokeWidth={active ? 2 : 1.5} />
+      <span className={active ? "font-medium" : undefined}>{t.shell[labelKey]}</span>
     </Link>
   );
 }
