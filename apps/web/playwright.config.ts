@@ -7,12 +7,14 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   workers: 1,
-  reporter: [["list"]],
+  reporter: process.env.CI
+    ? [["github"], ["list"], ["html", { open: "never", outputFolder: "playwright-report" }]]
+    : [["list"]],
   use: {
     baseURL,
-    trace: "off",
+    trace: "retain-on-failure",
     video: "off",
-    screenshot: "off",
+    screenshot: "only-on-failure",
   },
   projects: [
     {

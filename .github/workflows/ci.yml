@@ -69,6 +69,7 @@ jobs:
         working-directory: apps/web
     env:
       PLAYWRIGHT_BASE_URL: "http://localhost:3000"
+      NEXT_PUBLIC_DEV_TOOLS: "1"
       NEXT_TELEMETRY_DISABLED: "1"
       HOME: "/tmp/home"
       PNPM_HOME: "/tmp/pnpm-home"
@@ -95,6 +96,20 @@ jobs:
           done
           if ! curl -sf http://127.0.0.1:3000/health > /dev/null; then cat /tmp/next.log; exit 1; fi
           pnpm e2e
+      - name: "Журнал сервера (при падінні)"
+        if: failure()
+        run: tail -200 /tmp/next.log || true
+      - name: "Артефакти тестів (при падінні)"
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: "E2E-diagnostics"
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+            /tmp/next.log
+          if-no-files-found: ignore
+          retention-days: 7
   screens:
     name: "Знімки екранів"
     runs-on: ubuntu-latest
@@ -108,6 +123,7 @@ jobs:
         working-directory: apps/web
     env:
       PLAYWRIGHT_BASE_URL: "http://localhost:3000"
+      NEXT_PUBLIC_DEV_TOOLS: "1"
       NEXT_TELEMETRY_DISABLED: "1"
       HOME: "/tmp/home"
       PNPM_HOME: "/tmp/pnpm-home"
