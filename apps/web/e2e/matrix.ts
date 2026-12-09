@@ -15,7 +15,6 @@ export const F1_SCREENS: { route: string; slug: string; title: RegExp }[] = [
 ];
 
 export const PENDING: { route: string; task: string }[] = [
-  { route: "/growth/review", task: "T-120" },
 ];
 
 export const PENDING_ROUTES: Set<string> = new Set(PENDING.map((item) => item.route));
