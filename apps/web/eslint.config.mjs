@@ -35,6 +35,14 @@ const config = [
       "no-console": "off",
     },
   },
+  {
+    // Фікстури Playwright: `use` — це API фреймворка, а не React-хук (T-135).
+    // Правило react-hooks тут хибно спрацьовує; решта правил діє як завжди.
+    files: ["e2e/**/*.ts"],
+    rules: {
+      "react-hooks/rules-of-hooks": "off",
+    },
+  },
 ];
 
 export default config;
