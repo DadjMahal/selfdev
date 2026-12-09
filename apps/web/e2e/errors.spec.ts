@@ -18,6 +18,6 @@ test.describe("межа помилок і повільні відповіді (T
     });
     await page.goto("/journal");
     await expect(page.locator("h1")).toHaveText(/Щоденник/);
-    await expect(page.locator("article, [data-entry-card]").first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("[data-entry-card]").first()).toBeVisible({ timeout: 10_000 });
   });
 });

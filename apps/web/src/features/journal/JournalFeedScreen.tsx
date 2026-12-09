@@ -221,7 +221,7 @@ export function JournalFeedScreen() {
                 </h2>
                 <ul className="flex flex-col gap-2">
                   {group.entries.map((entry) => (
-                    <li key={entry.id}>
+                    <li key={entry.id} data-entry-card="">
                       <Link
                         href={`/journal/${entry.id}`}
                         className="flex flex-col gap-2 rounded-md border border-line bg-surface p-3 hover:border-line-strong"
