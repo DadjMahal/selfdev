@@ -5,7 +5,7 @@ test.describe("межа помилок і повільні відповіді (T
     page,
   }, testInfo) => {
     testInfo.annotations.push({ type: "allowErrorBoundary", description: "перевіряємо саму межу" });
-    await page.goto("/_service/crash");
+    await page.goto("/service/crash");
     const boundary = page.locator("[data-error-boundary]");
     await expect(boundary).toBeVisible();
     await expect(boundary.getByRole("heading")).toBeVisible();
