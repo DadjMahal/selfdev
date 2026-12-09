@@ -11,8 +11,9 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { SetPageTitle } from "@/components/shell/SetPageTitle";
-import { useJournal, useJournalSummary } from "@/features/journal/api";
+import { useJournalPages, useJournalSummary } from "@/features/journal/api";
 import { groupEntriesByDay } from "@/features/journal/lib/feed";
+import { totalLabelFor } from "@/features/journal/lib/counts";
 import { useToday } from "@/features/today/api";
 import { plainText } from "@/lib/markdown";
 import { endOfMonth, formatDayMonth, startOfMonth } from "@/lib/dates";
@@ -38,7 +39,11 @@ export function JournalFeedScreen() {
 
   const [search, setSearch] = React.useState(filters.q);
 
-  const query = useJournal(filters);
+  const query = useJournalPages(filters);
+  const shown = React.useMemo(
+    () => (query.data?.pages ?? []).flatMap((page) => page.data),
+    [query.data],
+  );
   const day = today?.date ?? null;
   const monthStart = filters.from || (day ? startOfMonth(day) : null);
   const monthEnd = filters.to || (day ? endOfMonth(day) : null);
@@ -67,14 +72,20 @@ export function JournalFeedScreen() {
     return () => window.clearTimeout(id);
   }, [search, filters.q, setFilters]);
 
-  const days = groupEntriesByDay(query.data?.data ?? [], day);
+  const days = groupEntriesByDay(shown, day);
+  const hasFilters = Object.values(filters).some(Boolean);
+  const lastPage = query.data?.pages.at(-1);
+  const total = lastPage?.meta.total ?? shown.length;
+  const totalLabel = totalLabelFor(total, t.journal);
 
   return (
     <div className="flex flex-col gap-6">
       <SetPageTitle title={t.journal.title} />
       <PageHeader
         title={t.journal.title}
-        description={t.journal.subtitle}
+        description={
+          hasFilters || query.data ? `${t.journal.subtitle} · ${totalLabel}` : t.journal.subtitle
+        }
         actions={
           <Button asChild size="sm">
             <Link href="/journal/new">{t.journal.newEntry}</Link>
@@ -239,8 +250,13 @@ export function JournalFeedScreen() {
             ))
           )}
 
-          {query.data && query.data.meta.next_cursor ? (
-            <Button variant="secondary" size="sm" onClick={() => void query.refetch()}>
+          {query.hasNextPage ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={query.isFetchingNextPage}
+              onClick={() => void query.fetchNextPage()}
+            >
               {t.journal.showMore}
             </Button>
           ) : null}

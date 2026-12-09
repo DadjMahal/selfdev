@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "@/contracts/api";
 import { api } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/keys";
@@ -27,16 +27,35 @@ function toQuery(filters: JournalFilters & { cursor?: string; limit?: number }):
   return query ? `?${query}` : "";
 }
 
-export function useJournal(filters: JournalFilters = {}) {
+export function useJournal(filters: JournalFilters = {}, cursor: string | null = null) {
   return useQuery({
-    queryKey: queryKeys.journal(filters as Record<string, string>),
+    queryKey: queryKeys.journal({ ...(filters as Record<string, string>), cursor: cursor ?? "" }),
     queryFn: async () => {
       const response = await api<{ data: JournalEntry[]; meta: { next_cursor: string | null; total: number } }>(
         "journal",
-        `/journal/entries${toQuery({ ...filters, limit: 25 })}`,
+        `/journal/entries${toQuery({ ...filters, limit: 25, ...(cursor ? { cursor } : {}) })}`,
       );
       return response;
     },
+  });
+}
+
+/**
+ * Стрічка сторінками (T-136, I-07): «Показати ще» бере наступну сторінку за
+ * `meta.next_cursor`; `data.pages` уже склеєні, повторів немає.
+ */
+export function useJournalPages(filters: JournalFilters = {}) {
+  return useInfiniteQuery({
+    queryKey: ["journal", "pages", filters as Record<string, string>] as const,
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam }) => {
+      const response = await api<{ data: JournalEntry[]; meta: { next_cursor: string | null; total: number } }>(
+        "journal",
+        `/journal/entries${toQuery({ ...filters, limit: 25, ...(pageParam ? { cursor: pageParam } : {}) })}`,
+      );
+      return response;
+    },
+    getNextPageParam: (last) => last.meta.next_cursor,
   });
 }
 
