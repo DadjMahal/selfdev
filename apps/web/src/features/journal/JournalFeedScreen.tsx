@@ -44,7 +44,7 @@ export function JournalFeedScreen() {
   }, [search]);
 
   const query = useJournal(filters);
-  const day = today?.date ?? "";
+  const day = today?.date ?? null;
   const summary = useJournalSummary(
     filters.from || startOfMonth(day || "2026-12-01"),
     filters.to || endOfMonth(day || "2026-12-01"),
@@ -87,9 +87,9 @@ export function JournalFeedScreen() {
         <aside className="flex flex-col gap-4 lg:w-72 lg:shrink-0">
           <Card className="flex flex-col gap-2">
             <SectionHeading title={t.journal.monthStrip} level={3} />
-            {summary.data ? (
+            {summary.data && (filters.from || day) ? (
               <MonthStrip
-                month={(filters.from || day).slice(0, 7)}
+                month={(filters.from || day || "").slice(0, 7)}
                 marked={summary.data.days_with_entries.map((item) => item.date)}
                 selected={filters.from || undefined}
                 onSelect={(date) => setFilters({ from: date, to: date })}
