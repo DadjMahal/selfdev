@@ -192,6 +192,19 @@ test.describe("група D: накладки", () => {
   }
 });
 
+test.describe("межа помилок у дизайні застосунку (T-135, T-125)", () => {
+  test("/service/crash — «Тінь» 390 і «Світло» 1280", async ({ browser }) => {
+    for (const theme of ["shadow", "light"] as const) {
+      const viewport = theme === "shadow" ? PHONE : DESKTOP;
+      const page = await openPage(browser, "/service/crash", theme, viewport);
+      await expect(page.locator("[data-error-boundary]")).toBeVisible();
+      await shoot(page, theme, viewport.width, "error-boundary");
+      count("E", 1);
+      await page.context().close();
+    }
+  });
+});
+
 test.afterAll(() => {
   mkdirSync(OUT, { recursive: true });
   const payload = { ...counts, pending: PENDING.length };
