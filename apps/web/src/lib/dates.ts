@@ -7,6 +7,18 @@
  */
 
 const DAY_MS = 86_400_000;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Перевірка формату `YYYY-MM-DD` (T-136). Функції нижче не приймають інших рядків:
+ * інакше `Date.parse` тихо повертає `NaN`, а далі з'являється `RangeError` у рендері.
+ */
+export function assertIsoDate(value: string, fn: string): string {
+  if (!ISO_DATE.test(value)) {
+    throw new Error(`${fn}: expected YYYY-MM-DD, got "${value}"`);
+  }
+  return value;
+}
 
 /** Дата `YYYY-MM-DD` у заданому часовому поясі. */
 export function todayInZone(now: Date, timeZone: string): string {
@@ -20,17 +32,21 @@ export function todayInZone(now: Date, timeZone: string): string {
 
 /** Додає (або віднімає) дні до дати `YYYY-MM-DD`. */
 export function addDays(dateIso: string, days: number): string {
+  assertIsoDate(dateIso, "addDays");
   const stamp = Date.parse(`${dateIso}T00:00:00Z`);
   return new Date(stamp + days * DAY_MS).toISOString().slice(0, 10);
 }
 
 /** Різниця в днях: `to - from`. */
 export function daysBetween(from: string, to: string): number {
+  assertIsoDate(from, "daysBetween");
+  assertIsoDate(to, "daysBetween");
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
 }
 
 /** День тижня: 1 — понеділок, 7 — неділя. */
 export function weekday(dateIso: string): number {
+  assertIsoDate(dateIso, "weekday");
   const day = new Date(`${dateIso}T00:00:00Z`).getUTCDay();
   return day === 0 ? 7 : day;
 }
@@ -47,6 +63,9 @@ export function endOfWeek(dateIso: string): string {
 
 /** Чи лежить дата в межах періоду включно. */
 export function isWithin(dateIso: string, from: string, to: string): boolean {
+  assertIsoDate(dateIso, "isWithin");
+  assertIsoDate(from, "isWithin");
+  assertIsoDate(to, "isWithin");
   return dateIso >= from && dateIso <= to;
 }
 
@@ -57,6 +76,7 @@ export function startOfMonth(dateIso: string): string {
 
 /** Останній день місяця, у якому лежить дата. */
 export function endOfMonth(dateIso: string): string {
+  assertIsoDate(dateIso, "endOfMonth");
   const [year, month] = dateIso.split("-").map(Number);
   const nextMonth = month === 12 ? { year: (year ?? 0) + 1, month: 1 } : { year: year ?? 0, month: (month ?? 0) + 1 };
   return addDays(`${nextMonth.year}-${String(nextMonth.month).padStart(2, "0")}-01`, -1);
@@ -81,4 +101,19 @@ export function formatRange(from: string, to: string): string {
     return `${startDay} – ${end}`;
   }
   return `${start} – ${end}`;
+}
+
+/**
+ * Комірки місяця для смуги днів (T-136): `null` — порожня клітинка до першого числа.
+ * Кількість днів береться з `endOfMonth`, зсув — з дня тижня першого числа.
+ */
+export function monthCells(month: string): (string | null)[] {
+  assertIsoDate(`${month}-01`, "monthCells");
+  const first = `${month}-01`;
+  const days = Number(endOfMonth(first).slice(8, 10));
+  const offset = weekday(first) - 1;
+  return [
+    ...Array.from({ length: offset }, () => null),
+    ...Array.from({ length: days }, (_, index) => addDays(first, index)),
+  ];
 }

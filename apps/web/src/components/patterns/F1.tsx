@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/useT";
 import { Button } from "@/components/ui/Button";
-import { addDays, formatDayMonth, startOfWeek, weekday } from "@/lib/dates";
+import { formatDayMonth, monthCells, startOfWeek } from "@/lib/dates";
 
 /**
  * Спільні шаблони світу «Я» (T-110). Кожен керується клавіатурою й має текстову
@@ -199,13 +199,7 @@ export function MonthStrip({
   onSelect?: (date: string) => void;
 }) {
   const t = useT();
-  const first = `${month}-01`;
-  const daysInMonth = Number(formatDayMonth(addDays(`${month}-01`, 31)).split(" ")[0]) ? 31 : 31;
-  const offset = weekday(first) - 1;
-  const cells: (string | null)[] = [
-    ...Array.from({ length: offset }, () => null),
-    ...Array.from({ length: daysInMonth }, (_, index) => addDays(first, index)),
-  ];
+  const cells = monthCells(month);
   const markedSet = new Set(marked);
 
   return (

@@ -37,27 +37,35 @@ export function JournalFeedScreen() {
   };
 
   const [search, setSearch] = React.useState(filters.q);
-  React.useEffect(() => {
-    const id = window.setTimeout(() => setFilters({ q: search }), 300);
-    return () => window.clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search]);
 
   const query = useJournal(filters);
   const day = today?.date ?? null;
-  const summary = useJournalSummary(
-    filters.from || startOfMonth(day || "2026-12-01"),
-    filters.to || endOfMonth(day || "2026-12-01"),
+  const monthStart = filters.from || (day ? startOfMonth(day) : null);
+  const monthEnd = filters.to || (day ? endOfMonth(day) : null);
+  const summary = useJournalSummary(monthStart, monthEnd);
+
+  const setFilters = React.useCallback(
+    (patch: Record<string, string>) => {
+      const next = new URLSearchParams(params.toString());
+      for (const [key, value] of Object.entries(patch)) {
+        if (value) next.set(key, value);
+        else next.delete(key);
+      }
+      router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+    },
+    [params, pathname, router],
   );
 
-  function setFilters(patch: Record<string, string>) {
-    const next = new URLSearchParams(params.toString());
-    for (const [key, value] of Object.entries(patch)) {
-      if (value) next.set(key, value);
-      else next.delete(key);
-    }
-    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
-  }
+  // Адресу змінюємо лише після вводу людини: відкриття сторінки не робить router.replace (I-04).
+  const searchRef = React.useRef(search);
+  React.useEffect(() => {
+    if (search === searchRef.current && search === filters.q) return;
+    const id = window.setTimeout(() => {
+      searchRef.current = search;
+      setFilters({ q: search });
+    }, 300);
+    return () => window.clearTimeout(id);
+  }, [search, filters.q, setFilters]);
 
   const days = groupEntriesByDay(query.data?.data ?? [], day);
 
@@ -87,7 +95,9 @@ export function JournalFeedScreen() {
         <aside className="flex flex-col gap-4 lg:w-72 lg:shrink-0">
           <Card className="flex flex-col gap-2">
             <SectionHeading title={t.journal.monthStrip} level={3} />
-            {summary.data && (filters.from || day) ? (
+            {summary.isLoading || (!monthStart && !summary.data) ? (
+              <Skeleton className="h-32 w-full" />
+            ) : summary.data ? (
               <MonthStrip
                 month={(filters.from || day || "").slice(0, 7)}
                 marked={summary.data.days_with_entries.map((item) => item.date)}
@@ -184,7 +194,7 @@ export function JournalFeedScreen() {
           ) : days.length === 0 ? (
             <EmptyState
               title={t.journal.empty}
-              description={Object.values(filters).some(Boolean) ? t.journal.resetFilters : t.journal.emptyHint}
+              description={Object.values(filters).some(Boolean) ? t.journal.nothingFound : t.journal.emptyHint}
               actionLabel={t.journal.newEntry}
               onAction={() => router.push("/journal/new")}
             />

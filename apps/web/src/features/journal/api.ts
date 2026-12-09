@@ -51,10 +51,12 @@ export function useJournalEntry(id: string | null) {
   });
 }
 
-export function useJournalSummary(from: string, to: string) {
+export function useJournalSummary(from: string | null, to: string | null) {
   return useQuery({
-    queryKey: ["journal", "summary", from, to] as const,
+    queryKey: ["journal", "summary", from ?? "", to ?? ""] as const,
+    enabled: Boolean(from && to),
     queryFn: async () => {
+      if (!from || !to) throw new Error("useJournalSummary: period is required");
       const response = await api<{ data: JournalSummary }>(
         "journal",
         `/journal/summary${toQuery({ from, to })}`,
