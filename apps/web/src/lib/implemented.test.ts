@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 import { IMPLEMENTED_MODULE_IDS, isImplemented } from "@/lib/implemented";
 import { registry } from "@/lib/registry";
@@ -10,15 +13,25 @@ describe("список реалізованих модулів (T-106)", () => {
     }
   });
 
-  it("після цього спринту готові три модулі світу «Я»", () => {
-    expect(IMPLEMENTED_MODULE_IDS).toEqual(["today", "journal", "growth"]);
-    expect(registry.modules.filter((entry) => isImplemented(entry.id))).toHaveLength(3);
+  it("список збігається з модулями світу «Я», які вже мають сторінку", () => {
+    expect(IMPLEMENTED_MODULE_IDS).toEqual(["today", "journal"]);
+    expect(registry.modules.filter((entry) => isImplemented(entry.id))).toHaveLength(2);
   });
 
-  it("заглушки не потрапляють у список готових", () => {
-    const stubs = registry.modules.filter((entry) => !isImplemented(entry.id));
-    expect(stubs.length).toBe(registry.modules.length - 3);
-    expect(stubs.every((entry) => entry.ui_sprint !== "F1" || true)).toBe(true);
+  it("кожен готовий модуль має власну сторінку, а не заглушку (I-05)", () => {
+    const group = path.join(process.cwd(), "src/app/(app)");
+    for (const id of IMPLEMENTED_MODULE_IDS) {
+      const page = path.join(group, id, "page.tsx");
+      expect(fs.existsSync(page), `немає власної сторінки для ${id}: ${page}`).toBe(true);
+    }
+  });
+
+  it("решта модулів своїх сторінок не має", () => {
+    const group = path.join(process.cwd(), "src/app/(app)");
+    for (const entry of registry.modules) {
+      if (isImplemented(entry.id)) continue;
+      expect(fs.existsSync(path.join(group, entry.id, "page.tsx")), `сторінка-заглушка для ${entry.id}`).toBe(false);
+    }
   });
 });
 
