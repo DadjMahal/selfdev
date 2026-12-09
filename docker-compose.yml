@@ -16,7 +16,7 @@ services:
     volumes:
       - ".:/repo"
     ports:
-      - "${WEB_PORT:-1002}:3000"
+      - "${WEB_PORT:-3000}:3000"
     environment:
       HOME: "/tmp/home"
       NEXT_TELEMETRY_DISABLED: "1"

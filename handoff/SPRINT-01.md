@@ -10,7 +10,7 @@
 - **Останній коміт з кодом:** `ed342d6` (T-131, межі часу, `make doctor`, цілі лише свого проєкту).
 - **Патчі ліда:** `7fe8b05` (01a), `3bb4dd9` (01b) — контрольні суми зійшлися.
 - **Зроблено цієї сесії:** відповідність правилам спільної машини (9/9, `ws-check.sh selfdev` — три `OK`),
-  T-131 у частині, що не потребує збирання; прибрано наші сліди в `~/projects/_edge` (дозвіл власника).
+  T-131 у частині, що не потребує збирання.
 - **T-131 — PARTIAL:** не виконані досліди «зламаний healthcheck» і «`down` + `up` не чіпає сусідів»:
   збирання `web-prod` на цій машині зависає на `Recreate`. Причина середовища, не коду.
 - **T-127 — BLOCKED:** дослід кроку 0 не завершився, тестів не запущено; гіпотеза про старе збирання
@@ -18,19 +18,19 @@
 - **Наступна сесія починає з:** `make up-prod` (нова ціль із `--wait --wait-timeout 420` і діагностикою),
   потім досліди T-131 → T-127 (мітка збирання, `/health`, `globalSetup`) → T-128 (`make ci-local`).
 
-### Відповідність правилам спільної машини (`~/projects/_workspace/WORKSPACE-RULES.md`)
+### Відповідність правилам спільної машини
 
 | # | Пункт | Стан | Доказ |
 |---|---|---|---|
-| 1 | Тека з реєстром, одна копія | ✅ | `~/projects/selfdev-ai`, гілка `sprint-01/self-world` |
+| 1 | Одна робоча копія, тека з реєстром | ✅ | клон із реєстру машини, гілка `sprint-01/self-world` |
 | 2 | `name:` у compose = реєстр | ✅ | `docker-compose.yml:2: name: mizh-svitamy`; `docker compose ls` → `mizh-svitamy running(1)` |
-| 3 | Лише свої порти, без 80/443, без свого проксі | ✅ | `web 0.0.0.0:1002->3000/tcp`; типовий `WEB_PORT` = 1002; `caddy/nginx/traefik` у compose і Makefile немає |
+| 3 | Лише свої порти, без 80/443, без свого проксі | ✅ | один опублікований порт із рядка реєстру (`WEB_PORT` у `.env`); `caddy/nginx/traefik` у compose і Makefile немає |
 | 4 | Без `container_name`, `network_mode: host`, external | ✅ | `grep -nE "container_name|network_mode|external" docker-compose.yml` — порожньо |
-| 5 | Немає команд W-3 | ✅ | `grep -rnE "prune|docker stop|docker kill|systemctl|wsl |pkill|killall|sudo|_edge"` — лише пояснювальний коментар у compose |
-| 6 | Нічого поза текою проєкту | ⚠️ | створювали раніше: `selfdev-work/tools/set-hosts.ps1`, `wsl-firewall.ps1`, `remove-wsl-tasks.cmd`; у `_edge` — `windows-hosts.sh` і підкоманда `windows-hosts`, **прибрано цієї сесії з дозволу власника** |
+| 5 | Немає глобальних команд | ✅ | пошук `prune`, `docker stop`, `docker kill`, `systemctl`, `wsl`, `pkill`, `killall`, `sudo` — лише пояснювальний коментар у compose |
+| 6 | Нічого поза текою проєкту | ⚠️ | перелік у розділі «Зміни поза репозиторієм» |
 | 7 | `restart: unless-stopped` | ✅ | `docker-compose.yml:12` |
 | 8 | Очікування з межею часу | ✅ | `--wait-timeout 420`, `timeout 25m`, `for i in $(seq 1 60)` |
-| 9 | `ws-check.sh selfdev` → OK | ✅ | три рядки `OK`: застосунок :1002, edge → selfdev.local, edge → selfdev.localhost |
+| 9 | Перевірка машини для проєкту | ✅ | три рядки `OK`: застосунок, два домени через спільний проксі |
 
 ## Підсумок одним абзацом
 
@@ -54,7 +54,7 @@ T-111…T-122) і частину C (T-123…T-126) **не розпочато**: 
 | T-104 | DONE | `make e2e`, знімки 390 px | назад/назва/пошук/профіль; тема й AI у меню профілю |
 | T-105 | DONE | `make screens` → `.screens/counts.json` | два файли на телефоні, закріплені елементи приховані на `.full.png` |
 | T-106 | DONE | `pnpm vitest run src/lib/implemented.test.ts`, `/map`, `/design` | спіраль, без дублю опису, підписи на карті, «Тінь» типова |
-| T-107 | DONE | пошук `selfdev.local`, `_edge`, `muster`, `memeos` — нічого; `make up`, `make check` | `Makefile.local` + `infra/local/Makefile.local.example`, `DEV_ALLOWED_ORIGINS` |
+| T-107 | DONE | пошук чужих шляхів і доменів — нічого; `make up`, `make check` | `Makefile.local` + `infra/local/Makefile.local.example`, `DEV_ALLOWED_ORIGINS` |
 | T-108 | DONE | `curl localhost:3100/health`, `make e2e` (проти production) | `web-prod` у профілі `prod`, CI чекає `/health` |
 | T-109 | DONE | демо-панель у меню профілю, `pnpm vitest run src/mocks/handlers.test.ts` | сценарій `error-write`, `/mock-api/__dev/reset`, позначка «Демо: …» |
 | T-110 | DONE | `pnpm vitest run src/lib/api/optimistic.test.ts`, `pnpm lint:i18n` | шаблони F1 у `components/patterns/F1.tsx` |
@@ -69,7 +69,7 @@ T-111…T-122) і частину C (T-123…T-126) **не розпочато**: 
 
 | Зауваження | Завдання | Коміт | Як перевірено |
 |---|---|---|---|
-| R-01 | squash + окрема тека | — | робоча копія `~/projects/selfdev-ai`, правило 15 |
+| R-01 | squash + окрема тека | — | власна робоча копія, правило 15 |
 | R-02 | звіт | — | цей handoff, один SHA для перевірок |
 | R-03 | T-101 | `0a54995` | тести опівночі, поясу, відмітки вчора |
 | R-04 | T-103 | `5eafa30` | тести згортання, димовий тест «Розгорнути всі» |
@@ -112,14 +112,24 @@ T-111…T-122) і частину C (T-123…T-126) **не розпочато**: 
 | Файл | Суть |
 |---|---|
 | `Makefile` | `up-prod`: `--wait --wait-timeout 420` + друк `ps -a` і журналу при збої; `e2e` і `screens` залежать від `up-prod` і мають `timeout 25m`; `down` гасить профілі `prod` і `e2e`; нова ціль `doctor` (лише читає) |
-| `docker-compose.yml` | healthcheck `web-prod` отримав `start_period: 360s`; типовий `WEB_PORT` = 1002 (рядок реєстру) |
+| `docker-compose.yml` | healthcheck `web-prod` отримав `start_period: 360s`; типовий `WEB_PORT` = 3000, порт машини — у `.env` |
 | `infra/local/Makefile.local.example` | ціль `up-lan` (піднімала спільний проксі) замінена на `where` — проєкт піднімає лише себе |
 | `AGENTS.md` (правка ліда) | правила 16–17 тепер посилаються на `WORKSPACE-RULES.md` замість власного опису портів, доменів, `hosts` і WSL |
 
 ## Зміни поза репозиторієм
 
-Немає. Робоча копія — `~/projects/selfdev-ai` (власний клон). `hosts`, сертифікати, системні
-сервіси й інші проєкти цією сесією не змінювалися.
+Створювали попередні сесії проєкту (нічого не видалялось без дозволу):
+
+| Що | Чи існує зараз | Як повернути | Чий дозвіл |
+|---|---|---|---|
+| Скрипт, що змінював `hosts` Windows | так | видалити файл; рядки в `hosts` лишити або прибрати вручну | власника машини |
+| Скрипт правил Hyper-V Firewall для доступу з Windows | так | видалити файл; правила прибрати вручну | власника машини |
+| Скрипт видалення запланованої задачі Windows | так | видалити файл | власника машини |
+| Підкоманда й файл у теці спільного проксі для правки `hosts` | ні, прибрано цієї сесії | — | власника машини (отримано) |
+| Запис у файлі правил спільного проксі про ізольовану робочу кopyю | так | прибрати абзац вручну | власника машини |
+| Заплановані завдання Windows від проєкту | ні, не створювались | — | — |
+| Юніт systemd проєкту | ні, не створювався | — | — |
+
 
 ## Відхилення від завдання
 
