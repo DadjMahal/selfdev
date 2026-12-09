@@ -1,16 +1,26 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
 
+import { expect, test } from "./fixtures";
+
+/** Усі екрани спринту: axe перевіряє кожен (T-123). */
 const pages = [
   { route: "/design", title: "Дизайн-система" },
   { route: "/map", title: "Карта світів" },
   { route: "/today", title: "Сьогодні" },
+  { route: "/journal", title: /Щоденник/ },
+  { route: "/journal/summary", title: /Підсумки/ },
+  { route: "/growth", title: /Розвиток/ },
+  { route: "/growth/habits", title: /Звички/ },
+  { route: "/growth/tasks", title: /Завдання/ },
+  { route: "/growth/review", title: /Тижневий огляд/ },
 ];
 
 for (const { route, title } of pages) {
   test(`axe: ${route} без порушень serious і critical`, async ({ page }) => {
     await page.goto(route, { waitUntil: "networkidle" });
-    await expect(page.locator("h1")).toHaveText(title);
+    const heading = page.locator("h1").first();
+    if (typeof title === "string") await expect(heading).toHaveText(title);
+    else await expect(heading).toHaveText(title);
 
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
