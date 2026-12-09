@@ -150,6 +150,7 @@ export function EntryForm({ entry }: { entry: JournalEntry | null }) {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-24">
       <SetPageTitle title={id ? t.journal.editor : t.journal.newTitle} />
+      <h1 className="sr-only">{id ? t.journal.editor : t.journal.newTitle}</h1>
 
       <div className="flex items-center justify-between gap-2">
         <Button asChild variant="ghost" size="sm">
