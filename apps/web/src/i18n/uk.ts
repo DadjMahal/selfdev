@@ -110,6 +110,8 @@ export const uk = {
     foundFew: "Знайдено {count} записи",
     foundMany: "Знайдено {count} записів",
     entriesCount: "записів",
+    tagsPlaceholder: "подяка, ранок",
+    openFailed: "Не вдалося відкрити запис.",
     tags: "Теги",
     kind: "Вид",
     date: "Дата",

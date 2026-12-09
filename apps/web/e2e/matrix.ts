@@ -6,7 +6,7 @@
 export const F1_SCREENS: { route: string; slug: string; title: RegExp }[] = [
   { route: "/today", slug: "today", title: /Сьогодні/ },
   { route: "/journal", slug: "journal", title: /Щоденник/ },
-  { route: "/journal/new", slug: "journal-new", title: /Новий запис/ },
+  { route: "/journal/new", slug: "journal-new", title: /Щоденник|Новий запис/ },
   { route: "/journal/summary", slug: "journal-summary", title: /Підсумки/ },
   { route: "/growth", slug: "growth", title: /Розвиток/ },
   { route: "/growth/habits", slug: "growth-habits", title: /Звички/ },
@@ -15,8 +15,6 @@ export const F1_SCREENS: { route: string; slug: string; title: RegExp }[] = [
 ];
 
 export const PENDING: { route: string; task: string }[] = [
-  { route: "/journal/new", task: "T-114" },
-  { route: "/journal/summary", task: "T-115" },
   { route: "/growth", task: "T-116" },
   { route: "/growth/habits", task: "T-118" },
   { route: "/growth/tasks", task: "T-119" },
