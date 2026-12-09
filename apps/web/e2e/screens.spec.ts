@@ -1,61 +1,25 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import {
+  F1_SCREENS,
+  PENDING,
+  PENDING_ROUTES,
+  STATE_SCREENS,
+} from "./matrix";
 import { THEMES, allRoutes, slugFor } from "./registry";
-
-/**
- * Знімки для рев'ю (T-105).
- *
- * Метод (R-05): на телефоні закріплена нижня навігація під час `fullPage` малюється
- * посеред сторінки. Тому для 390 px робимо два файли:
- *   `<slug>.png`      — видима область 390×844, навігація на своєму місці;
- *   `<slug>.full.png` — уся сторінка, закріплені елементи приховані на час зйомки.
- *
- * Структура: `.screens/<тема>/<ширина>/<slug>[.<стан>][.full].png`.
- */
 
 const OUT = join(process.cwd(), ".screens");
 const PHONE = { width: 390, height: 844 };
 const DESKTOP = { width: 1280, height: 900 };
 
 /** Екрани F1 світу «Я»: з'являються в міру виконання частини B. */
-const F1_SCREENS: { route: string; slug: string; title: RegExp }[] = [
-  { route: "/today", slug: "today", title: /Сьогодні/ },
-  { route: "/journal", slug: "journal", title: /Щоденник/ },
-  { route: "/journal/new", slug: "journal-new", title: /Новий запис/ },
-  { route: "/journal/summary", slug: "journal-summary", title: /Підсумки/ },
-  { route: "/growth", slug: "growth", title: /Розвиток/ },
-  { route: "/growth/habits", slug: "growth-habits", title: /Звички/ },
-  { route: "/growth/tasks", slug: "growth-tasks", title: /Завдання/ },
-  { route: "/growth/review", slug: "growth-review", title: /Тижневий огляд/ },
-];
-
 /**
  * Екрани, яких ще немає: не відвідуються, але й не пропускаються мовчки —
  * їх друкує підсумок, і вони лежать у `counts.json` як `pending` (T-129).
  * До T-126 цей перелік порожній.
  */
-const PENDING: { route: string; task: string }[] = [
-  { route: "/journal/new", task: "T-114" },
-  { route: "/journal/summary", task: "T-115" },
-  { route: "/growth", task: "T-116" },
-  { route: "/growth/habits", task: "T-118" },
-  { route: "/growth/tasks", task: "T-119" },
-  { route: "/growth/review", task: "T-120" },
-];
-
-const PENDING_ROUTES = new Set(PENDING.map((item) => item.route));
-
 /** Стани для екранів зі списками (група B). */
-const STATE_SCREENS: { route: string; slug: string; state: "empty" | "error" }[] = [
-  { route: "/today", slug: "today", state: "empty" },
-  { route: "/journal", slug: "journal", state: "empty" },
-  { route: "/journal", slug: "journal", state: "error" },
-  { route: "/growth", slug: "growth", state: "empty" },
-  { route: "/growth/habits", slug: "growth-habits", state: "empty" },
-  { route: "/growth/tasks", slug: "growth-tasks", state: "error" },
-];
-
 const counts: Record<string, number> = {};
 function count(group: string, amount: number): void {
   counts[group] = (counts[group] ?? 0) + amount;
