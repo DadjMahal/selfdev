@@ -14,8 +14,8 @@ describe("список реалізованих модулів (T-106)", () => {
   });
 
   it("список збігається з модулями світу «Я», які вже мають сторінку", () => {
-    expect(IMPLEMENTED_MODULE_IDS).toEqual(["today", "journal"]);
-    expect(registry.modules.filter((entry) => isImplemented(entry.id))).toHaveLength(2);
+    expect(IMPLEMENTED_MODULE_IDS).toEqual(["today", "journal", "growth"]);
+    expect(registry.modules.filter((entry) => isImplemented(entry.id))).toHaveLength(3);
   });
 
   it("кожен готовий модуль має власну сторінку, а не заглушку (I-05)", () => {

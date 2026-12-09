@@ -15,9 +15,6 @@ export const F1_SCREENS: { route: string; slug: string; title: RegExp }[] = [
 ];
 
 export const PENDING: { route: string; task: string }[] = [
-  { route: "/growth", task: "T-116" },
-  { route: "/growth/habits", task: "T-118" },
-  { route: "/growth/tasks", task: "T-119" },
   { route: "/growth/review", task: "T-120" },
 ];
 
