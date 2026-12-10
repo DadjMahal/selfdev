@@ -23,6 +23,9 @@ services:
       npm_config_store_dir: "/repo/.pnpm-store"
       NEXT_PUBLIC_REAL_MODULES: "${NEXT_PUBLIC_REAL_MODULES:-}"
       NEXT_PUBLIC_API_BASE_URL: "${NEXT_PUBLIC_API_BASE_URL:-/api/v1}"
+      # Дев-сервер приймає запити з цих хостів і показує службовий розділ (T-139).
+      DEV_ALLOWED_ORIGINS: "${DEV_ALLOWED_ORIGINS:-localhost,127.0.0.1,web}"
+      NEXT_PUBLIC_DEV_TOOLS: "${NEXT_PUBLIC_DEV_TOOLS:-1}"
     command:
       - sh
       - "-c"
