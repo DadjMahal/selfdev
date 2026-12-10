@@ -21,6 +21,15 @@ up-prod: ## Production-збирання на http://localhost:3100 (те сам�
 	  $(DC) --profile prod logs --tail 120 web-prod; exit 1; }
 	@echo "Готово: http://localhost:$${WEB_PROD_PORT:-3100}"
 
+ci-local: ## Те саме, що в CI: збирання, сервер, e2e і знімки в одному контейнері (T-133)
+	@echo "ci-local має межу 30 хвилин; після збою дивись вивід вище й review-out/"
+	timeout 30m $(DC_E2E) run --rm --no-deps -e NEXT_DIST_DIR=.next-ci -e NEXT_PUBLIC_DEV_TOOLS=1 \
+	  -e PLAYWRIGHT_BASE_URL=http://localhost:3000 e2e sh -lc '\
+	    cd apps/web && pnpm install --frozen-lockfile && pnpm build && \
+	    (pnpm start --hostname 127.0.0.1 --port 3000 > /tmp/next.log 2>&1 &) && \
+	    for i in $$(seq 1 90); do curl -sf http://127.0.0.1:3000/health >/dev/null && break; sleep 2; done && \
+	    pnpm e2e && pnpm screens'
+
 doctor: ## Стан контейнерів і ресурсів (нічого не змінює, T-131)
 	@$(DC) --profile prod --profile e2e ps -a
 	@echo "\n— журнал web (останні 60 рядків) —"

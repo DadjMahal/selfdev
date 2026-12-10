@@ -93,9 +93,9 @@ T-111…T-122) і частину C (T-123…T-126) **не розпочато**: 
 |---|---|
 | `python3 tools/validate_contracts.py` | «Контракти коректні: tokens, modules, lifecycles, openapi» |
 | `make check` | код 0: lint (eslint, tokens, i18n, mocks-time, boundaries), typecheck, 150 тестів у 20 файлах, build |
-| `make e2e` | 39 passed у CI (робота «E2E»), локально не запускався цієї сесії |
-| `make screens` | робота «Знімки екранів» ✅; групи A–E, `counts.json` із `pending: 0` |
-| `make ci-local` | не запускався (T-133 відкритий) |
+| `make e2e` | 53 passed у `make ci-local` і в CI (робота «E2E») |
+| `make screens` | 40 passed, знімки A–E (C:98, A:49, B:3, D:4, E:2), `counts.json` із `pending: 0` |
+| `make ci-local` | код 0: e2e 53 passed, знімки 40 passed (C:98, A:49, B:3, D:4, E:2), «Очікують: нічого» |
 | CI на `c4d6ed2` | Контракти ✅ · Web ✅ · E2E ✅ · Знімки екранів ✅ |
 
 ## Правки у файлах ліда
