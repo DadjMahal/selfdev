@@ -46,7 +46,7 @@ export function GoalsScreen() {
           {(goals.data?.data ?? []).map((goal) => (
             <li key={goal.id}>
               <Card className="flex flex-col gap-2">
-                <Link href={`/growth/${goal.id}`} className="font-display text-lg text-fg">
+                <Link href={`/growth/goals/${goal.id}`} className="font-display text-lg text-fg">
                   {goal.title}
                 </Link>
                 <p className="text-sm text-fg-secondary">{goal.why ?? ""}</p>
