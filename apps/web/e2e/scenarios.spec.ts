@@ -32,7 +32,10 @@ for (const size of sizes) {
       await page.goto("/today");
       await page.getByRole("button", { name: /Швидке захоплення/ }).first().click();
       await page.getByRole("textbox").first().fill("Думка дня");
+      // Чекаємо на саму відповідь сервера, інакше перехід обриває запит.
+      const saved = page.waitForResponse((response) => response.url().includes("/capture"));
       await page.keyboard.press("Control+Enter");
+      await saved;
       await page.goto("/journal");
       await expect(page.getByText("Думка дня").first()).toBeVisible();
     });
