@@ -51,12 +51,12 @@ export function QuickCapture({
     if (text.trim().length === 0) return;
     setSaving(true);
     try {
-      const response = await api<{ data: { ref?: { route?: string } | null } }>("capture", "/capture", {
+      const ref = await api<{ route?: string }>("capture", "/capture", {
         method: "POST",
-        json: { body: text, kind },
+        json: { kind, text },
       });
       window.localStorage.removeItem(DRAFT_KEY);
-      setRoute(response.data.ref?.route ?? null);
+      setRoute(ref.route ?? null);
       toast({ title: t.capture.saved, description: text.slice(0, 80), tone: "success" });
       void client.invalidateQueries({ queryKey: ["today"] });
       void client.invalidateQueries({ queryKey: ["journal"] });
