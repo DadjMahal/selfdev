@@ -317,7 +317,20 @@ function wordCount(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
-function buildToday(store: MockDb, date: string): TodaySummary {
+function buildToday(store: MockDb, date: string, empty = false): TodaySummary {
+  // Сценарій `empty` (T-121): порожній день для першого запуску.
+  if (empty) {
+    return {
+      date,
+      greeting: "Доброго ранку. Що сьогодні важливо?",
+      intention: null,
+      tasks: [],
+      habits: [],
+      goals: [],
+      recommendations: [],
+      upcoming: [],
+    };
+  }
   const tasks = store.tasks
     .filter((task) => task.status !== "done")
     .filter((task) => !task.due_date || task.due_date <= date)
@@ -802,7 +815,7 @@ export function handleMockApi(request: MockRequest, store: MockDb = defaultDb): 
           body: problem(422, "Помилка валідації", undefined, { date: ["Дата у форматі YYYY-MM-DD"] }),
         };
       }
-      return ok(buildToday(store, date));
+      return ok(buildToday(store, date, scenario === "empty"));
     }
 
     if (resource === "capture" && method === "POST" && !second) {
