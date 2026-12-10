@@ -27,6 +27,12 @@ import { useToast } from "@/components/ui/Toast";
 import { useShellUi } from "@/components/shell/ShellProvider";
 import { SetPageTitle } from "@/components/shell/SetPageTitle";
 import { formatDayMonth, weekday } from "@/lib/dates";
+
+/** Підпис дня тижня без порожнього рядка: якщо раптом немає назви — лише дата. */
+function weekdayLabel(date: string, names: readonly string[]): string {
+  const name = names[weekday(date) - 1];
+  return name ? name : formatDayMonth(date);
+}
 import { isEvening, nowWithMock } from "@/lib/clock";
 import { toRoute } from "@/lib/routes";
 import { queryKeys } from "@/lib/api/keys";
@@ -52,6 +58,7 @@ export function TodayScreen() {
   const [intentDraft, setIntentDraft] = React.useState("");
   const [editingIntent, setEditingIntent] = React.useState(false);
   const [onboardingHabit, setOnboardingHabit] = React.useState(false);
+  const [showAi, setShowAi] = React.useState(true);
   const [skippedOnboarding, setSkippedOnboarding] = React.useState(
     () => typeof window !== "undefined" && window.localStorage.getItem("ms-onboarding-skipped") === "1",
   );
@@ -76,6 +83,10 @@ export function TodayScreen() {
   if (isError || !data) {
     return <ErrorState title={t.today.error} description={t.today.errorHint} onRetry={() => void refetch()} />;
   }
+
+  const doneToday = (data.tasks ?? []).filter(
+    (task) => task.status === "done" && task.completed_at?.slice(0, 10) === data.date,
+  ).length;
 
   const isEmptyDay =
     !intention && data.habits.length === 0 && data.tasks.length === 0 && data.goals.length === 0;
@@ -180,7 +191,7 @@ export function TodayScreen() {
           </span>
         }
         title={t.today.title}
-        description={`${t.journal.weekdayFull[weekday(data.date) - 1] ?? ""}, ${formatDayMonth(data.date)}`}
+        description={`${weekdayLabel(data.date, t.journal.weekdayFull)}, ${formatDayMonth(data.date)}`}
         actions={
           <Button size="sm" variant="secondary" onClick={openCapture}>
             <Plus aria-hidden="true" className="size-4" strokeWidth={1.5} />
@@ -314,7 +325,7 @@ export function TodayScreen() {
       <section aria-labelledby="today-tasks" className="flex flex-col gap-2">
         <SectionHeading
           id="today-tasks"
-          title={t.today.tasksTitle}
+          title={`${t.today.tasksTitle} · ${t.today.doneCount.replace("{count}", String(doneToday))}`}
           actions={
             <Link href="/growth/tasks" className="text-sm text-accent">
               {t.common.all}
@@ -413,8 +424,13 @@ export function TodayScreen() {
         <SectionHeading
           id="today-ai"
           title={t.today.aiTitle}
-          actions={<Badge tone="violet">{t.common.demo}</Badge>}
+          actions={
+            <Button size="sm" variant="ghost" onClick={() => setShowAi((value) => !value)}>
+              {showAi ? t.today.hideAi : t.today.showAi}
+            </Button>
+          }
         />
+        {showAi && data.recommendations.length > 0 ? (
         <ul className="flex flex-col gap-2">
           {data.recommendations.map((item) => (
             <li key={item.id} className="rounded-md border border-line bg-surface p-3">
@@ -437,6 +453,7 @@ export function TodayScreen() {
             </li>
           ))}
         </ul>
+        ) : null}
       </section>
     </div>
   );

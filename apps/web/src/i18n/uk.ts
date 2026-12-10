@@ -201,6 +201,9 @@ export const uk = {
     promptTitle: "Запитання для рефлексії",
     goalsTitle: "Цілі",
     upcomingTitle: "Найближче",
+    doneCount: "Виконано · {count}",
+    hideAi: "Приховати поради",
+    showAi: "Показати поради",
     aiTitle: "Рекомендації",
     aiWhy: "Чому це",
     onboarding: {

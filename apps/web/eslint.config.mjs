@@ -13,6 +13,7 @@ const config = [
     ignores: [
       ".next/**",
       ".next-prod/**",
+      ".next-ci/**",
       "node_modules/**",
       "test-results/**",
       "playwright-report/**",
