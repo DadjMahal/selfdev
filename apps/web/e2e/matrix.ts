@@ -23,5 +23,6 @@ export const STATE_SCREENS: { route: string; slug: string; state: "empty" | "err
   { route: "/today", slug: "today", state: "empty" },
   { route: "/journal", slug: "journal", state: "empty" },
   { route: "/journal", slug: "journal", state: "error" },
+
 ];
 

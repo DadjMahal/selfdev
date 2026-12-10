@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRight, Bot, Plus } from "lucide-react";
@@ -34,6 +35,7 @@ import { useT } from "@/i18n/useT";
 type Habit = components["schemas"]["Habit"];
 
 export function TodayScreen() {
+  const router = useRouter();
   const t = useT();
   const { data, isLoading, isError, refetch } = useToday();
   const { data: me } = useMe();
@@ -49,6 +51,7 @@ export function TodayScreen() {
 
   const [intentDraft, setIntentDraft] = React.useState("");
   const [editingIntent, setEditingIntent] = React.useState(false);
+  const [onboardingHabit, setOnboardingHabit] = React.useState(false);
   const [skippedOnboarding, setSkippedOnboarding] = React.useState(
     () => typeof window !== "undefined" && window.localStorage.getItem("ms-onboarding-skipped") === "1",
   );
@@ -146,20 +149,25 @@ export function TodayScreen() {
     );
   };
 
-  const startOnboarding = async (kind: "intent" | "habit" | "entry") => {
+  /**
+   * Перший запуск (T-121, I-11): людина сама вводить намір, назву звички й текст
+   * першої думки. Нічого не створюється без її вводу.
+   */
+  const startOnboarding = (kind: "intent" | "habit" | "entry") => {
     if (kind === "intent") {
       setEditingIntent(true);
       return;
     }
     if (kind === "habit") {
-      await createHabit.mutateAsync({ title: t.today.onboarding.habitTitle, cadence: "daily" });
+      setOnboardingHabit(true);
       return;
     }
-    await createEntry.mutateAsync({
-      body_md: t.today.onboarding.firstEntryText,
-      entry_date: data.date,
-      kind: "note",
-    });
+    router.push("/journal/new");
+  };
+
+  const saveOnboardingHabit = async (title: string) => {
+    await createHabit.mutateAsync({ title, cadence: "daily", visibility: "private", ai_access: "none" });
+    setOnboardingHabit(false);
   };
 
   return (
@@ -203,6 +211,13 @@ export function TodayScreen() {
               </li>
             ))}
           </ol>
+          {onboardingHabit ? (
+            <QuickAddRow
+              placeholder={t.today.onboarding.habitTitle}
+              submitLabel={t.common.save}
+              onSubmit={(value) => void saveOnboardingHabit(value)}
+            />
+          ) : null}
           <Button
             size="sm"
             variant="ghost"
