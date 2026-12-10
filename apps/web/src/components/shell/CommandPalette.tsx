@@ -12,11 +12,23 @@ import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { useRouter } from "next/navigation";
 
+import { matchesQuery } from "@/lib/search";
+
 type Item =
   | { kind: "module"; id: string; label: string; hint: string; route: string; world: string }
   | { kind: "action"; id: string; label: string; hint: string };
 
-export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (value: boolean) => void }) {
+export function CommandPalette({
+  open,
+  onOpenChange,
+  onCapture,
+  onToggleTheme,
+}: {
+  open: boolean;
+  onOpenChange: (value: boolean) => void;
+  onCapture?: () => void;
+  onToggleTheme?: () => void;
+}) {
   const t = useT();
   const router = useRouter();
   const pathname = usePathname();
@@ -40,19 +52,19 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
 
   const actionItems = React.useMemo<Item[]>(
     () => [
-      { kind: "action", id: "note", label: t.palette.note, hint: t.palette.groupCreate },
-      { kind: "action", id: "task", label: t.palette.task, hint: t.palette.groupCreate },
-      { kind: "action", id: "idea", label: t.palette.idea, hint: t.palette.groupCreate },
+      { kind: "action", id: "new-entry", label: t.palette.newEntry, hint: t.palette.groupActions },
+      { kind: "action", id: "new-task", label: t.palette.newTask, hint: t.palette.groupActions },
+      { kind: "action", id: "capture", label: t.palette.quickCapture, hint: t.palette.groupActions },
+      { kind: "action", id: "review", label: t.palette.weeklyReview, hint: t.palette.groupActions },
+      { kind: "action", id: "theme", label: t.palette.toggleTheme, hint: t.palette.groupActions },
     ],
     [t],
   );
 
-  const normalized = query.trim().toLowerCase();
   const matches = React.useMemo(() => {
-    const pool = [...moduleItems, ...actionItems];
-    if (!normalized) return pool;
-    return pool.filter((item) => `${item.label} ${item.hint}`.toLowerCase().includes(normalized));
-  }, [actionItems, moduleItems, normalized]);
+    const pool = [...actionItems, ...moduleItems];
+    return pool.filter((item) => matchesQuery(`${item.label} ${item.hint}`, query));
+  }, [actionItems, moduleItems, query]);
 
   const handleOpenChange = (value: boolean) => {
     if (!value) {
@@ -68,7 +80,25 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
       router.push(item.route);
       return;
     }
-    toast({ title: t.palette.savedDemo, description: item.label, tone: "success" });
+    switch (item.id) {
+      case "new-entry":
+        router.push("/journal/new");
+        return;
+      case "new-task":
+        router.push("/growth/tasks");
+        return;
+      case "review":
+        router.push("/growth/review");
+        return;
+      case "capture":
+        onCapture?.();
+        return;
+      case "theme":
+        onToggleTheme?.();
+        return;
+      default:
+        toast({ title: t.palette.savedDemo, description: item.label, tone: "success" });
+    }
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
