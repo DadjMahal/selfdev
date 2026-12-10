@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRight, Bot, Plus } from "lucide-react";
 import type { components } from "@/contracts/api";
-import { useToday } from "@/features/today/api";
+import { useToday, type TodaySummary } from "@/features/today/api";
 import { useMe } from "@/features/me/api";
 import {
   useCheckHabit,
@@ -26,6 +26,9 @@ import { useToast } from "@/components/ui/Toast";
 import { useShellUi } from "@/components/shell/ShellProvider";
 import { SetPageTitle } from "@/components/shell/SetPageTitle";
 import { formatDayMonth, weekday } from "@/lib/dates";
+import { isEvening, nowWithMock } from "@/lib/clock";
+import { toRoute } from "@/lib/routes";
+import { queryKeys } from "@/lib/api/keys";
 import { useT } from "@/i18n/useT";
 
 type Habit = components["schemas"]["Habit"];
@@ -51,11 +54,11 @@ export function TodayScreen() {
   );
 
   const intention = data?.intention ?? null;
-  const evening = React.useMemo(() => {
-    if (!data?.date) return false;
-    const hour = new Date().getHours();
-    return hour >= 18;
-  }, [data?.date]);
+  const timeZone = me?.timezone ?? "Europe/Kyiv";
+  const evening = React.useMemo(
+    () => (data?.date ? isEvening(nowWithMock(document.cookie), timeZone) : false),
+    [data?.date, timeZone],
+  );
 
   if (isLoading) {
     return (
@@ -94,21 +97,53 @@ export function TodayScreen() {
     }
   };
 
-  const toggleHabit = async (habit: Habit) => {
-    const done = !habit.checkins_last_30.includes(data.date);
+  /**
+   * Оптимістична зміна з відкатом (I-12): інтерфейс змінюється одразу,
+   * а якщо запис не пройшов (сценарій `error-write`), повертаємо попередній стан
+   * і показуємо помилку.
+   */
+  const optimistic = async (apply: (current: TodaySummary) => TodaySummary, send: () => Promise<unknown>, errorText: string) => {
+    const snapshot = queryClient.getQueryData<TodaySummary>(queryKeys.today(data.date));
+    if (snapshot) queryClient.setQueryData(queryKeys.today(data.date), apply(snapshot));
     try {
-      await checkHabit.mutateAsync({ id: habit.id, date: data.date, done });
+      await send();
+      void queryClient.invalidateQueries({ queryKey: queryKeys.today(data.date) });
     } catch {
-      toast({ title: t.common.errorTitle, description: t.habits.saveError, tone: "danger" });
+      if (snapshot) queryClient.setQueryData(queryKeys.today(data.date), snapshot);
+      toast({ title: t.common.errorTitle, description: errorText, tone: "danger" });
     }
   };
 
+  const toggleHabit = async (habit: Habit) => {
+    const done = !habit.checkins_last_30.includes(data.date);
+    await optimistic(
+      (current) => ({
+        ...current,
+        habits: current.habits.map((item) =>
+          item.id === habit.id
+            ? {
+                ...item,
+                checkins_last_30: done
+                  ? [...item.checkins_last_30, data.date]
+                  : item.checkins_last_30.filter((date) => date !== data.date),
+              }
+            : item,
+        ),
+      }),
+      () => checkHabit.mutateAsync({ id: habit.id, date: data.date, done }),
+      t.habits.saveError,
+    );
+  };
+
   const toggleTask = async (id: string, done: boolean) => {
-    try {
-      await updateTask.mutateAsync({ id, patch: { status: done ? "done" : "todo" } });
-    } catch {
-      toast({ title: t.common.errorTitle, description: t.tasks.saveError, tone: "danger" });
-    }
+    await optimistic(
+      (current) => ({
+        ...current,
+        tasks: current.tasks.map((item) => (item.id === id ? { ...item, status: done ? "done" : "todo" } : item)),
+      }),
+      () => updateTask.mutateAsync({ id, patch: { status: done ? "done" : "todo" } }),
+      t.tasks.saveError,
+    );
   };
 
   const startOnboarding = async (kind: "intent" | "habit" | "entry") => {
@@ -137,7 +172,7 @@ export function TodayScreen() {
           </span>
         }
         title={t.today.title}
-        description={`${weekday(data.date) === 1 ? t.journal.weekdays[0] : ""} ${formatDayMonth(data.date)}`.trim()}
+        description={`${t.journal.weekdayFull[weekday(data.date) - 1] ?? ""}, ${formatDayMonth(data.date)}`}
         actions={
           <Button size="sm" variant="secondary" onClick={openCapture}>
             <Plus aria-hidden="true" className="size-4" strokeWidth={1.5} />
@@ -182,7 +217,7 @@ export function TodayScreen() {
       ) : null}
 
       <section aria-labelledby="today-intent" className="flex flex-col gap-2">
-        <SectionHeading title={evening ? t.today.intentEvening : t.today.intentTitle} />
+        <SectionHeading id="today-intent" title={evening ? t.today.intentEvening : t.today.intentTitle} />
         {intention && !editingIntent ? (
           <Card className="flex flex-col gap-2">
             <p className="font-display text-lg text-fg">{intention.body_md}</p>
@@ -224,6 +259,7 @@ export function TodayScreen() {
 
       <section aria-labelledby="today-habits" className="flex flex-col gap-2">
         <SectionHeading
+          id="today-habits"
           title={t.today.habitsTitle}
           actions={
             <Link href="/growth/habits" className="text-sm text-accent">
@@ -262,6 +298,7 @@ export function TodayScreen() {
 
       <section aria-labelledby="today-tasks" className="flex flex-col gap-2">
         <SectionHeading
+          id="today-tasks"
           title={t.today.tasksTitle}
           actions={
             <Link href="/growth/tasks" className="text-sm text-accent">
@@ -294,7 +331,7 @@ export function TodayScreen() {
       </section>
 
       <section aria-labelledby="today-prompt" className="flex flex-col gap-2">
-        <SectionHeading title={t.today.promptTitle} />
+        <SectionHeading id="today-prompt" title={t.today.promptTitle} />
         <Card className="flex flex-col gap-2">
           <p className="text-sm text-fg">{data.journal_prompt ?? reflectionQuestion(data.date, t.journal.reflectionQuestions)}</p>
           <Link
@@ -309,6 +346,7 @@ export function TodayScreen() {
 
       <section aria-labelledby="today-goals" className="flex flex-col gap-2">
         <SectionHeading
+          id="today-goals"
           title={t.today.goalsTitle}
           actions={
             <Link href="/growth" className="text-sm text-accent">
@@ -336,7 +374,7 @@ export function TodayScreen() {
       </section>
 
       <section aria-labelledby="today-upcoming" className="flex flex-col gap-2">
-        <SectionHeading title={t.today.upcomingTitle} />
+        <SectionHeading id="today-upcoming" title={t.today.upcomingTitle} />
         <ul className="flex flex-col gap-1">
           {data.upcoming.map((item, index) => {
             const ref = item.ref as { label?: string; route?: string } | undefined;
@@ -344,7 +382,7 @@ export function TodayScreen() {
             return (
               <li key={`${item.at}-${index}`} className="rounded-md border border-line p-2 text-sm">
                 {ref?.route ? (
-                  <Link href={ref.route as never} className="text-accent">
+                  <Link href={toRoute(ref.route)} className="text-accent">
                     {title}
                   </Link>
                 ) : (
@@ -358,6 +396,7 @@ export function TodayScreen() {
 
       <section aria-labelledby="today-ai" className="flex flex-col gap-2">
         <SectionHeading
+          id="today-ai"
           title={t.today.aiTitle}
           actions={<Badge tone="violet">{t.common.demo}</Badge>}
         />
@@ -375,7 +414,7 @@ export function TodayScreen() {
                   {item.agent ?? "ai"}
                 </Badge>
                 {item.refs.map((ref) => (
-                  <Link key={`${ref.type}-${ref.id}`} href={(ref.route ?? "/today") as never} className="text-xs text-accent">
+                  <Link key={`${ref.type}-${ref.id}`} href={toRoute(ref.route)} className="text-xs text-accent">
                     {ref.label}
                   </Link>
                 ))}

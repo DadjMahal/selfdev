@@ -1,31 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+import { nowWithMock } from "@/lib/clock";
 import { todayInZone } from "@/lib/dates";
 
 /**
- * Поточна дата в поясі людини для ключа запиту «Сьогодні».
+ * Поточна дата в поясі людини для ключа запиту «Сьогодні» (I-06, T-137).
  *
- * Коли вкладка повертається у фокус після зміни дня, ключ змінюється і зведення
- * дня перезапитується. Сам компонент не викликає `new Date()` — дата береться
- * з помічника `lib/dates.ts` (правило 4 у `tasks/SPRINT-01.md`).
+ * Момент береться з `lib/clock.ts` (там же враховується cookie `mock-now`),
+ * а не з `new Date()` у компоненті. `useSyncExternalStore` дає коректний
+ * серверний і клієнтський знімок без `setState` в ефекті.
  */
+function subscribe(onChange: () => void): () => void {
+  const onVisibility = () => {
+    if (document.visibilityState === "visible") onChange();
+  };
+  document.addEventListener("visibilitychange", onVisibility);
+  window.addEventListener("focus", onChange);
+  return () => {
+    document.removeEventListener("visibilitychange", onVisibility);
+    window.removeEventListener("focus", onChange);
+  };
+}
+
 export function useDayKey(timeZone = "Europe/Kyiv"): string {
-  const [day, setDay] = useState(() => todayInZone(new Date(), timeZone));
-
-  useEffect(() => {
-    const refresh = () => setDay(todayInZone(new Date(), timeZone));
-    refresh();
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") refresh();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("focus", refresh);
-    return () => {
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("focus", refresh);
-    };
-  }, [timeZone]);
-
-  return day;
+  const snapshot = () => todayInZone(nowWithMock(document.cookie), timeZone);
+  const serverSnapshot = () => todayInZone(new Date(), timeZone);
+  return useSyncExternalStore(subscribe, snapshot, serverSnapshot);
 }
