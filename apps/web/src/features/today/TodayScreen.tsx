@@ -190,7 +190,7 @@ export function TodayScreen() {
       />
 
       {isEmptyDay && !skippedOnboarding ? (
-        <Card className="flex flex-col gap-3 border-dashed">
+        <Card className="flex flex-col gap-3 border-dashed" data-onboarding="">
           <p className="font-display text-xl text-fg">{t.today.onboarding.title}</p>
           <p className="text-sm text-fg-secondary">{t.today.onboarding.hint}</p>
           <ol className="flex flex-col gap-2">

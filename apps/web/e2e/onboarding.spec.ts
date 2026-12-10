@@ -10,13 +10,12 @@ test.describe("перший запуск", () => {
       { name: "mock-scenario", value: "empty", url: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000" },
     ]);
     await page.goto("/today");
-    const card = page.getByText(/Спокійний початок/);
+    const card = page.locator("[data-onboarding]");
     await expect(card).toBeVisible();
 
-    const steps = page.locator("ol li");
-    await expect(steps).toHaveCount(3);
+    await expect(card.locator("ol li")).toHaveCount(3);
 
-    await page.getByRole("button", { name: /Пропустити/ }).click();
+    await card.getByRole("button", { name: /Пропустити/ }).click();
     await expect(card).toHaveCount(0);
 
     await page.reload();
