@@ -10,7 +10,7 @@ import { useToast } from "@/components/ui/Toast";
 import { SetPageTitle } from "@/components/shell/SetPageTitle";
 import { useCheckHabit, useCreateHabit, useHabits } from "@/features/growth/api";
 import { isCheckedToday } from "@/features/growth/lib/streak";
-import { useToday } from "@/features/today/api";
+import { useTodayDate } from "@/lib/use-today";
 import { useT } from "@/i18n/useT";
 
 /** Звички: відмітка за день з відкатом при помилці (T-118). */
@@ -20,7 +20,7 @@ export function HabitsScreen() {
   const habits = useHabits();
   const create = useCreateHabit();
   const check = useCheckHabit();
-  const { data: today } = useToday();
+  const today = { date: useTodayDate() };
   const [optimistic, setOptimistic] = React.useState<Record<string, boolean>>({});
   const day = today?.date ?? null;
 

@@ -10,7 +10,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint . && pnpm lint:tokens && pnpm lint:i18n && pnpm lint:mocks-time",
+    "lint": "eslint . && pnpm lint:tokens && pnpm lint:i18n && pnpm lint:mocks-time && pnpm lint:boundaries",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test --project=e2e",
@@ -20,7 +20,8 @@
     "lint:i18n": "node scripts/lint-i18n.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint:mocks-time": "node scripts/lint-mocks-time.mjs"
+    "lint:mocks-time": "node scripts/lint-mocks-time.mjs",
+    "lint:boundaries": "node scripts/lint-boundaries.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "5.3.1",

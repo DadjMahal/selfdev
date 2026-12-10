@@ -10,7 +10,7 @@ import { useToast } from "@/components/ui/Toast";
 import { SetPageTitle } from "@/components/shell/SetPageTitle";
 import { useCreateTask, useTasks, useUpdateTask } from "@/features/growth/api";
 import { groupTasks } from "@/features/growth/lib/groups";
-import { useToday } from "@/features/today/api";
+import { useTodayDate } from "@/lib/use-today";
 import { useT } from "@/i18n/useT";
 
 /** Завдання за групами з оптимістичною відміткою і відкатом (T-119). */
@@ -20,7 +20,7 @@ export function TasksScreen() {
   const tasks = useTasks();
   const create = useCreateTask();
   const update = useUpdateTask();
-  const { data: today } = useToday();
+  const today = { date: useTodayDate() };
   const [optimistic, setOptimistic] = React.useState<Record<string, boolean>>({});
   const day = today?.date ?? null;
 

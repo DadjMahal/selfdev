@@ -14,7 +14,7 @@ import {
   useUpdateTask,
 } from "@/features/growth/api";
 import { useCreateEntry } from "@/features/journal/api";
-import { reflectionQuestion } from "@/features/journal/lib/feed";
+import { reflectionQuestion } from "@/lib/reflection";
 import { PageHeader, SectionHeading } from "@/components/patterns/PageHeader";
 import { EmptyState, ErrorState } from "@/components/patterns/States";
 import { ProgressBar, QuickAddRow, RoundCheck } from "@/components/patterns/F1";

@@ -14,7 +14,7 @@ import { SetPageTitle } from "@/components/shell/SetPageTitle";
 import { useJournalPages, useJournalSummary } from "@/features/journal/api";
 import { groupEntriesByDay } from "@/features/journal/lib/feed";
 import { totalLabelFor } from "@/features/journal/lib/counts";
-import { useToday } from "@/features/today/api";
+import { useTodayDate } from "@/lib/use-today";
 import { plainText } from "@/lib/markdown";
 import { endOfMonth, formatDayMonth, startOfMonth } from "@/lib/dates";
 import { useT } from "@/i18n/useT";
@@ -26,7 +26,7 @@ export function JournalFeedScreen() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const { data: today } = useToday();
+  const today = { date: useTodayDate() };
 
   const filters = {
     kind: params.get("kind") ?? "",

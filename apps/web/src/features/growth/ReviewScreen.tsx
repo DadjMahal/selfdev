@@ -11,9 +11,11 @@ import { useToast } from "@/components/ui/Toast";
 import { SetPageTitle } from "@/components/shell/SetPageTitle";
 import { useHabits, useTasks, useCreateTask } from "@/features/growth/api";
 import { emptyAnswers, focusItems, reviewBody, reviewTitle, type ReviewAnswers } from "@/features/growth/lib/review";
-import { useCreateEntry, useJournalSummary } from "@/features/journal/api";
-import { useToday } from "@/features/today/api";
+import { useTodayDate } from "@/lib/use-today";
 import { addDays, endOfWeek, startOfWeek } from "@/lib/dates";
+import { useMutation, useQuery } from "@tanstack/react-query";
+
+import { createJournalEntry, fetchJournalSummary } from "@/lib/journal-client";
 import { useT } from "@/i18n/useT";
 
 const DRAFT_PREFIX = "ms-review-draft";
@@ -31,17 +33,22 @@ function readDraft(week: string): ReviewAnswers {
 export function ReviewScreen() {
   const t = useT();
   const { toast } = useToast();
-  const { data: today } = useToday();
+  const today = { date: useTodayDate() };
   const tasks = useTasks();
   const habits = useHabits();
-  const createEntry = useCreateEntry();
+  const createEntry = useMutation({ mutationFn: createJournalEntry });
   const createTask = useCreateTask();
   const [offset, setOffset] = React.useState(0);
 
   const day = today?.date ?? null;
   const from = day ? addDays(startOfWeek(day), offset * 7) : null;
   const to = from ? endOfWeek(from) : null;
-  const summary = useJournalSummary(from, to);
+  const summary = useQuery({
+    queryKey: ["journal-summary", from ?? "", to ?? ""] as const,
+    enabled: Boolean(from && to),
+    queryFn: () => fetchJournalSummary(from ?? "", to ?? ""),
+  });
+  const summaryData = summary.data;
 
   const [answers, setAnswers] = React.useState<ReviewAnswers>(() =>
     from ? readDraft(from) : emptyAnswers,
@@ -140,14 +147,14 @@ export function ReviewScreen() {
             </div>
             <div>
               <dt className="text-fg-muted">{t.review.entries}</dt>
-              <dd className="font-display text-xl text-fg">{summary.data?.entries_count ?? 0}</dd>
+              <dd className="font-display text-xl text-fg">{summaryData?.entries_count ?? 0}</dd>
             </div>
             <div>
               <dt className="text-fg-muted">{t.review.mood}</dt>
               <dd className="font-display text-xl text-fg">
-                {summary.data?.mood_avg === null || summary.data?.mood_avg === undefined
+                {summaryData?.mood_avg === null || summaryData?.mood_avg === undefined
                   ? "—"
-                  : summary.data.mood_avg.toFixed(1)}
+                  : summaryData.mood_avg.toFixed(1)}
               </dd>
             </div>
           </dl>

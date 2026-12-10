@@ -34,3 +34,25 @@ describe("groupEntriesByDay без відомої дати (T-132, J-01)", () =>
     expect(days.map((d) => d.labelKey)).toEqual(["today", "yesterday"]);
   });
 });
+
+describe("стрічка щоденника (T-113)", () => {
+  it("групує за днями, найновіші вище", () => {
+    const days = groupEntriesByDay(
+      [
+        entry({ id: "a", entry_date: "2026-12-07" }),
+        entry({ id: "b", entry_date: "2026-12-07" }),
+        entry({ id: "c", entry_date: "2026-12-05" }),
+      ],
+      "2026-12-07",
+    );
+    expect(days.map((day) => day.date)).toEqual(["2026-12-07", "2026-12-05"]);
+    expect(days[0]?.entries).toHaveLength(2);
+    expect(days[0]?.labelKey).toBe("today");
+    expect(days[1]?.labelKey).toBe("date");
+  });
+
+  it("учора має власний підпис", () => {
+    const days = groupEntriesByDay([entry({ id: "a", entry_date: "2026-12-06" })], "2026-12-07");
+    expect(days[0]?.labelKey).toBe("yesterday");
+  });
+});

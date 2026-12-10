@@ -11,7 +11,7 @@
 - [x] T-129: явний PENDING (6 маршрутів із номерами завдань), жодних `if (!page) continue`, група D падає замість try/catch, `counts.json` має `pending`, підсумок друкує «Очікують: …», cookie сценаріїв ставляться для `baseURL`. Матриця винесена в `e2e/matrix.ts`, модульний тест z `src/lib/screenshot-matrix.test.ts` перевіряє покриття модулів F1, номери завдань у PENDING і стани. I-05: перевірка справжніх сторінок у `implemented.test.ts`.
 
 ## Блок 1 · Щоденник
-- [~] T-136: I-04 (без `eslint-disable`, `setFilters` через `useCallback`, адреса змінюється лише після вводу), I-14 (без літерала дати, `useJournalSummary` з `enabled`, скелетон), `MonthStrip` на `monthCells` із `endOfMonth`, `assertIsoDate` з назвою функції, I-07 (`useJournalPages` на `useInfiniteQuery`, склеювання без повторів), множина для кількості, окремий текст «нічого не знайдено». Лишились: I-09 (перевірка меж у lint), намір дня рядком у стрічці, фільтри на телефоні в панелі, відновлення місця у стрічці.
+- [x] T-136: I-04 (без `eslint-disable`, `setFilters` через `useCallback`), I-14 (без літерала дати, `enabled` і скелетон), `MonthStrip` на `monthCells`, `assertIsoDate`, I-07 (`useInfiniteQuery` + `appendPage`), множина для кількості, окремий текст «нічого не знайдено», I-09 (скрипт `lint:boundaries` у `pnpm lint`, спільне винесено в `lib/use-today.ts`, `lib/reflection.ts`, `lib/journal-client.ts`). Лишились: намір дня рядком у стрічці, фільтри на телефоні в панелі, відновлення місця у стрічці.
 - [x] T-114 Запис і редактор
 - [x] T-115 Підсумки
 

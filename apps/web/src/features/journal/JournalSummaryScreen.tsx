@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { SetPageTitle } from "@/components/shell/SetPageTitle";
 import { useJournalSummary } from "@/features/journal/api";
-import { useToday } from "@/features/today/api";
+import { useTodayDate } from "@/lib/use-today";
 import { endOfMonth, endOfWeek, startOfMonth, startOfWeek } from "@/lib/dates";
 import { useT } from "@/i18n/useT";
 
@@ -17,7 +17,7 @@ type Period = "week" | "month";
 /** Підсумки щоденника за тиждень або місяць (T-115). */
 export function JournalSummaryScreen() {
   const t = useT();
-  const { data: today } = useToday();
+  const today = { date: useTodayDate() };
   const [period, setPeriod] = React.useState<Period>("week");
 
   const day = today?.date ?? null;

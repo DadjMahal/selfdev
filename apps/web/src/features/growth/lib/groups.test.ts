@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { endOfWeek, startOfWeek } from "@/lib/dates";
 import { groupTasks, moveTaskTo } from "@/features/growth/lib/groups";
-import { groupEntriesByDay } from "@/features/journal/lib/feed";
 import type { Task } from "@/features/growth/api";
-import type { JournalEntry } from "@/features/journal/api";
 
 function task(partial: Partial<Task> & Pick<Task, "id">): Task {
   return {
@@ -61,40 +59,3 @@ function todayPlus(days: number): string {
   const stamp = Date.parse(`${TODAY}T00:00:00Z`) + days * 86_400_000;
   return new Date(stamp).toISOString().slice(0, 10);
 }
-
-function entry(partial: Partial<JournalEntry> & Pick<JournalEntry, "id">): JournalEntry {
-  return {
-    workspace_id: "w",
-    visibility: "private",
-    ai_access: "none",
-    created_at: "2026-12-07T09:00:00.000Z",
-    updated_at: "2026-12-07T09:00:00.000Z",
-    body_md: "текст",
-    entry_date: "2026-12-07",
-    tags: [],
-    kind: "note",
-    ...partial,
-  } as JournalEntry;
-}
-
-describe("стрічка щоденника (T-113)", () => {
-  it("групує за днями, найновіші вище", () => {
-    const days = groupEntriesByDay(
-      [
-        entry({ id: "a", entry_date: "2026-12-07" }),
-        entry({ id: "b", entry_date: "2026-12-07" }),
-        entry({ id: "c", entry_date: "2026-12-05" }),
-      ],
-      "2026-12-07",
-    );
-    expect(days.map((day) => day.date)).toEqual(["2026-12-07", "2026-12-05"]);
-    expect(days[0]?.entries).toHaveLength(2);
-    expect(days[0]?.labelKey).toBe("today");
-    expect(days[1]?.labelKey).toBe("date");
-  });
-
-  it("учора має власний підпис", () => {
-    const days = groupEntriesByDay([entry({ id: "a", entry_date: "2026-12-06" })], "2026-12-07");
-    expect(days[0]?.labelKey).toBe("yesterday");
-  });
-});
