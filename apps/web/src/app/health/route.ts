@@ -1,25 +1,15 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import manifest from "../../../package.json";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Службова перевірка готовності (T-108): CI і compose чекають на неї, а не на `/today`.
- * Віддає лише статус і версію — без даних людини.
+ * Службова перевірка готовності (T-108, T-138): CI і compose чекають на неї.
+ * Віддає версію з `package.json` і мітку коміту збирання — без даних людини.
  */
 export function GET(): Response {
-  let version = "0.0.0";
-  try {
-    const manifest = JSON.parse(readFileSync(join(process.cwd(), "apps/web/package.json"), "utf8")) as {
-      version?: string;
-    };
-    version = manifest.version ?? version;
-  } catch {
-    // у зібраному образі шлях може відрізнятися — версія не критична для перевірки
-  }
-
+  const commit = process.env.NEXT_PUBLIC_BUILD_SHA ?? process.env.GIT_SHA ?? "unknown";
   return Response.json(
-    { status: "ok", version },
+    { status: "ok", version: manifest.version, commit },
     { headers: { "cache-control": "no-store" } },
   );
 }

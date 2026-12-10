@@ -1,13 +1,13 @@
-import { test, expect } from "./fixtures";
+import { baseUrlOf, expect, test } from "./fixtures";
 
 /**
  * Перший запуск (T-121): у сценарії `empty` «Сьогодні» показує три кроки,
  * кожен працює на місці, а пропуск запамʼятовується.
  */
 test.describe("перший запуск", () => {
-  test("кроки видно, пропуск запамʼятовується", async ({ page, context }) => {
+  test("кроки видно, пропуск запамʼятовується", async ({ page, context }, testInfo) => {
     await context.addCookies([
-      { name: "mock-scenario", value: "empty", url: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000" },
+      { name: "mock-scenario", value: "empty", url: baseUrlOf(testInfo) },
     ]);
     await page.goto("/today");
     const card = page.locator("[data-onboarding]");

@@ -10,6 +10,16 @@ export interface PageHealth {
  * замість екрана не показано межу помилок.
  * Тести самої межі вимикають перевірку параметром `allowErrorBoundary: true`.
  */
+/**
+ * Адреса сервера для cookie сценаріїв (T-138, I-03): береться з конфігурації
+ * Playwright, а не з літерала в тесті.
+ */
+export function baseUrlOf(info: { project: { use: { baseURL?: string } } }): string {
+  const url = info.project.use.baseURL;
+  if (!url) throw new Error("Playwright baseURL is not configured");
+  return url;
+}
+
 export const test = base.extend<{ pageHealth: PageHealth; allowErrorBoundary: boolean }>({
   allowErrorBoundary: [false, { option: true }],
 

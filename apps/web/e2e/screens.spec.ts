@@ -7,6 +7,7 @@ import {
   PENDING_ROUTES,
   STATE_SCREENS,
 } from "./matrix";
+import { baseUrlOf } from "./fixtures";
 import { THEMES, allRoutes, slugFor } from "./registry";
 
 const OUT = join(process.cwd(), ".screens");
@@ -27,10 +28,10 @@ function count(group: string, amount: number): void {
 
 test.describe.configure({ mode: "serial" });
 
-const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 
 async function openPage(
   browser: Browser,
+  baseURL: string,
   route: string,
   theme: string,
   viewport: { width: number; height: number },
@@ -82,14 +83,14 @@ test.describe("група C: заглушки, карта й службові с
     if (f1Routes.has(route)) continue;
     test(`${route} — 1280 обидві теми, 390 «Тінь»`, async ({ browser }) => {
       for (const theme of THEMES) {
-        const page = await openPage(browser, route, theme, DESKTOP);
+        const page = await openPage(browser, baseUrlOf(test.info()), route, theme, DESKTOP);
         await expect(page.locator("h1")).toContainText(title);
         await shoot(page, theme, DESKTOP.width, slugFor(route));
         count("C", 1);
         await page.context().close();
       }
 
-      const phone = await openPage(browser, route, "shadow", PHONE);
+      const phone = await openPage(browser, baseUrlOf(test.info()), route, "shadow", PHONE);
       await shoot(phone, "shadow", PHONE.width, slugFor(route));
       await hideFixed(phone);
       await phone.screenshot({ path: join(OUT, "shadow", String(PHONE.width), `${slugFor(route)}.full.png`), fullPage: true });
@@ -100,7 +101,7 @@ test.describe("група C: заглушки, карта й службові с
 
   test("/design/data — обидві теми на 1280", async ({ browser }) => {
     for (const theme of THEMES) {
-      const page = await openPage(browser, "/design/data", theme, DESKTOP);
+      const page = await openPage(browser, baseUrlOf(test.info()), "/design/data", theme, DESKTOP);
       await shoot(page, theme, DESKTOP.width, "design-data");
       count("C", 1);
       await page.context().close();
@@ -113,14 +114,14 @@ test.describe("група A: екрани світу «Я»", () => {
     if (PENDING_ROUTES.has(screen.route)) continue;
     test(`${screen.route} — 1280 і 390, обидві теми`, async ({ browser }) => {
       for (const theme of THEMES) {
-        const desktop = await openPage(browser, screen.route, theme, DESKTOP);
+        const desktop = await openPage(browser, baseUrlOf(test.info()), screen.route, theme, DESKTOP);
         if (!desktop) continue;
         await expect(desktop.locator("h1")).toContainText(screen.title);
         await shoot(desktop, theme, DESKTOP.width, screen.slug);
         count("A", 1);
         await desktop.context().close();
 
-        const phone = await openPage(browser, screen.route, theme, PHONE);
+        const phone = await openPage(browser, baseUrlOf(test.info()), screen.route, theme, PHONE);
         if (!phone) continue;
         await shoot(phone, theme, PHONE.width, screen.slug);
         await hideFixed(phone);
@@ -137,7 +138,7 @@ test.describe("група A: екрани світу «Я»", () => {
   test("today увечері — керований час", async ({ browser }) => {
     const context = await browser.newContext({ viewport: PHONE, reducedMotion: "reduce", colorScheme: "dark" });
     await context.addCookies([
-      { name: "mock-now", value: "2026-12-07T17:30:00Z", url: baseURL },
+      { name: "mock-now", value: "2026-12-07T17:30:00Z", url: baseUrlOf(test.info()) },
     ]);
     const page = await context.newPage();
     const response = await page.goto("/today", { waitUntil: "networkidle" });
@@ -152,7 +153,7 @@ test.describe("група A: екрани світу «Я»", () => {
 test.describe("група B: стани екранів зі списками", () => {
   for (const screen of STATE_SCREENS) {
     test(`${screen.route} — стан ${screen.state}`, async ({ browser }) => {
-      const page = await openPage(browser, screen.route, "shadow", PHONE, screen.state);
+      const page = await openPage(browser, baseUrlOf(test.info()), screen.route, "shadow", PHONE, screen.state);
       await shoot(page, "shadow", PHONE.width, `${screen.slug}.${screen.state}`);
       count("B", 1);
       await page.context().close();
@@ -182,7 +183,7 @@ test.describe("група D: накладки", () => {
     test(`${overlay.name} — «Тінь» 390 і «Світло» 1280`, async ({ browser }) => {
       for (const theme of ["shadow", "light"]) {
         const viewport = theme === "shadow" ? PHONE : DESKTOP;
-        const page = await openPage(browser, "/today", theme, viewport);
+        const page = await openPage(browser, baseUrlOf(test.info()), "/today", theme, viewport);
         await overlay.open(page);
         await shoot(page, theme, viewport.width, `overlay-${overlay.name}`);
         count("D", 1);
@@ -196,7 +197,7 @@ test.describe("межа помилок у дизайні застосунку (T
   test("/service/crash — «Тінь» 390 і «Світло» 1280", async ({ browser }) => {
     for (const theme of ["shadow", "light"] as const) {
       const viewport = theme === "shadow" ? PHONE : DESKTOP;
-      const page = await openPage(browser, "/service/crash", theme, viewport);
+      const page = await openPage(browser, baseUrlOf(test.info()), "/service/crash", theme, viewport);
       await expect(page.locator("[data-error-boundary]")).toBeVisible();
       await shoot(page, theme, viewport.width, "error-boundary");
       count("E", 1);

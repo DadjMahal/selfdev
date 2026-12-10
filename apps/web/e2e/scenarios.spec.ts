@@ -1,11 +1,11 @@
-import { expect, test } from "./fixtures";
+import { baseUrlOf, expect, test } from "./fixtures";
 
 /**
  * Наскрізні сценарії дня (T-124). Кожен починається зі скидання даних,
  * тому не залежить від інших і від порядку запуску.
  */
 
-const BASE = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
+
 
 const sizes = [
   { name: "390", viewport: { width: 390, height: 844 } },
@@ -16,8 +16,8 @@ for (const size of sizes) {
   test.describe(`сценарії дня, ${size.name} px`, () => {
     test.use({ viewport: size.viewport });
 
-    test.beforeEach(async ({ context }) => {
-      await context.request.post(`${BASE}/mock-api/__dev/reset`);
+    test.beforeEach(async ({ context }, testInfo) => {
+      await context.request.post(`${baseUrlOf(testInfo)}/mock-api/__dev/reset`);
     });
 
     test("ранок: «Сьогодні» показує намір, звички й завдання", async ({ page }) => {
@@ -37,8 +37,8 @@ for (const size of sizes) {
       await expect(page.getByText("Думка дня").first()).toBeVisible();
     });
 
-    test("помилка запису не втрачає текст", async ({ page, context }) => {
-      await context.addCookies([{ name: "mock-scenario", value: "error-write", url: BASE }]);
+    test("помилка запису не втрачає текст", async ({ page, context }, testInfo) => {
+      await context.addCookies([{ name: "mock-scenario", value: "error-write", url: baseUrlOf(testInfo) }]);
       await page.goto("/journal/new");
       await page.locator("#entry-body").fill("Текст, який не має зникнути");
       await page.waitForTimeout(2500);
