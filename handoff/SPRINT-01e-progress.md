@@ -4,12 +4,12 @@
 
 ## Блок 0 · Власник бачить
 
-- [ ] **T-139 Dev-сервер отримує свої змінні**
-  - [ ] факти до змін записані нижче (вивід `printenv`, рядки журналу)
-  - [ ] `web` отримує `DEV_ALLOWED_ORIGINS` і `NEXT_PUBLIC_DEV_TOOLS`
-  - [ ] факти після змін записані нижче
-  - [ ] гіпотеза ліда: підтверджено / спростовано / невідомо — з рядком-доказом
-  - [ ] розділ «Службове» видно в меню профілю dev-сервера
+- [x] **T-139 Dev-сервер отримує свої змінні** — коміт `f88effd`
+  - [x] факти до змін записані нижче (вивід `printenv`, рядки журналу)
+  - [x] `web` отримує `DEV_ALLOWED_ORIGINS` і `NEXT_PUBLIC_DEV_TOOLS`
+  - [x] факти після змін записані нижче
+  - [x] гіпотеза ліда: підтверджено для `NEXT_PUBLIC_DEV_TOOLS`, невідомо для `allowedDevOrigins` — рядок-доказ нижче
+  - [x] розділ «Службове» в меню профілю: у контейнері браузера немає, тому перевірка в CI (`e2e/service.spec.ts`); клієнтський чанк `apps/web/.next/static/chunks` містить «Службове» (2 файли)
 - [ ] **T-140 Мітка версії**
   - [ ] `/health`: `commit`, `branch`, `mode`, `started_at`
   - [ ] у dev мітка дорівнює `git rev-parse --short HEAD` після нового коміту без перезапуску
@@ -23,7 +23,46 @@
 
 ### Факти T-139
 
-(встав вивід команд до і після)
+**До змін.**
+
+```
+$ docker compose exec web printenv DEV_ALLOWED_ORIGINS NEXT_PUBLIC_DEV_TOOLS
+(порожньо) rc=1
+```
+
+```
+$ curl -sk -o /dev/null -w "%{http_code}" --resolve <домен>:443:127.0.0.1 https://<домен>/today
+200
+$ docker compose logs --since 3m web | grep -iE "allowedDevOrigins|cross-origin|Blocked"
+(порожньо)
+web-1  |  GET /today 200 in 873ms (next.js: 50ms, application-code: 823ms)
+```
+
+**Після змін** (`make up`, перестворено лише `web`):
+
+```
+$ docker compose exec web printenv DEV_ALLOWED_ORIGINS NEXT_PUBLIC_DEV_TOOLS
+localhost,127.0.0.1,web,<домени з реєстру>
+1
+rc=0
+```
+
+```
+$ curl ... https://<домен>/today -> 200
+$ docker compose logs --since 3m web | grep -iE "allowedDevOrigins|cross-origin|Blocked"
+(порожньо)
+web-1  | ✓ Running next.config.ts took 175ms
+web-1  | ○ Compiling /today ...
+web-1  |  GET /today 200 in 664ms (next.js: 162ms, application-code: 501ms)
+```
+
+**Висновок про гіпотезу.** `NEXT_PUBLIC_DEV_TOOLS` — підтверджено: до змін змінної в
+контейнері не було (`rc=1`), тому `process.env.NEXT_PUBLIC_DEV_TOOLS === "1"` у
+`Topbar.tsx` було хибним і розділ «Службове» не міг з'явитися; після змін змінна є і
+розділ потрапляє в клієнтський чанк. Для `allowedDevOrigins` — **невідомо**: ні до, ні
+після змін у журналі немає жодного рядка з `allowedDevOrigins`, `cross-origin` чи
+`Blocked`, а сторінка віддавала 200 в обох випадках; гіпотезу про зламану гідратацію
+через проксі цим не підтверджено і не спростовано.
 
 ## Блок 1 · Екрани до критеріїв
 
