@@ -1,6 +1,8 @@
 /** Ключі запитів TanStack Query: одна схема на весь застосунок. */
 export const queryKeys = {
   me: ["me"] as const,
+  // Мітка версії зі службової перевірки (T-140).
+  service: ["service", "health"] as const,
   today: (date?: string) => ["today", date ?? "current"] as const,
   journal: (params?: Record<string, string | number | boolean | undefined>) =>
     ["journal", params ?? {}] as const,

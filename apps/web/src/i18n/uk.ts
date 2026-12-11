@@ -63,6 +63,7 @@ export const uk = {
     morning: "Ранок",
     evening: "Вечір",
     reset: "Скинути демо-дані",
+    version: "Версія",
   },
   journal: {
     kindsLabels: {

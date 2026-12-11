@@ -10,11 +10,30 @@
   - [x] факти після змін записані нижче
   - [x] гіпотеза ліда: підтверджено для `NEXT_PUBLIC_DEV_TOOLS`, невідомо для `allowedDevOrigins` — рядок-доказ нижче
   - [x] розділ «Службове» в меню профілю: у контейнері браузера немає, тому перевірка в CI (`e2e/service.spec.ts`); клієнтський чанк `apps/web/.next/static/chunks` містить «Службове» (2 файли)
-- [ ] **T-140 Мітка версії**
-  - [ ] `/health`: `commit`, `branch`, `mode`, `started_at`
-  - [ ] у dev мітка дорівнює `git rev-parse --short HEAD` після нового коміту без перезапуску
-  - [ ] розбір `.git` — чиста функція з тестами (`HEAD` з гілкою, від'єднаний `HEAD`, `packed-refs`, теки немає)
-  - [ ] рядок «Версія» у «Службовому»
+- [x] **T-140 Мітка версії**
+  - [x] `/health`: `commit`, `branch`, `mode`, `started_at`
+  - [x] у dev мітка дорівнює `git rev-parse --short HEAD` після нового коміту без перезапуску
+  - [x] розбір `.git` — чиста функція з тестами (`HEAD` з гілкою, від'єднаний `HEAD`, `packed-refs`, теки немає)
+  - [x] рядок «Версія» у «Службовому»
+
+### Факти T-140
+
+`make check` зелений (lint, typecheck, 177 тестів, build), EXIT=0.
+
+```
+$ curl -s http://127.0.0.1:<dev>/health
+{"status":"ok","version":"0.1.0","commit":"b5bb2ec","branch":"sprint-01/self-world",
+ "mode":"development","started_at":"2026-12-11T17:33:29.802Z"}
+$ git rev-parse --short HEAD
+b5bb2ec
+```
+
+Розбір `.git` — `apps/web/src/lib/git-info.ts` (11 тестів у
+`git-info.test.ts`): `HEAD` з посиланням, від'єднаний `HEAD`, розпаковане
+посилання, `packed-refs`, теки `.git` немає. production-збірка бере значення з
+`NEXT_PUBLIC_BUILD_SHA` і `GIT_BRANCH`; порожня змінна дає `unknown`, а не порожній рядок.
+Рядок «Версія: <commit> · <branch> · <mode>» у «Службовому» перевіряє димовий тест
+`smoke.spec.ts` «меню профілю показує версію поточного коду» в CI.
 - [ ] **T-141 «Що нового» і позначки на карті**
   - [ ] сторінка `/changes`, посилання у «Службовому» і на `/map`
   - [ ] записи для всіх екранів, що вже працюють, з кроками «Спробуй»

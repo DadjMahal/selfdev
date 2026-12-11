@@ -16,7 +16,8 @@ up-e2e: ## Зібрати образ Playwright (потрібно для make e2
 	$(DC_E2E) build e2e
 
 up-prod: ## Production-збирання на http://localhost:3100 (те саме, що перевіряє CI)
-	@$(DC) --profile prod up -d --build --force-recreate --wait --wait-timeout 420 web-prod || { \
+	@NEXT_PUBLIC_BUILD_SHA=$$(git rev-parse --short HEAD) GIT_BRANCH=$$(git rev-parse --abbrev-ref HEAD) \
+	  $(DC) --profile prod up -d --build --force-recreate --wait --wait-timeout 420 web-prod || { \
 	  echo "web-prod не став здоровим"; $(DC) --profile prod ps -a; \
 	  $(DC) --profile prod logs --tail 120 web-prod; exit 1; }
 	@echo "Готово: http://localhost:$${WEB_PROD_PORT:-3100}"

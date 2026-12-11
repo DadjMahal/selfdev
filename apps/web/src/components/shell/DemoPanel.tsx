@@ -2,9 +2,10 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useT } from "@/i18n/useT";
-import { resetDemoData } from "@/lib/api/dev";
+import { queryKeys } from "@/lib/api/keys";
+import { fetchServiceInfo, resetDemoData } from "@/lib/api/dev";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -77,6 +78,31 @@ export function DemoBadge() {
   );
 }
 
+/**
+ * Рядок «Версія: <commit> · <branch> · <mode>» (T-140).
+ *
+ * Показує, який код насправді віддає сервер: у dev-режимі мітка читається з `.git`
+ * на кожен запит, тому збігається з `git rev-parse --short HEAD` без перезапуску.
+ * Якщо мітку прочитати не вдалося — рядка немає, це не збій інтерфейсу.
+ */
+function VersionLine() {
+  const t = useT();
+  const { data } = useQuery({
+    queryKey: queryKeys.service,
+    queryFn: fetchServiceInfo,
+    staleTime: 10_000,
+    retry: 0,
+  });
+
+  if (!data) return null;
+
+  return (
+    <DropdownMenuLabel className="font-mono text-xs font-normal text-fg-secondary" data-testid="service-version">
+      {t.demo.version}: {data.commit} · {data.branch} · {data.mode}
+    </DropdownMenuLabel>
+  );
+}
+
 /** Розділ «Службове» в меню профілю, лише коли NEXT_PUBLIC_DEV_TOOLS=1. */
 export function DemoMenuItems() {
   const t = useT();
@@ -109,6 +135,7 @@ export function DemoMenuItems() {
     <>
       <DropdownMenuSeparator />
       <DropdownMenuLabel>{t.demo.section}</DropdownMenuLabel>
+      <VersionLine />
       <DropdownMenuItem asChild>
         <Link href="/map">{t.shell.navMap}</Link>
       </DropdownMenuItem>
