@@ -5,6 +5,7 @@ import { registry } from "@/lib/registry";
 import { PageHeader } from "@/components/patterns/PageHeader";
 import { StatCard } from "@/components/patterns/StatCard";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { WorldSign, isWorldId } from "@/components/worlds/WorldSign";
 import { IMPLEMENTED_MODULE_IDS, isImplemented } from "@/lib/implemented";
 import { getDictionary } from "@/i18n";
@@ -26,6 +27,11 @@ export default function MapPage() {
         eyebrow={<span className="font-mono text-xs">/map</span>}
         title={t.map.title}
         description={t.map.subtitle}
+        actions={
+          <Button asChild variant="secondary" size="sm">
+            <Link href="/changes">{t.changes.title}</Link>
+          </Button>
+        }
       />
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -45,7 +51,7 @@ export default function MapPage() {
         />
         <StatCard
           label={t.map.readyTotal}
-          value={`${readyCount} / ${totalModules}`}
+          value={`${readyCount} ${t.map.readyOf} ${totalModules}`}
           hint={t.map.readyHint}
         />
       </div>

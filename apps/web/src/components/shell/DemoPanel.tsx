@@ -145,6 +145,9 @@ export function DemoMenuItems() {
       <DropdownMenuItem asChild>
         <Link href="/design/data">{t.data.title}</Link>
       </DropdownMenuItem>
+      <DropdownMenuItem asChild>
+        <Link href="/changes">{t.changes.title}</Link>
+      </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuLabel>{t.demo.state}</DropdownMenuLabel>
       {(
