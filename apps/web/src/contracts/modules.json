@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "$comment": "Реєстр модулів керує навігацією, сторінками-заглушками та дорожньою картою. Джерело правди: contracts/modules.json",
   "ui_sprints": {
     "F0": "Фундамент",
@@ -79,7 +79,8 @@
       "ai_agents": [
         "personal-assistant"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "core"
     },
     {
       "id": "journal",
@@ -102,7 +103,8 @@
       "ai_agents": [
         "journal-assistant"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "core"
     },
     {
       "id": "growth",
@@ -125,7 +127,8 @@
       "ai_agents": [
         "growth-coach"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "core"
     },
     {
       "id": "knowledge",
@@ -150,7 +153,8 @@
       "ai_agents": [
         "knowledge-assistant"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "next"
     },
     {
       "id": "atlas",
@@ -173,7 +177,8 @@
       "ai_agents": [
         "knowledge-assistant"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "later"
     },
     {
       "id": "research",
@@ -196,7 +201,8 @@
       "ai_agents": [
         "research-assistant"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "later"
     },
     {
       "id": "inbox",
@@ -219,7 +225,8 @@
       "ai_agents": [
         "content-analyst"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "core"
     },
     {
       "id": "opportunities",
@@ -242,7 +249,8 @@
         "content-analyst",
         "content-strategist"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "later"
     },
     {
       "id": "strategy",
@@ -263,7 +271,8 @@
       "ai_agents": [
         "content-strategist"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "later"
     },
     {
       "id": "calendar",
@@ -285,7 +294,8 @@
       "ai_agents": [
         "content-strategist"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "next"
     },
     {
       "id": "studio",
@@ -313,7 +323,8 @@
         "content-reviewer",
         "creative-director"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "next"
     },
     {
       "id": "media",
@@ -335,7 +346,8 @@
       "ai_agents": [
         "video-producer"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "later"
     },
     {
       "id": "circles",
@@ -359,7 +371,8 @@
         "community-manager",
         "growth-coach"
       ],
-      "beyond_tz": true
+      "beyond_tz": true,
+      "ring": "next"
     },
     {
       "id": "learning",
@@ -381,7 +394,8 @@
       "ai_agents": [
         "course-creator"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "later"
     },
     {
       "id": "community",
@@ -404,7 +418,8 @@
       "ai_agents": [
         "community-manager"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "later"
     },
     {
       "id": "events",
@@ -426,7 +441,8 @@
       "ai_agents": [
         "community-manager"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "later"
     },
     {
       "id": "brand",
@@ -448,7 +464,8 @@
       "ai_agents": [
         "creative-director"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "later"
     },
     {
       "id": "social",
@@ -470,7 +487,8 @@
       "ai_agents": [
         "social-media-manager"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "next"
     },
     {
       "id": "marketing",
@@ -494,7 +512,8 @@
         "ads-manager",
         "seo-assistant"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "later"
     },
     {
       "id": "site",
@@ -517,7 +536,8 @@
         "seo-assistant",
         "content-creator"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "later"
     },
     {
       "id": "crm",
@@ -539,7 +559,8 @@
       "ai_agents": [
         "crm-assistant"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "later"
     },
     {
       "id": "assistant",
@@ -562,7 +583,8 @@
       "ai_agents": [
         "personal-assistant"
       ],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "core"
     },
     {
       "id": "agents",
@@ -583,7 +605,8 @@
         "Журнал запусків і помилок"
       ],
       "ai_agents": [],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "later"
     },
     {
       "id": "analytics",
@@ -602,7 +625,8 @@
         "Висновки та рекомендації AI"
       ],
       "ai_agents": [],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "later"
     },
     {
       "id": "settings",
@@ -623,7 +647,99 @@
         "Експорт і видалення даних"
       ],
       "ai_agents": [],
-      "beyond_tz": false
+      "beyond_tz": false,
+      "ring": "core"
+    }
+  ],
+  "rings": {
+    "core": "Ядро: те, чим користуються щодня",
+    "next": "Наступне коло: контент і люди",
+    "later": "Згодом: лише коли з'явиться потреба"
+  },
+  "roadmap": [
+    {
+      "id": "foundation",
+      "status": "done",
+      "title_uk": "Фундамент",
+      "result_uk": "Каркас, навігація шістьма світами, дві теми, перевірки на кожну зміну.",
+      "pack": "SPRINT-00"
+    },
+    {
+      "id": "self-demo",
+      "status": "done",
+      "title_uk": "Світ «Я» на демо-даних",
+      "result_uk": "Сьогодні, Щоденник, Розвиток працюють; записи живуть на цьому комп'ютері.",
+      "pack": "SPRINT-01, SPRINT-02a",
+      "modules": [
+        "today",
+        "journal",
+        "growth"
+      ]
+    },
+    {
+      "id": "look",
+      "status": "now",
+      "title_uk": "Новий вигляд",
+      "result_uk": "Екрани за прототипом ліда; у меню лише те, що працює; ця сторінка поступу.",
+      "pack": "SPRINT-03a"
+    },
+    {
+      "id": "voice",
+      "status": "next",
+      "title_uk": "Голос → справа",
+      "result_uk": "Telegram-бот розуміє голосове або текст: ставить завдання в Todoist із часом, зберігає думку у «Вхідні».",
+      "pack": "SPRINT-03b",
+      "modules": [
+        "assistant",
+        "inbox",
+        "settings"
+      ]
+    },
+    {
+      "id": "self-real",
+      "status": "later",
+      "title_uk": "Світ «Я» на справжніх даних",
+      "result_uk": "Щоденник, цілі та звички зберігаються на сервері; завдання беруться з Todoist.",
+      "modules": [
+        "today",
+        "journal",
+        "growth"
+      ]
+    },
+    {
+      "id": "studio",
+      "status": "later",
+      "title_uk": "Студія",
+      "result_uk": "Чернетка допису з власних записів, схвалення людиною, публікація в Telegram-канал за розкладом.",
+      "modules": [
+        "studio",
+        "calendar",
+        "social"
+      ]
+    },
+    {
+      "id": "circles",
+      "status": "later",
+      "title_uk": "Кола",
+      "result_uk": "Мала група зі спільною метою: спільні кроки й підтримка.",
+      "modules": [
+        "circles"
+      ]
+    },
+    {
+      "id": "channels",
+      "status": "later",
+      "title_uk": "Інші канали",
+      "result_uk": "Instagram і Facebook: потрібен професійний акаунт і застосунок Meta.",
+      "modules": [
+        "social"
+      ]
+    },
+    {
+      "id": "rest",
+      "status": "later",
+      "title_uk": "Решта модулів",
+      "result_uk": "Беремо лише те, для чого є щоденна потреба; решта лишається на карті світів."
     }
   ]
 }
