@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronLeft, LogOut, Search, Settings, Sparkles, User } from "lucide-react";
+import { ChartLine, ChevronLeft, LogOut, Map as MapIcon, Search, Settings, Sparkles, User } from "lucide-react";
 import { useT } from "@/i18n/useT";
 import { IconButton } from "@/components/ui/IconButton";
 import { Avatar } from "@/components/ui/Data";
@@ -105,6 +106,19 @@ export function Topbar() {
             <DropdownMenuItem className="md:hidden" onSelect={openAi}>
               <Sparkles aria-hidden="true" className="size-4" strokeWidth={1.5} />
               {t.shell.aiPanel}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href="/progress">
+                <ChartLine aria-hidden="true" className="size-4" strokeWidth={1.5} />
+                {t.shell.navProgress}
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/map">
+                <MapIcon aria-hidden="true" className="size-4" strokeWidth={1.5} />
+                {t.shell.navMap}
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             {process.env.NEXT_PUBLIC_DEV_TOOLS === "1" ? (
