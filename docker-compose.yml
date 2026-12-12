@@ -26,6 +26,9 @@ services:
       # Дев-сервер приймає запити з цих хостів і показує службовий розділ (T-139).
       DEV_ALLOWED_ORIGINS: "${DEV_ALLOWED_ORIGINS:-localhost,127.0.0.1,web}"
       NEXT_PUBLIC_DEV_TOOLS: "${NEXT_PUBLIC_DEV_TOOLS:-1}"
+      # Демо-дані переживають перезапуск dev-сервера (T-200). Тести й CI
+      # змінної не отримують і стартують із демо-даних.
+      MOCK_PERSIST_FILE: "${MOCK_PERSIST_FILE:-/repo/.mock-data/db.json}"
     command:
       - sh
       - "-c"

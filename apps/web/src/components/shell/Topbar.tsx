@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronLeft, LogOut, Search, Settings, Sparkles, User } from "lucide-react";
 import { useT } from "@/i18n/useT";
@@ -18,11 +19,12 @@ import { Breadcrumbs } from "@/components/shell/Breadcrumbs";
 import { useShellUi } from "@/components/shell/ShellProvider";
 import { useRegistry } from "@/lib/registry-context";
 import { usePageTitle } from "@/lib/page-title";
-import { DemoBadge, DemoSection } from "@/components/shell/DemoPanel";
+import { DemoBadge, DemoSection, ResetConfirmDialog } from "@/components/shell/DemoPanel";
 
 export function Topbar() {
   const t = useT();
   const router = useRouter();
+  const [resetOpen, setResetOpen] = React.useState(false);
   const pathname = usePathname();
   const registry = useRegistry();
   const pageTitle = usePageTitle();
@@ -113,13 +115,18 @@ export function Topbar() {
               {t.shell.aiPanel}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            {process.env.NEXT_PUBLIC_DEV_TOOLS === "1" ? <DemoSection /> : null}
+            {process.env.NEXT_PUBLIC_DEV_TOOLS === "1" ? (
+              <DemoSection onResetRequest={() => setResetOpen(true)} />
+            ) : null}
             <DropdownMenuItem disabled>
               <LogOut aria-hidden="true" className="size-4" strokeWidth={1.5} />
               {t.shell.signOut}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        {process.env.NEXT_PUBLIC_DEV_TOOLS === "1" ? (
+          <ResetConfirmDialog open={resetOpen} onOpenChange={setResetOpen} />
+        ) : null}
       </div>
     </header>
   );

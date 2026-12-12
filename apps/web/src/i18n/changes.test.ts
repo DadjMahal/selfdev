@@ -44,13 +44,27 @@ describe("сторінка «Що нового» (T-141)", () => {
     }
   });
 
-  it("записи йдуть від найновіших, у кожного 1–3 кроки «Спробуй»", () => {
+  it("записи йдуть від найновіших, у кожного спринт і 1–3 кроки «Спробуй»", () => {
     const dates = CHANGES.map((entry) => entry.date);
     for (let index = 1; index < dates.length; index += 1) {
       const previous = dates[index - 1] ?? "";
       const current = dates[index] ?? "";
       expect(previous >= current, `порядок дат: ${previous} перед ${current}`).toBe(true);
     }
+    for (const entry of CHANGES) {
+      expect(entry.sprint, `${entry.task}: немає спринту`).toMatch(/^SPRINT-\d{2}[a-z]?$/);
+    }
+    /* Спринти не перемішуються: усі записи одного спринту стоять поряд. */
+    const seen = new Set<string>();
+    let previousSprint = "";
+    for (const entry of CHANGES) {
+      if (entry.sprint === previousSprint) continue;
+      expect(seen.has(entry.sprint), `спринт ${entry.sprint} повторюється двома блоками`).toBe(false);
+      seen.add(entry.sprint);
+      previousSprint = entry.sprint;
+    }
+    /* SPRINT-00 описано хоча б чотирма записами (T-204). */
+    expect(CHANGES.filter((entry) => entry.sprint === "SPRINT-00").length).toBeGreaterThanOrEqual(4);
     for (const entry of CHANGES) {
       expect(entry.date, entry.title).toMatch(/^2026-12-\d{2}$/);
       expect(entry.task, entry.title).toMatch(/^T-\d+$/);
@@ -61,14 +75,14 @@ describe("сторінка «Що нового» (T-141)", () => {
   });
 
   it("адреса кожного запису є в матриці знімків або серед службових сторінок", () => {
-    const matrix = new Set(F1_SCREENS.map((screen) => screen.route));
+    /* Матриця знімків = екрани світу «Я» + службові сторінки з реєстру. */
+    const matrix = new Set([...F1_SCREENS.map((screen) => screen.route), ...allRoutes().map((route) => route.route)]);
     for (const entry of CHANGES) {
       /* Екран із динамічним сегментом (/growth/goals/[id]) у матриці немає:
        * там лише списки, тому перевіряємо префікс. */
       const covered =
         matrix.has(entry.href) ||
         [...matrix].some((route) => entry.href.startsWith(route + "/")) ||
-        entry.href === "/changes" ||
         entry.href === "/service/crash";
       expect(covered, `${entry.task}: ${entry.href} немає в матриці знімків`).toBe(true);
     }

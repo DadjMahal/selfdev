@@ -85,3 +85,31 @@ test("подвійний дотик не створює дубль", async ({ pa
   expect(requests, `запити відмітки: ${requests.join(", ")}`).toHaveLength(1);
   await expect(target).toHaveAttribute("aria-checked", wasChecked ? "false" : "true");
 });
+
+test("попередній тиждень: відмітити неділю — числа змінюються", async ({ page }) => {
+  await page.goto("/growth/habits");
+  const card = habitCard(page, HABIT);
+  await expect(card).toBeVisible();
+  const streak = card.locator("[data-testid^='habit-streak-']");
+  const bar = card.locator("text=Останні 30 днів");
+  const beforeStreak = await streak.innerText();
+  const beforeBar = await bar.innerText();
+
+  await page.getByRole("button", { name: "Попередній тиждень" }).click();
+  await expect(page).toHaveURL(/week=/);
+
+  /* Остання доступна клітинка минулого тижня — неділя. */
+  const target = openCells(page, HABIT).last();
+  const wasChecked = (await target.getAttribute("aria-checked")) === "true";
+  const saved = page.waitForResponse(
+    (response) => response.url().includes("/checkins/") && response.request().method() !== "GET",
+  );
+  await target.click();
+  await saved;
+  await expect(target).toHaveAttribute("aria-checked", wasChecked ? "false" : "true");
+
+  await page.getByRole("button", { name: "Наступний тиждень" }).click();
+  await expect(page).not.toHaveURL(/week=/);
+  await expect.poll(async () => bar.innerText()).not.toBe(beforeBar);
+  await expect.poll(async () => streak.innerText()).not.toBe(beforeStreak);
+});

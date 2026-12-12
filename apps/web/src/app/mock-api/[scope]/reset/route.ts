@@ -1,4 +1,5 @@
-import { resetDb } from "@/mocks/db";
+import { db, resetDb } from "@/mocks/db";
+import { persistReset } from "@/mocks/persist";
 
 export const dynamic = "force-dynamic";
 
@@ -13,10 +14,13 @@ export async function POST(
   context: { params: Promise<{ scope: string }> },
 ): Promise<Response> {
   const { scope } = await context.params;
-  if (scope !== "__dev" && scope !== "dev") {
+  /* Поза службовим режимом адреси немає (T-201): у CI змінна задана. */
+  if (process.env.NEXT_PUBLIC_DEV_TOOLS !== "1" || (scope !== "__dev" && scope !== "dev")) {
     /* Текст у словнику не потрібен: службова відповідь для тестів, не для екрана. */
     return Response.json({ title: "404" }, { status: 404 });
   }
   resetDb();
+  /* Перезапуск після скидання не повертає старих записів (T-201). */
+  persistReset(db);
   return Response.json({ data: { status: "reset" } }, { headers: { "cache-control": "no-store" } });
 }

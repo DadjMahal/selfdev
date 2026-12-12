@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MoreHorizontal } from "lucide-react";
 import { PageHeader, SectionHeading } from "@/components/patterns/PageHeader";
 import { EmptyState, ErrorState } from "@/components/patterns/States";
@@ -38,7 +39,6 @@ import { useToast } from "@/components/ui/Toast";
 import { SetPageTitle } from "@/components/shell/SetPageTitle";
 import { GrowthNav } from "@/features/growth/GrowthNav";
 import {
-  useCheckHabit,
   useCreateHabit,
   useDeleteHabit,
   useGoals,
@@ -46,18 +46,21 @@ import {
   useUpdateHabit,
   type Habit,
 } from "@/features/growth/api";
-import { canCheck, rhythmLabel, weekCells, type WeekCell } from "@/features/growth/lib/week";
-import { addDays } from "@/lib/dates";
+import {
+  MAX_PAST_WEEKS,
+  currentWeekStart,
+  rhythmLabel,
+  shiftWeek,
+  weekParamStart,
+  weeksAgo,
+} from "@/features/growth/lib/week";
+import { WeekGrid } from "@/features/growth/WeekGrid";
+import { addDays, formatRange } from "@/lib/dates";
 import { countLabel, formatDayMonth } from "@/i18n/format";
 import { useTodayDate } from "@/lib/use-today";
 import { useT } from "@/i18n/useT";
 
-/*
- * Подвійний дотик за цей проміжок вважається однією дією: другий дотик
- * не знімає відмітку і не створює дубля (критерій T-142).
- */
-const DOUBLE_TAP_MS = 400;
-
+/* Ритм словами й форми множини для серії — спільні для рядка й сітки. */
 function rhythm(cadence: Habit["cadence"], times: number | undefined, t: ReturnType<typeof useT>): string {
   return rhythmLabel(cadence, times ?? 1, {
     daily: t.habits.rhythmDaily,
@@ -68,94 +71,6 @@ function rhythm(cadence: Habit["cadence"], times: number | undefined, t: ReturnT
 
 function streakForms(cadence: Habit["cadence"], t: ReturnType<typeof useT>) {
   return cadence === "weekly" ? t.habits.weekForms : t.habits.daysForms;
-}
-
-/* Сітка тижня пн–нд: відмітка минулого й поточного дня, клавіатура, подвійний дотик. */
-function WeekGrid({ habit, today }: { habit: Habit; today: string }) {
-  const t = useT();
-  const { toast } = useToast();
-  const check = useCheckHabit();
-  const cells = weekCells(today);
-  const marked = React.useMemo(() => new Set(habit.checkins_last_30 ?? []), [habit.checkins_last_30]);
-  const [optimistic, setOptimistic] = React.useState<Record<string, boolean>>({});
-  const lastTap = React.useRef<{ date: string; at: number }>({ date: "", at: 0 });
-  const cellRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
-
-  const stateOf = (date: string): boolean => optimistic[date] ?? marked.has(date);
-
-  /* Час дотику беремо з події (event.timeStamp), а не з performance.now():
-   * компонент лишається чистим, а два дотики поспіль порівнюються на одній шкалі. */
-  const toggle = async (cell: WeekCell, at: number): Promise<void> => {
-    if (!canCheck(cell.date, today)) return;
-    if (lastTap.current.date === cell.date && at - lastTap.current.at < DOUBLE_TAP_MS) return;
-    lastTap.current = { date: cell.date, at };
-
-    const current = stateOf(cell.date);
-    setOptimistic((previous) => ({ ...previous, [cell.date]: !current }));
-    try {
-      await check.mutateAsync({ id: habit.id, date: cell.date, done: !current });
-    } catch {
-      setOptimistic((previous) => ({ ...previous, [cell.date]: current }));
-      toast({ title: t.habits.saveError, tone: "danger" });
-    } finally {
-      setOptimistic((previous) => {
-        const next = { ...previous };
-        delete next[cell.date];
-        return next;
-      });
-    }
-  };
-
-  /* Стрілки рухають фокус по сітці; пробіл і Enter самі натискають кнопку. */
-  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
-    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
-    event.preventDefault();
-    const index = cellRefs.current.findIndex((cell) => cell === document.activeElement);
-    if (index === -1) return;
-    const back = event.key === "ArrowLeft" || event.key === "ArrowUp";
-    const next = (index + (back ? -1 : 1) + cells.length) % cells.length;
-    cellRefs.current[next]?.focus();
-  };
-
-  return (
-    <div
-      className="grid grid-cols-7 gap-1"
-      role="group"
-      aria-label={`${t.habits.weekGrid}: ${habit.title}`}
-      onKeyDown={onKeyDown}
-    >
-      {cells.map((cell, index) => {
-        const checked = stateOf(cell.date);
-        const disabled = !canCheck(cell.date, today);
-        const label = `${habit.title}, ${t.habits.weekdaysFull[cell.weekday - 1]}, ${formatDayMonth(cell.date)}, ${
-          checked ? t.habits.cellDone : t.habits.cellNotDone
-        }`;
-        return (
-          <button
-            key={cell.date}
-            ref={(element) => {
-              cellRefs.current[index] = element;
-            }}
-            type="button"
-            role="checkbox"
-            aria-checked={checked}
-            aria-label={label}
-            disabled={disabled}
-            data-testid={`habit-cell-${cell.date}`}
-            onClick={(event) => void toggle(cell, event.timeStamp)}
-            className={
-              "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-md border text-xs " +
-              (checked ? "border-accent bg-accent text-on-accent" : "border-line text-fg-secondary") +
-              (disabled ? " opacity-40" : " hover:border-line-strong")
-            }
-          >
-            <span aria-hidden="true">{t.journal.weekdays[cell.weekday - 1]}</span>
-            <span className="tabular-nums">{Number(cell.date.slice(8, 10))}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
 }
 
 /* Смуга останніх 30 днів: точки-відмітки з текстовою альтернативою. */
@@ -396,11 +311,13 @@ function HabitFormDialog({ habit, onClose }: { habit: Habit | null; onClose: () 
 function HabitRow({
   habit,
   today,
+  weekStart,
   archivedView,
   onEdit,
 }: {
   habit: Habit;
   today: string;
+  weekStart: string;
   archivedView: boolean;
   onEdit: (habit: Habit) => void;
 }) {
@@ -450,7 +367,7 @@ function HabitRow({
 
       {archivedView ? null : (
         <>
-          <WeekGrid habit={habit} today={today} />
+          <WeekGrid habit={habit} today={today} weekStart={weekStart} />
           <StreakLine habit={habit} />
           <Last30Bar habit={habit} today={today} />
         </>
@@ -487,11 +404,28 @@ function HabitRow({
 /* Звички: сітка тижня, серії, смуга 30 днів, форма й архів (T-142). */
 export function HabitsScreen() {
   const t = useT();
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
   const [archivedView, setArchivedView] = React.useState(false);
   const habits = useHabits({ archived: archivedView });
   const [formOpen, setFormOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<Habit | null>(null);
   const today = useTodayDate() ?? "";
+
+  /* Тиждень живе в адресі (T-202): невідоме значення дає поточний тиждень. */
+  const weekStart = today ? weekParamStart(params.get("week"), today) : "";
+  const currentMonday = today ? currentWeekStart(today) : "";
+  const back = weekStart ? weeksAgo(weekStart, today) : 0;
+
+  const goWeek = (delta: number) => {
+    const next = shiftWeek(weekStart, delta);
+    const search = new URLSearchParams(params.toString());
+    if (weeksAgo(next, today) === 0) search.delete("week");
+    else search.set("week", next);
+    const query = search.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
 
   const list = habits.data ?? [];
 
@@ -509,6 +443,30 @@ export function HabitsScreen() {
       >
         <GrowthNav current="/growth/habits" />
       </PageHeader>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label={t.habits.prevWeek}
+          disabled={back >= MAX_PAST_WEEKS}
+          onClick={() => goWeek(-1)}
+        >
+          {t.habits.prevWeek}
+        </Button>
+        <span className="min-w-32 text-center text-sm text-fg" data-testid="habits-week-label">
+          {weekStart ? formatRange(weekStart, addDays(weekStart, 6)) : ""}
+        </span>
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label={t.habits.nextWeek}
+          disabled={weekStart === currentMonday}
+          onClick={() => goWeek(1)}
+        >
+          {t.habits.nextWeek}
+        </Button>
+      </div>
 
       <label className="flex items-center gap-2 text-sm text-fg-secondary">
         <Switch checked={archivedView} onCheckedChange={setArchivedView} aria-label={t.habits.archiveToggle} />
@@ -539,6 +497,7 @@ export function HabitsScreen() {
               key={habit.id}
               habit={habit}
               today={today}
+              weekStart={weekStart}
               archivedView={archivedView}
               onEdit={(habitToEdit) => {
                 setEditing(habitToEdit);

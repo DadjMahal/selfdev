@@ -1,5 +1,7 @@
 import type { NextRequest } from "next/server";
+import { db as mockDb, ensureDbLoaded } from "@/mocks/db";
 import { handleMockApi, type HttpMethod } from "@/mocks/handlers";
+import { persistAfterWrite } from "@/mocks/persist";
 import { parseMockNow } from "@/mocks/clock";
 import { delayFor, scenarioFromRequest, sleep } from "@/mocks/scenarios";
 
@@ -38,6 +40,8 @@ async function dispatch(request: NextRequest, context: RouteContext): Promise<Re
     cookieValue(cookieHeader, "mock-now"),
   );
 
+  ensureDbLoaded();
+
   const result = handleMockApi({
     method,
     path: "/" + (path ?? []).join("/"),
@@ -46,6 +50,9 @@ async function dispatch(request: NextRequest, context: RouteContext): Promise<Re
     scenario,
     now: now ?? undefined,
   });
+
+  /* Запис у стан лише після зміни: GET і відповіді 4xx+ файл не чіпають (T-200). */
+  persistAfterWrite(method, result.status, mockDb);
 
   if (result.status === 204) return new Response(null, { status: 204 });
 

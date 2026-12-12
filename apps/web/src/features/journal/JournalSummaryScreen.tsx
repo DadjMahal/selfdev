@@ -14,12 +14,14 @@ import { SetPageTitle } from "@/components/shell/SetPageTitle";
 import { MoodChart } from "@/features/journal/MoodChart";
 import { useJournalSummary } from "@/features/journal/api";
 import {
+  changeOf,
   chartPoints,
-  percentChange,
+  moodChangeOf,
   periodRange,
   previousRange,
   rangeLength,
   shiftAnchor,
+  type Change,
   type SummaryPeriod,
 } from "@/features/journal/lib/summary";
 import { useTodayDate } from "@/lib/use-today";
@@ -36,14 +38,26 @@ import { useT } from "@/i18n/useT";
 
 const PERIODS: SummaryPeriod[] = ["week", "month", "custom"];
 
-function Change({ current, previous }: { current: number; previous: number }) {
-  const change = percentChange(current, previous);
-  if (change === null) return <span className="text-fg-secondary">—</span>;
-  if (change === 0) return <span className="text-fg-secondary">0%</span>;
+/*
+ * Один рядок порівняння (T-203): число попереднього періоду й зміна словами.
+ * Без червоного й зеленого — зміна не є оцінкою.
+ */
+function ComparisonLine({
+  label,
+  previous,
+  text,
+}: {
+  label: string;
+  previous: string;
+  text: string;
+}) {
   return (
-    <span className={change > 0 ? "text-success" : "text-fg-secondary"}>
-      {change > 0 ? `+${change}` : change}%
-    </span>
+    <div className="flex flex-wrap justify-between gap-x-3 text-sm text-fg-secondary">
+      <span className="text-fg-muted">{label}</span>
+      <span>
+        {previous} · {text}
+      </span>
+    </div>
   );
 }
 
@@ -69,6 +83,11 @@ export function JournalSummaryScreen() {
     : [];
   const points = data ? chartPoints(data.mood_by_day, range, { width: 320, height: 120 }) : [];
   const prevEntries = previous.data?.entries_count ?? 0;
+  const prevWords = previous.data?.words_count ?? 0;
+  const moodChange = moodChangeOf(data?.mood_avg ?? null, previous.data?.mood_avg ?? null);
+  const wordsLabel = (amount: number) => countLabel(Math.round(amount), t.journal.wordsForms);
+  const directionWord = (change: Change, up: string, down: string) =>
+    change.direction === "same" ? t.journal.compareSame : `${change.amount} ${change.direction === "up" ? up : down}`;
 
   return (
     <div className="flex flex-col gap-6">
@@ -170,10 +189,50 @@ export function JournalSummaryScreen() {
             </Card>
           </div>
 
-          <p className="text-xs text-fg-secondary" data-testid="summary-compare">
-            {t.journal.compareLabel}: {prevEntries} {t.journal.entriesCount} ·{" "}
-            <Change current={data.entries_count} previous={prevEntries} />
-          </p>
+          <Card className="flex flex-col gap-1" data-testid="summary-compare">
+            <p className="text-sm text-fg">{t.journal.compareLabel}</p>
+            {prevEntries === 0 ? (
+              <p className="text-sm text-fg-secondary">{t.journal.compareEmpty}</p>
+            ) : (
+              <>
+                <ComparisonLine
+                  label={t.journal.compareEntries}
+                  previous={`${prevEntries} ${t.journal.entriesCount}`}
+                  text={directionWord(
+                    changeOf(data.entries_count, prevEntries),
+                    t.journal.compareMore,
+                    t.journal.compareLess,
+                  )}
+                />
+                <ComparisonLine
+                  label={t.journal.compareWords}
+                  previous={`${prevWords} ${wordsLabel(prevWords)}`}
+                  text={directionWord(
+                    changeOf(data.words_count, prevWords),
+                    `${wordsLabel(changeOf(data.words_count, prevWords).amount)} ${t.journal.compareMore}`,
+                    `${wordsLabel(changeOf(data.words_count, prevWords).amount)} ${t.journal.compareLess}`,
+                  )}
+                />
+                {moodChange ? (
+                  <ComparisonLine
+                    label={t.journal.compareMood}
+                    previous={
+                      previous.data?.mood_avg === null || previous.data?.mood_avg === undefined
+                        ? "—"
+                        : previous.data.mood_avg.toFixed(1)
+                    }
+                    text={
+                      moodChange.direction === "same"
+                        ? t.journal.compareSame
+                        : `${moodChange.amount.toFixed(1)} ${
+                            moodChange.direction === "up" ? t.journal.compareHigher : t.journal.compareLower
+                          }`
+                    }
+                  />
+                ) : null}
+              </>
+            )}
+          </Card>
 
           <Card className="flex flex-col gap-2">
             <SectionHeading title={t.journal.moodChartLabel} level={3} />
