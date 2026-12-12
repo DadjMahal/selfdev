@@ -3,11 +3,12 @@
 import * as React from "react";
 import { PageHeader } from "@/components/patterns/PageHeader";
 import { EmptyState, ErrorState } from "@/components/patterns/States";
-import { QuickAddRow, RoundCheck, SubNav } from "@/components/patterns/F1";
+import { QuickAddRow, RoundCheck } from "@/components/patterns/F1";
 import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { SetPageTitle } from "@/components/shell/SetPageTitle";
+import { GrowthNav } from "@/features/growth/GrowthNav";
 import { useCreateTask, useTasks, useUpdateTask } from "@/features/growth/api";
 import { groupTasks } from "@/features/growth/lib/groups";
 import { useTodayDate } from "@/lib/use-today";
@@ -57,16 +58,7 @@ export function TasksScreen() {
     <div className="flex flex-col gap-6">
       <SetPageTitle title={t.tasks.title} />
       <PageHeader title={t.tasks.title} description={t.growth.subtitle}>
-        <SubNav
-          label={t.growth.title}
-          current="/growth/tasks"
-          items={[
-            { href: "/growth", label: t.growth.goals },
-            { href: "/growth/habits", label: t.growth.habits },
-            { href: "/growth/tasks", label: t.growth.tasks },
-            { href: "/growth/review", label: t.growth.review },
-          ]}
-        />
+        <GrowthNav current="/growth/tasks" />
       </PageHeader>
 
       <QuickAddRow

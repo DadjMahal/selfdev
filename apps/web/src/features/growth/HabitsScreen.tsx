@@ -7,7 +7,6 @@ import { EmptyState, ErrorState } from "@/components/patterns/States";
 import {
   FormField,
   PrivacyPanel,
-  SubNav,
   type AiAccess,
   type Visibility,
 } from "@/components/patterns/F1";
@@ -37,6 +36,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Toggle";
 import { useToast } from "@/components/ui/Toast";
 import { SetPageTitle } from "@/components/shell/SetPageTitle";
+import { GrowthNav } from "@/features/growth/GrowthNav";
 import {
   useCheckHabit,
   useCreateHabit,
@@ -507,16 +507,7 @@ export function HabitsScreen() {
           </Button>
         }
       >
-        <SubNav
-          label={t.growth.title}
-          current="/growth/habits"
-          items={[
-            { href: "/growth", label: t.growth.goals },
-            { href: "/growth/habits", label: t.growth.habits },
-            { href: "/growth/tasks", label: t.growth.tasks },
-            { href: "/growth/review", label: t.growth.review },
-          ]}
-        />
+        <GrowthNav current="/growth/habits" />
       </PageHeader>
 
       <label className="flex items-center gap-2 text-sm text-fg-secondary">

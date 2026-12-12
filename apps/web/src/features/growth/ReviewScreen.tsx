@@ -2,13 +2,14 @@
 
 import * as React from "react";
 import { PageHeader, SectionHeading } from "@/components/patterns/PageHeader";
-import { FormField, SubNav } from "@/components/patterns/F1";
+import { FormField } from "@/components/patterns/F1";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { SetPageTitle } from "@/components/shell/SetPageTitle";
+import { GrowthNav } from "@/features/growth/GrowthNav";
 import { useHabits, useTasks, useCreateTask } from "@/features/growth/api";
 import { emptyAnswers, focusItems, reviewBody, reviewTitle, type ReviewAnswers } from "@/features/growth/lib/review";
 import { useTodayDate } from "@/lib/use-today";
@@ -97,16 +98,7 @@ export function ReviewScreen() {
     <div className="flex flex-col gap-6">
       <SetPageTitle title={t.review.title} />
       <PageHeader title={t.review.title} description={t.growth.subtitle}>
-        <SubNav
-          label={t.growth.title}
-          current="/growth/review"
-          items={[
-            { href: "/growth", label: t.growth.goals },
-            { href: "/growth/habits", label: t.growth.habits },
-            { href: "/growth/tasks", label: t.growth.tasks },
-            { href: "/growth/review", label: t.growth.review },
-          ]}
-        />
+        <GrowthNav current="/growth/review" />
       </PageHeader>
 
       <div className="flex gap-2">

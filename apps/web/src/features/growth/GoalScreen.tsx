@@ -2,29 +2,58 @@
 
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { SetPageTitle } from "@/components/shell/SetPageTitle";
 import { ErrorState } from "@/components/patterns/States";
 import { ProgressBar, QuickAddRow, RoundCheck } from "@/components/patterns/F1";
 import { PageHeader, SectionHeading } from "@/components/patterns/PageHeader";
-import { useCreateTask, useGoal, useHabits, useTasks, useUpdateGoal, type Goal } from "@/features/growth/api";
+import { GrowthNav } from "@/features/growth/GrowthNav";
+import { goalDateLabel } from "@/features/growth/lib/goals";
+import {
+  useCreateTask,
+  useGoal,
+  useHabits,
+  useTasks,
+  useUpdateGoal,
+  useUpdateHabit,
+  type Goal,
+} from "@/features/growth/api";
 import { queryKeys } from "@/lib/api/keys";
 import { formatDayMonth } from "@/lib/dates";
+import { useTodayDate } from "@/lib/use-today";
 import { useT } from "@/i18n/useT";
 
-/** Сторінка цілі (T-117): кроки, повʼязані звички й завдання. */
+const STATUS_TONE = {
+  active: "accent",
+  paused: "warning",
+  achieved: "success",
+  dropped: "neutral",
+} as const;
+
+/** Сторінка цілі (T-117, T-143): статус, кроки з датами, звички й завдання. */
 export function GoalScreen({ goalId }: { goalId: string }) {
   const t = useT();
   const { toast } = useToast();
   const client = useQueryClient();
   const goal = useGoal(goalId);
   const update = useUpdateGoal();
+  const updateHabit = useUpdateHabit();
   const tasks = useTasks({ goal_id: goalId });
   const habits = useHabits({ goal_id: goalId });
+  const allHabits = useHabits();
   const createTask = useCreateTask();
+  const today = useTodayDate();
 
   const toggleMilestone = async (milestoneId: string, done: boolean) => {
     const current = goal.data;
@@ -67,27 +96,45 @@ export function GoalScreen({ goalId }: { goalId: string }) {
   }
 
   const data = goal.data;
+  const linked = habits.data ?? [];
+  const free = (allHabits.data ?? []).filter(
+    (habit) => !linked.some((item) => item.id === habit.id),
+  );
+  const statusName = {
+    active: t.goals.statusActive,
+    paused: t.goals.statusPaused,
+    achieved: t.goals.statusAchieved,
+    dropped: t.goals.statusDropped,
+  }[data.status];
+  const date = goalDateLabel(
+    data.target_date,
+    today,
+    { until: t.goals.until, past: t.goals.past },
+    formatDayMonth,
+  );
 
   return (
     <div className="flex flex-col gap-6">
       <SetPageTitle title={data.title} />
       <PageHeader
         title={data.title}
-        description={
-          data.target_date ? `${t.goals.targetDate}: ${formatDayMonth(data.target_date)}` : undefined
-        }
+        description={data.why ?? undefined}
         actions={
           <Button asChild variant="ghost" size="sm">
             <Link href="/growth">{t.goals.backToGoals}</Link>
           </Button>
         }
-      />
+      >
+        <GrowthNav current="/growth" />
+      </PageHeader>
 
-      {data.why ? (
-        <Card>
-          <p className="font-display text-lg leading-snug text-fg">«{data.why}»</p>
-        </Card>
-      ) : null}
+      <div className="flex flex-wrap items-center gap-2 text-sm text-fg-secondary">
+        <Badge tone={STATUS_TONE[data.status]} data-testid="goal-status">
+          {statusName}
+        </Badge>
+        {date ? <span>{date}</span> : null}
+        {data.area ? <span>{data.area}</span> : null}
+      </div>
 
       <ProgressBar value={data.progress} label={t.goals.progress} />
 
@@ -104,6 +151,9 @@ export function GoalScreen({ goalId }: { goalId: string }) {
               <span className={milestone.done ? "text-sm text-fg-muted line-through" : "text-sm text-fg"}>
                 {milestone.title}
               </span>
+              {milestone.due_date ? (
+                <span className="text-xs text-fg-muted">{formatDayMonth(milestone.due_date)}</span>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -133,12 +183,36 @@ export function GoalScreen({ goalId }: { goalId: string }) {
       <Card className="flex flex-col gap-2">
         <SectionHeading id="goal-habits" title={t.goals.relatedHabits} level={3} />
         <ul className="flex flex-col gap-1">
-          {(habits.data ?? []).map((habit) => (
+          {linked.map((habit) => (
             <li key={habit.id} className="text-sm text-fg-secondary">
               {habit.title}
             </li>
           ))}
         </ul>
+        {free.length > 0 ? (
+          <div className="flex flex-col gap-1">
+            <span className="text-xs text-fg-secondary">{t.goals.linkHabitHint}</span>
+            <Select
+              value=""
+              onValueChange={(habitId) =>
+                updateHabit.mutate({ id: habitId, patch: { goal_id: goalId } })
+              }
+            >
+              <SelectTrigger aria-label={t.goals.linkHabit}>
+                <SelectValue placeholder={t.goals.linkHabit} />
+              </SelectTrigger>
+              <SelectContent>
+                {free.map((habit) => (
+                  <SelectItem key={habit.id} value={habit.id}>
+                    {habit.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        ) : linked.length === 0 ? (
+          <p className="text-xs text-fg-secondary">{t.goals.noFreeHabits}</p>
+        ) : null}
       </Card>
     </div>
   );
