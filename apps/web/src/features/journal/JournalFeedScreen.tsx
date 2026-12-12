@@ -3,23 +3,27 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { SubNav, MonthStrip } from "@/components/patterns/F1";
-import { PageHeader, SectionHeading } from "@/components/patterns/PageHeader";
+import { SubNav } from "@/components/patterns/F1";
+import { PageHeader } from "@/components/patterns/PageHeader";
 import { EmptyState, ErrorState } from "@/components/patterns/States";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/Sheet";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { SetPageTitle } from "@/components/shell/SetPageTitle";
-import { useJournalPages, useJournalSummary } from "@/features/journal/api";
+import { useDayIntent, useJournalPages, useJournalSummary } from "@/features/journal/api";
+import { FiltersPanel } from "@/features/journal/FiltersPanel";
 import { groupEntriesByDay } from "@/features/journal/lib/feed";
 import { totalLabelFor } from "@/features/journal/lib/counts";
 import { useTodayDate } from "@/lib/use-today";
 import { plainText } from "@/lib/markdown";
 import { endOfMonth, formatDayMonth, startOfMonth } from "@/lib/dates";
 import { useT } from "@/i18n/useT";
-
-const KINDS = ["note", "reflection", "idea", "gratitude", "dream", "intention"] as const;
 
 export function JournalFeedScreen() {
   const t = useT();
@@ -38,6 +42,7 @@ export function JournalFeedScreen() {
   };
 
   const [search, setSearch] = React.useState(filters.q);
+  const [filtersOpen, setFiltersOpen] = React.useState(false);
 
   const query = useJournalPages(filters);
   const shown = React.useMemo(
@@ -48,6 +53,7 @@ export function JournalFeedScreen() {
   const monthStart = filters.from || (day ? startOfMonth(day) : null);
   const monthEnd = filters.to || (day ? endOfMonth(day) : null);
   const summary = useJournalSummary(monthStart, monthEnd);
+  const intention = useDayIntent().data ?? null;
 
   const setFilters = React.useCallback(
     (patch: Record<string, string>) => {
@@ -72,6 +78,25 @@ export function JournalFeedScreen() {
     return () => window.clearTimeout(id);
   }, [search, filters.q, setFilters]);
 
+  /* Місце прокрутки повертаємо після переходу в запис і назад (T-146). */
+  const SCROLL_KEY = "ms-journal-scroll";
+  React.useEffect(() => {
+    if (shown.length === 0) return;
+    const saved = Number(window.sessionStorage.getItem(SCROLL_KEY) ?? "0");
+    if (!saved) return;
+    /* Кілька спроб із кроком 120 мс: браузер і Next відновлюють свою позицію
+     * після повернення пізніше, ніж ми, а дані мок-API приходять із затримкою.
+     * Спроби обмежені, тож цикл завершується сам. */
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      attempts += 1;
+      window.scrollTo(0, saved);
+      const reached = Math.abs(window.scrollY - saved) < 4;
+      if (reached || attempts >= 8) window.clearInterval(timer);
+    }, 120);
+    return () => window.clearInterval(timer);
+  }, [shown.length]);
+
   const days = groupEntriesByDay(shown, day);
   const hasFilters = Object.values(filters).some(Boolean);
   const lastPage = query.data?.pages.at(-1);
@@ -87,9 +112,35 @@ export function JournalFeedScreen() {
           hasFilters || query.data ? `${t.journal.subtitle} · ${totalLabel}` : t.journal.subtitle
         }
         actions={
-          <Button asChild size="sm">
-            <Link href="/journal/new">{t.journal.newEntry}</Link>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+              <SheetTrigger asChild>
+                <Button size="sm" variant="ghost" className="lg:hidden">
+                  {t.journal.filters}
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-[min(90vw,22rem)]">
+                <SheetTitle>{t.journal.filters}</SheetTitle>
+                <FiltersPanel
+                  idPrefix="m"
+                  filters={filters}
+                  search={search}
+                  onSearch={setSearch}
+                  onChange={setFilters}
+                  onReset={() => {
+                    setSearch("");
+                    router.replace(pathname, { scroll: false });
+                  }}
+                  month={(filters.from || day || "").slice(0, 7)}
+                  marked={summary.data?.days_with_entries.map((item) => item.date) ?? []}
+                  day={day}
+                />
+              </SheetContent>
+            </Sheet>
+            <Button asChild size="sm">
+              <Link href="/journal/new">{t.journal.newEntry}</Link>
+            </Button>
+          </div>
         }
       >
         <SubNav
@@ -103,95 +154,21 @@ export function JournalFeedScreen() {
       </PageHeader>
 
       <div className="flex flex-col gap-4 lg:flex-row">
-        <aside className="flex flex-col gap-4 lg:w-72 lg:shrink-0">
-          <Card className="flex flex-col gap-2">
-            <SectionHeading title={t.journal.monthStrip} level={3} />
-            {summary.isLoading || (!monthStart && !summary.data) ? (
-              <Skeleton className="h-32 w-full" />
-            ) : summary.data ? (
-              <MonthStrip
-                month={(filters.from || day || "").slice(0, 7)}
-                marked={summary.data.days_with_entries.map((item) => item.date)}
-                selected={filters.from || undefined}
-                onSelect={(date) => setFilters({ from: date, to: date })}
-              />
-            ) : (
-              <Skeleton className="h-32 w-full" />
-            )}
-          </Card>
-
-          <Card className="flex flex-col gap-2">
-            <SectionHeading title={t.journal.filters} level={3} />
-            <label className="text-xs text-fg-muted" htmlFor="filter-q">
-              {t.common.search}
-            </label>
-            <input
-              id="filter-q"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              className="min-h-11 rounded-md border border-line bg-canvas px-3 text-sm"
-            />
-            <fieldset className="flex flex-wrap gap-1">
-              <legend className="text-xs text-fg-muted">{t.journal.kind}</legend>
-              {KINDS.map((kind) => {
-                const active = filters.kind.split(",").includes(kind);
-                return (
-                  <label
-                    key={kind}
-                    className={`inline-flex min-h-11 cursor-pointer items-center rounded-md border px-2 text-xs ${active ? "border-accent text-fg" : "border-line text-fg-secondary"}`}
-                  >
-                    <input
-                      type="checkbox"
-                      className="sr-only"
-                      checked={active}
-                      onChange={() => {
-                        const set = new Set(filters.kind.split(",").filter(Boolean));
-                        if (active) set.delete(kind);
-                        else set.add(kind);
-                        setFilters({ kind: [...set].join(",") });
-                      }}
-                    />
-                    {t.journal.kindsLabels[kind]}
-                  </label>
-                );
-              })}
-            </fieldset>
-            <label className="text-xs text-fg-muted" htmlFor="filter-tag">
-              {t.journal.tags}
-            </label>
-            <input
-              id="filter-tag"
-              value={filters.tag}
-              onChange={(event) => setFilters({ tag: event.target.value })}
-              className="min-h-11 rounded-md border border-line bg-canvas px-3 text-sm"
-            />
-            <label className="text-xs text-fg-muted" htmlFor="filter-mood">
-              {t.journal.mood}
-            </label>
-            <select
-              id="filter-mood"
-              value={filters.mood}
-              onChange={(event) => setFilters({ mood: event.target.value })}
-              className="min-h-11 rounded-md border border-line bg-canvas px-3 text-sm"
-            >
-              <option value="">{t.common.all}</option>
-              {[1, 2, 3, 4, 5].map((mood) => (
-                <option key={mood} value={mood}>
-                  {mood} · {t.journal.moodOptions[mood - 1]}
-                </option>
-              ))}
-            </select>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                setSearch("");
-                router.replace(pathname, { scroll: false });
-              }}
-            >
-              {t.journal.resetFilters}
-            </Button>
-          </Card>
+        <aside className="hidden flex-col gap-4 lg:flex lg:w-72 lg:shrink-0">
+          <FiltersPanel
+            idPrefix="d"
+            filters={filters}
+            search={search}
+            onSearch={setSearch}
+            onChange={setFilters}
+            onReset={() => {
+              setSearch("");
+              router.replace(pathname, { scroll: false });
+            }}
+            month={(filters.from || day || "").slice(0, 7)}
+            marked={summary.data?.days_with_entries.map((item) => item.date) ?? []}
+            day={day}
+          />
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col gap-4">
@@ -219,11 +196,18 @@ export function JournalFeedScreen() {
                       ? t.journal.dayYesterday
                       : formatDayMonth(group.date)}
                 </h2>
+                {group.labelKey === "today" && intention ? (
+                  <p className="text-sm text-fg-secondary" data-testid="feed-intent">
+                    <span className="text-fg-muted">{t.journal.dayIntent}: </span>
+                    {intention.body_md}
+                  </p>
+                ) : null}
                 <ul className="flex flex-col gap-2">
                   {group.entries.map((entry) => (
                     <li key={entry.id} data-entry-card="">
                       <Link
                         href={`/journal/${entry.id}`}
+                        onClick={() => window.sessionStorage.setItem(SCROLL_KEY, String(window.scrollY))}
                         className="flex flex-col gap-2 rounded-md border border-line bg-surface p-3 hover:border-line-strong"
                       >
                         <div className="flex flex-wrap items-center gap-2">

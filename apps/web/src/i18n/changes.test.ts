@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 import { CHANGES } from "@/i18n/changes";
+import { F1_SCREENS } from "../../e2e/matrix";
 import { allRoutes } from "../../e2e/registry";
 
 /*
@@ -56,6 +57,20 @@ describe("сторінка «Що нового» (T-141)", () => {
       expect(entry.href, entry.title).toMatch(/^\//);
       expect(entry.steps.length, entry.title).toBeGreaterThanOrEqual(1);
       expect(entry.steps.length, entry.title).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it("адреса кожного запису є в матриці знімків або серед службових сторінок", () => {
+    const matrix = new Set(F1_SCREENS.map((screen) => screen.route));
+    for (const entry of CHANGES) {
+      /* Екран із динамічним сегментом (/growth/goals/[id]) у матриці немає:
+       * там лише списки, тому перевіряємо префікс. */
+      const covered =
+        matrix.has(entry.href) ||
+        [...matrix].some((route) => entry.href.startsWith(route + "/")) ||
+        entry.href === "/changes" ||
+        entry.href === "/service/crash";
+      expect(covered, `${entry.task}: ${entry.href} немає в матриці знімків`).toBe(true);
     }
   });
 

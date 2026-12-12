@@ -70,6 +70,18 @@ export function useJournalEntry(id: string | null) {
   });
 }
 
+/* Намір дня для стрічки (T-146): беремо лише потрібне поле з /today,
+ * щоб модуль щоденника не імпортував модуль «Сьогодні» (lint:boundaries). */
+export function useDayIntent() {
+  return useQuery({
+    queryKey: ["today", "intent"] as const,
+    queryFn: async () => {
+      const response = await api<{ data: { intention: JournalEntry | null } }>("today", "/today");
+      return response.data.intention;
+    },
+  });
+}
+
 export function useJournalSummary(from: string | null, to: string | null) {
   return useQuery({
     queryKey: ["journal", "summary", from ?? "", to ?? ""] as const,

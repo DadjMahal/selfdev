@@ -12,6 +12,8 @@ export interface ToastMessage {
   title: string;
   description?: string;
   tone: ToastTone;
+  /* Необовязкова дія в сповіщенні, наприклад «Скасувати» після видалення. */
+  action?: { label: string; onClick: () => void };
 }
 
 interface ToastContextValue {
@@ -78,6 +80,18 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 <p className="text-sm font-medium text-fg">{message.title}</p>
                 {message.description ? (
                   <p className="mt-1 text-xs text-fg-secondary">{message.description}</p>
+                ) : null}
+                {message.action ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      message.action?.onClick();
+                      dismiss(message.id);
+                    }}
+                    className="mt-2 text-xs font-medium underline underline-offset-2 hover:text-fg"
+                  >
+                    {message.action.label}
+                  </button>
                 ) : null}
               </div>
               <button
