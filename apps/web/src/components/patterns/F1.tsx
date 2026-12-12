@@ -250,7 +250,7 @@ export function ProgressBar({
   const percent = Math.round(Math.min(Math.max(value, 0), 1) * 100);
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex items-center justify-between gap-2 text-xs text-fg-secondary">
+      <div className="ms-spread text-xs text-fg-secondary">
         <span>{label}</span>
         <span className="tabular-nums">{caption ?? `${percent}%`}</span>
       </div>
@@ -260,9 +260,10 @@ export function ProgressBar({
         aria-valuemax={100}
         aria-valuenow={percent}
         aria-label={label}
-        className="h-1.5 overflow-hidden rounded-full bg-line"
+        className="ms-progress"
+        style={{ "--v": `${percent}%` } as React.CSSProperties}
       >
-        <div className="h-full rounded-full bg-accent" style={{ width: `${percent}%` }} />
+        <i />
       </div>
     </div>
   );
@@ -321,21 +322,15 @@ export function RoundCheck({
   onToggle: () => void;
 }) {
   return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={onToggle}
-      className={cn(
-        "inline-flex size-11 shrink-0 items-center justify-center rounded-full border",
-        checked ? "border-accent bg-accent text-on-accent" : "border-line text-fg-muted hover:border-line-strong",
-      )}
-    >
-      <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2}>
-        {checked ? <path d="m5 13 4 4L19 7" /> : <circle cx="12" cy="12" r="2" />}
-      </svg>
-    </button>
+    <span className="grid size-11 shrink-0 place-content-center">
+      <input
+        type="checkbox"
+        className="ms-check"
+        checked={checked}
+        aria-label={label}
+        onChange={onToggle}
+      />
+    </span>
   );
 }
 
@@ -352,7 +347,7 @@ export function QuickAddRow({
   const [value, setValue] = React.useState("");
   return (
     <form
-      className="flex items-center gap-2"
+      className="ms-add items-center"
       onSubmit={(event) => {
         event.preventDefault();
         if (!value.trim()) return;
@@ -365,9 +360,9 @@ export function QuickAddRow({
         onChange={(event) => setValue(event.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="min-h-11 flex-1 rounded-md border border-line bg-surface px-3 text-sm text-fg"
+        className="ms-input flex-1"
       />
-      <Button type="submit" size="sm" variant="ghost" aria-label={submitLabel}>
+      <Button type="submit" size="icon" variant="ghost" aria-label={submitLabel}>
         <ChevronRight aria-hidden="true" className="size-4" strokeWidth={1.5} />
       </Button>
     </form>

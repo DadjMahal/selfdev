@@ -36,7 +36,7 @@ export function Topbar() {
   const title = pageTitle ?? activeEntry?.title_uk ?? t.common.appName;
 
   return (
-    <header className="sticky top-0 z-30 flex shell-topbar items-center gap-2 border-b border-line bg-canvas/95 px-3 backdrop-blur md:gap-3 md:px-4">
+    <header className="ms-top">
       <div className="flex min-w-0 flex-1 items-center gap-1 md:hidden">
         {nested ? (
           <IconButton label={t.common.back} size="sm" onClick={() => router.back()} className="shrink-0">
@@ -53,28 +53,20 @@ export function Topbar() {
         <Breadcrumbs />
       </div>
 
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          onClick={openPalette}
-          className="hidden min-h-11 items-center gap-2 rounded-md border border-line bg-surface px-3 text-sm text-fg-secondary hover:text-fg md:flex"
-        >
-          <Search aria-hidden="true" className="size-4" strokeWidth={1.5} />
+      <div className="ms-top-end">
+        <button type="button" onClick={openPalette} className="ms-search hidden md:flex">
+          <Search aria-hidden="true" strokeWidth={1.5} />
           <span>{t.shell.searchButton}</span>
-          <kbd className="rounded-sm border border-line px-1 font-mono text-xs text-fg-muted">
-            {t.shell.searchHint}
-          </kbd>
+          <span className="ms-kbd">{t.shell.searchHint}</span>
         </button>
         <IconButton label={t.shell.searchButton} size="sm" onClick={openPalette} className="md:hidden">
           <Search aria-hidden="true" className="size-4" strokeWidth={1.5} />
         </IconButton>
 
-        <IconButton
-          label={t.shell.quickCapture}
-          size="sm"
-          onClick={openCapture}
-          className="hidden text-accent md:inline-flex"
-        >
+        <div className="hidden md:block">
+          <DemoBadge />
+        </div>
+        <IconButton label={t.shell.quickCapture} size="sm" onClick={openCapture} className="hidden md:inline-flex">
           <Sparkles aria-hidden="true" className="size-4" strokeWidth={1.5} />
         </IconButton>
         <div className="hidden md:block">

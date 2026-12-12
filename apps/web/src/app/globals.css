@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../contracts/tokens.css";
 @import "../styles/fonts.css";
+@import "../styles/ms-ui.css";
 
 /*
  * Прив'язка токенів (--ms-*) до теми Tailwind і до семантичних змінних примітивів.

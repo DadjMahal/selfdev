@@ -32,15 +32,29 @@ test("невідомий шлях віддає 404 з оформленою ст�
   await expect(page.locator("h1")).toHaveText("Сторінку не знайдено");
 });
 
-test("бічна панель веде на всі модулі реєстру", async ({ page }) => {
-  await page.goto("/today", { waitUntil: "networkidle" });
-  // Типово розгорнуті лише «Я» і світ поточної сторінки — розгортаємо всі (T-103).
-  await page.getByRole("button", { name: /Розгорнути всі/ }).click();
-  const hrefs = await page.$$eval("aside nav a", (links) =>
+test("карта світів веде на всі модулі реєстру", async ({ page }) => {
+  await page.goto("/map", { waitUntil: "networkidle" });
+  const hrefs = await page.$$eval("a[href]", (links) =>
     links.map((link) => new URL(link.getAttribute("href") ?? "", link.baseURI).pathname),
   );
   for (const entry of registry.modules) {
-    expect(hrefs, `пункт меню для ${entry.route}`).toContain(entry.route);
+    expect(hrefs, `посилання карти для ${entry.route}`).toContain(entry.route);
+  }
+});
+
+test("палітра команд знаходить кожен модуль реєстру", async ({ page }) => {
+  await page.goto("/today", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Пошук і команди" }).first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+
+  for (const entry of registry.modules) {
+    await page.keyboard.press("Control+a");
+    await page.keyboard.type(entry.title_uk);
+    await expect(
+      dialog.getByRole("option", { name: new RegExp(entry.title_uk) }).first(),
+      `палітра для ${entry.title_uk}`,
+    ).toBeVisible();
   }
 });
 
