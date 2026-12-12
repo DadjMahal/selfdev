@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { uk as ukErrors } from "zod/locales";
 import type { components } from "@/contracts/api";
-import { db as defaultDb, hydrateGoal, hydrateHabit, newId, nowIso, type MockDb } from "./db";
+import { clockNow, nowIso, todayFor } from "./clock";
+import { db as defaultDb, hydrateGoal, hydrateHabit, newId, type MockDb } from "./db";
 import type { Scenario } from "./scenarios";
 
 type JournalEntry = components["schemas"]["JournalEntry"];
@@ -21,6 +22,8 @@ export interface MockRequest {
   query?: URLSearchParams;
   body?: unknown;
   scenario?: Scenario;
+  /** Поточний час запиту; типово справжній. Тести й знімки передають свій. */
+  now?: Date;
 }
 
 export interface MockResponse {
@@ -34,7 +37,7 @@ z.config(ukErrors());
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Очікується дата у форматі YYYY-MM-DD");
 const visibility = z.enum(["private", "workspace", "shared", "public"]);
 const aiAccess = z.enum(["none", "on_request", "allowed"]);
-const journalKind = z.enum(["note", "reflection", "dream", "gratitude", "idea"]);
+const journalKind = z.enum(["note", "reflection", "dream", "gratitude", "idea", "intention"]);
 const goalStatus = z.enum(["active", "paused", "achieved", "dropped"]);
 const taskStatus = z.enum(["todo", "doing", "done"]);
 const cadence = z.enum(["daily", "weekly"]);
@@ -177,10 +180,14 @@ function matchesQuery(entry: JournalEntry, query: URLSearchParams): boolean {
   const to = query.get("to");
   const tag = query.get("tag");
   const text = query.get("q");
+  const kinds = parseEnumList(query, "kind", journalKind.options);
+  const mood = parseEnumParam(query, "mood", ["1", "2", "3", "4", "5"]);
 
   if (from && entry.entry_date < from) return false;
   if (to && entry.entry_date > to) return false;
   if (tag && !entry.tags.includes(tag)) return false;
+  if (kinds.length > 0 && !kinds.includes(entry.kind)) return false;
+  if (mood !== null && entry.mood !== Number(mood)) return false;
   if (text) {
     const haystack = `${entry.title ?? ""} ${entry.body_md}`.toLowerCase();
     if (!haystack.includes(text.toLowerCase())) return false;
@@ -188,11 +195,142 @@ function matchesQuery(entry: JournalEntry, query: URLSearchParams): boolean {
   return true;
 }
 
+/** Перелік значень параметра-переліку через кому; невідоме значення — 422. */
+function parseEnumList<T extends string>(query: URLSearchParams, name: string, allowed: readonly T[]): T[] {
+  const raw = query.get(name);
+  if (!raw) return [];
+  const values = raw
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+  const unknown = values.filter((value) => !allowed.includes(value as T));
+  if (unknown.length > 0) {
+    throw new ValidationFailed({ [name]: [`Допустимі значення: ${allowed.join(", ")}`] });
+  }
+  return values as T[];
+}
+
+/** Одне значення параметра-переліку; порожнє — null, невідоме — 422. */
+function parseEnumParam<T extends string>(query: URLSearchParams, name: string, allowed: readonly T[]): T | null {
+  const raw = query.get(name);
+  if (raw === null || raw === "") return null;
+  if (!allowed.includes(raw as T)) {
+    throw new ValidationFailed({ [name]: [`Допустимі значення: ${allowed.join(", ")}`] });
+  }
+  return raw as T;
+}
+
+function parseBooleanParam(query: URLSearchParams, name: string): boolean | null {
+  const raw = query.get(name);
+  if (raw === null || raw === "") return null;
+  if (raw !== "true" && raw !== "false") {
+    throw new ValidationFailed({ [name]: ["Очікується true або false"] });
+  }
+  return raw === "true";
+}
+
+function parseDateParam(query: URLSearchParams, name: string): string | null {
+  const raw = query.get(name);
+  if (raw === null || raw === "") return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    throw new ValidationFailed({ [name]: ["Очікується дата у форматі YYYY-MM-DD"] });
+  }
+  return raw;
+}
+
+function daysBetween(from: string, to: string): number {
+  const start = Date.parse(`${from}T00:00:00Z`);
+  const end = Date.parse(`${to}T00:00:00Z`);
+  return Math.round((end - start) / 86_400_000);
+}
+
+function buildJournalSummary(store: MockDb, query: URLSearchParams): MockResponse {
+  const from = parseDateParam(query, "from");
+  const to = parseDateParam(query, "to");
+  if (!from) throw new ValidationFailed({ from: ["Параметр обовʼязковий"] });
+  if (!to) throw new ValidationFailed({ to: ["Параметр обовʼязковий"] });
+  if (from > to) throw new ValidationFailed({ to: ["Кінець періоду раніший за початок"] });
+  if (daysBetween(from, to) > 365) {
+    throw new ValidationFailed({ to: ["Період не може бути довшим за 366 днів"] });
+  }
+
+  const entries = store.entries.filter((entry) => entry.entry_date >= from && entry.entry_date <= to);
+
+  const byDay = new Map<string, { count: number; moods: number[] }>();
+  const tagCounts = new Map<string, number>();
+  const kindCounts = new Map<string, number>();
+  let words = 0;
+  let aiVisible = 0;
+
+  for (const entry of entries) {
+    const day = byDay.get(entry.entry_date) ?? { count: 0, moods: [] as number[] };
+    day.count += 1;
+    if (entry.mood != null) day.moods.push(entry.mood);
+    byDay.set(entry.entry_date, day);
+    words += entry.word_count ?? wordCount(entry.body_md);
+    if (entry.ai_access !== "none") aiVisible += 1;
+    for (const tag of entry.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+    kindCounts.set(entry.kind, (kindCounts.get(entry.kind) ?? 0) + 1);
+  }
+
+  const days = [...byDay.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  const moodByDay = days
+    .filter(([, value]) => value.moods.length > 0)
+    .map(([date, value]) => ({
+      date,
+      mood:
+        Math.round(
+          (value.moods.reduce((sum: number, mood: number) => sum + mood, 0) / value.moods.length) * 10,
+        ) / 10,
+    }));
+
+  const allMoods = entries.flatMap((entry) => (entry.mood == null ? [] : [entry.mood]));
+  const constantKinds = journalKind.options;
+
+  const summary: components["schemas"]["JournalSummary"] = {
+    from,
+    to,
+    entries_count: entries.length,
+    words_count: words,
+    days_with_entries: days.map(([date, value]) => ({ date, count: value.count })),
+    mood_by_day: moodByDay,
+    mood_avg:
+      allMoods.length === 0
+        ? null
+        : Math.round(
+            (allMoods.reduce((sum: number, mood: number) => sum + mood, 0) / allMoods.length) * 10,
+          ) / 10,
+    top_tags: [...tagCounts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "uk"))
+      .slice(0, 10)
+      .map(([tag, count]) => ({ tag, count })),
+    kinds: constantKinds
+      .filter((kind) => (kindCounts.get(kind) ?? 0) > 0)
+      .map((kind) => ({ kind, count: kindCounts.get(kind) ?? 0 })),
+    ai_visible_count: aiVisible,
+  };
+
+  return ok(summary);
+}
+
 function wordCount(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
-function buildToday(store: MockDb, date: string): TodaySummary {
+function buildToday(store: MockDb, date: string, empty = false): TodaySummary {
+  // Сценарій `empty` (T-121): порожній день для першого запуску.
+  if (empty) {
+    return {
+      date,
+      greeting: "Доброго ранку. Що сьогодні важливо?",
+      intention: null,
+      tasks: [],
+      habits: [],
+      goals: [],
+      recommendations: [],
+      upcoming: [],
+    };
+  }
   const tasks = store.tasks
     .filter((task) => task.status !== "done")
     .filter((task) => !task.due_date || task.due_date <= date)
@@ -201,7 +339,7 @@ function buildToday(store: MockDb, date: string): TodaySummary {
 
   const habits = store.habits
     .filter((habit) => !habit.is_archived)
-    .map((habit) => hydrateHabit(habit, store));
+    .map((habit) => hydrateHabit(habit, store, date));
 
   const goals = store.goals
     .filter((goal) => goal.status === "active")
@@ -221,6 +359,7 @@ function buildToday(store: MockDb, date: string): TodaySummary {
   return {
     date,
     greeting: "Доброго ранку. Що сьогодні важливо?",
+    intention: store.entries.find((entry) => entry.kind === "intention" && entry.entry_date === date) ?? null,
     tasks,
     habits,
     goals,
@@ -256,9 +395,9 @@ function buildToday(store: MockDb, date: string): TodaySummary {
   };
 }
 
-function capture(store: MockDb, body: unknown): MockResponse {
+function capture(store: MockDb, body: unknown, requestNow: Date): MockResponse {
   const input = parseOrThrow(captureInput, body);
-  const timestamp = nowIso();
+  const timestamp = nowIso(requestNow);
 
   if (input.kind === "task") {
     const task: Task = {
@@ -295,7 +434,7 @@ function capture(store: MockDb, body: unknown): MockResponse {
     updated_at: timestamp,
     title: null,
     body_md: input.text,
-    entry_date: store.today,
+    entry_date: todayFor(store.me.timezone, requestNow),
     mood: null,
     tags: input.kind === "idea" ? ["ідея"] : [],
     kind: input.kind === "idea" ? "idea" : "note",
@@ -312,16 +451,27 @@ function capture(store: MockDb, body: unknown): MockResponse {
   } satisfies ObjectRef & { refs: never[] });
 }
 
+function assertIntentionUnique(store: MockDb, entryDate: string, exceptId?: string): void {
+  const clash = store.entries.find(
+    (entry) => entry.kind === "intention" && entry.entry_date === entryDate && entry.id !== exceptId,
+  );
+  if (clash) {
+    throw new ValidationFailed({ entry_date: ["Намір дня на цю дату вже є"] });
+  }
+}
+
 function journalRoutes(
   method: HttpMethod,
   segments: string[],
   request: MockRequest,
   store: MockDb,
+  _today: string,
+  now: Date,
 ): MockResponse {
   const query = request.query ?? new URLSearchParams();
   const id = segments[2];
 
-  if (!id && method === "GET") {
+  if (!id && method === "GET" && segments[2] === undefined && segments.length === 2) {
     const scenario = request.scenario ?? "default";
     const entries = scenario === "empty" ? [] : store.entries.filter((entry) => matchesQuery(entry, query));
     const sorted = [...entries].sort((a, b) => (a.entry_date < b.entry_date ? 1 : -1));
@@ -330,7 +480,8 @@ function journalRoutes(
 
   if (!id && method === "POST") {
     const input = parseOrThrow(journalInput, request.body);
-    const timestamp = nowIso();
+    if ((input.kind ?? "note") === "intention") assertIntentionUnique(store, input.entry_date);
+    const timestamp = nowIso(now);
     const entry: JournalEntry = {
       id: newId(),
       workspace_id: store.workspaceId,
@@ -358,8 +509,11 @@ function journalRoutes(
 
   if (method === "PATCH") {
     const input = parseOrThrow(journalPatch, request.body);
+    const nextKind = input.kind ?? entry.kind;
+    const nextDate = input.entry_date ?? entry.entry_date;
+    if (nextKind === "intention") assertIntentionUnique(store, nextDate, entry.id);
     Object.assign(entry, input, {
-      updated_at: nowIso(),
+      updated_at: nowIso(now),
       word_count: input.body_md ? wordCount(input.body_md) : entry.word_count,
     });
     return ok(entry);
@@ -378,25 +532,29 @@ function goalsRoutes(
   segments: string[],
   request: MockRequest,
   store: MockDb,
+  _today: string,
+  now: Date,
 ): MockResponse {
   const query = request.query ?? new URLSearchParams();
   const id = segments[2];
 
   if (!id && method === "GET") {
-    const status = query.get("status");
+    const status = parseEnumParam(query, "status", goalStatus.options);
+    const horizon = parseEnumParam(query, "horizon", ["long", "short"] as const);
     const scenario = request.scenario ?? "default";
     const goals =
       scenario === "empty"
         ? []
         : store.goals
             .filter((goal) => (status ? goal.status === status : true))
+            .filter((goal) => (horizon ? goal.horizon === horizon : true))
             .map(hydrateGoal);
     return listResponse(paginate(goals, query));
   }
 
   if (!id && method === "POST") {
     const input = parseOrThrow(goalInput, request.body);
-    const timestamp = nowIso();
+    const timestamp = nowIso(now);
     const goal: Goal = hydrateGoal({
       id: newId(),
       workspace_id: store.workspaceId,
@@ -424,7 +582,7 @@ function goalsRoutes(
 
   if (method === "PATCH") {
     const input = parseOrThrow(goalPatch, request.body);
-    Object.assign(goal, input, { updated_at: nowIso() });
+    Object.assign(goal, input, { updated_at: nowIso(now) });
     return ok(hydrateGoal(goal));
   }
 
@@ -441,6 +599,8 @@ function habitsRoutes(
   segments: string[],
   request: MockRequest,
   store: MockDb,
+  today: string,
+  now: Date,
 ): MockResponse {
   const query = request.query ?? new URLSearchParams();
   const id = segments[2];
@@ -460,30 +620,33 @@ function habitsRoutes(
     if (method === "PUT") {
       dates.add(date);
       store.checkins[habit.id] = [...dates].sort();
-      return ok(hydrateHabit(habit, store));
+      return ok(hydrateHabit(habit, store, today));
     }
     if (method === "DELETE") {
       dates.delete(date);
       store.checkins[habit.id] = [...dates].sort();
-      return ok(hydrateHabit(habit, store));
+      return ok(hydrateHabit(habit, store, today));
     }
     return notFound("Дія");
   }
 
   if (!id && method === "GET") {
     const scenario = request.scenario ?? "default";
+    const archived = parseBooleanParam(query, "archived") ?? false;
+    const goalId = query.get("goal_id");
     const habits =
       scenario === "empty"
         ? []
         : store.habits
-            .filter((habit) => query.get("include_archived") === "true" || !habit.is_archived)
-            .map((habit) => hydrateHabit(habit, store));
+            .filter((habit) => habit.is_archived === archived)
+            .filter((habit) => (goalId ? habit.goal_id === goalId : true))
+            .map((habit) => hydrateHabit(habit, store, today));
     return listResponse(paginate(habits, query));
   }
 
   if (!id && method === "POST") {
     const input = parseOrThrow(habitInput, request.body);
-    const timestamp = nowIso();
+    const timestamp = nowIso(now);
     const habit: Habit = {
       id: newId(),
       workspace_id: store.workspaceId,
@@ -502,18 +665,18 @@ function habitsRoutes(
     };
     store.habits.unshift(habit);
     store.checkins[habit.id] = [];
-    return created(hydrateHabit(habit, store));
+    return created(hydrateHabit(habit, store, today));
   }
 
   const habit = store.habits.find((item) => item.id === id);
   if (!habit) return notFound("Звичка");
 
-  if (method === "GET") return ok(hydrateHabit(habit, store));
+  if (method === "GET") return ok(hydrateHabit(habit, store, today));
 
   if (method === "PATCH") {
     const input = parseOrThrow(habitPatch, request.body);
-    Object.assign(habit, input, { updated_at: nowIso() });
-    return ok(hydrateHabit(habit, store));
+    Object.assign(habit, input, { updated_at: nowIso(now) });
+    return ok(hydrateHabit(habit, store, today));
   }
 
   if (method === "DELETE") {
@@ -530,20 +693,33 @@ function tasksRoutes(
   segments: string[],
   request: MockRequest,
   store: MockDb,
+  _today: string,
+  now: Date,
 ): MockResponse {
   const query = request.query ?? new URLSearchParams();
   const id = segments[2];
 
   if (!id && method === "GET") {
-    const status = query.get("status");
-    const due = query.get("due");
+    const status = parseEnumParam(query, "status", taskStatus.options);
+    const due = parseDateParam(query, "due");
+    const dueFrom = parseDateParam(query, "due_from");
+    const dueTo = parseDateParam(query, "due_to");
+    const noDue = parseBooleanParam(query, "no_due") ?? false;
+    const goalId = query.get("goal_id");
     const scenario = request.scenario ?? "default";
     const tasks =
       scenario === "empty"
         ? []
         : store.tasks
             .filter((task) => (status ? task.status === status : true))
-            .filter((task) => (due ? task.due_date != null && task.due_date <= due : true));
+            .filter((task) => (due ? task.due_date != null && task.due_date <= due : true))
+            .filter((task) => {
+              if (noDue) return task.due_date == null;
+              if (dueFrom && (task.due_date == null || task.due_date < dueFrom)) return false;
+              if (dueTo && (task.due_date == null || task.due_date > dueTo)) return false;
+              return true;
+            })
+            .filter((task) => (goalId ? task.goal_id === goalId : true));
     const sorted = [...tasks].sort((a, b) => {
       if (a.status === "done" && b.status !== "done") return 1;
       if (b.status === "done" && a.status !== "done") return -1;
@@ -554,7 +730,7 @@ function tasksRoutes(
 
   if (!id && method === "POST") {
     const input = parseOrThrow(taskInput, request.body);
-    const timestamp = nowIso();
+    const timestamp = nowIso(now);
     const task: Task = {
       id: newId(),
       workspace_id: store.workspaceId,
@@ -582,9 +758,9 @@ function tasksRoutes(
   if (method === "PATCH") {
     const input = parseOrThrow(taskPatch, request.body);
     Object.assign(task, input, {
-      updated_at: nowIso(),
+      updated_at: nowIso(now),
       completed_at:
-        input.status === "done" ? (task.completed_at ?? nowIso()) : input.status ? null : task.completed_at,
+        input.status === "done" ? (task.completed_at ?? nowIso(now)) : input.status ? null : task.completed_at,
     });
     return ok(task);
   }
@@ -605,8 +781,21 @@ export function handleMockApi(request: MockRequest, store: MockDb = defaultDb): 
   const { method, path } = request;
   const segments = path.split("/").filter(Boolean);
   const scenario = request.scenario ?? "default";
+  const now = request.now ?? clockNow();
+  const today = todayFor(store.me.timezone, now);
 
   try {
+    if (scenario === "error-write" && method !== "GET") {
+      return {
+        status: 500,
+        body: problem(
+          500,
+          "Демо-збій запису",
+          "Увімкнено сценарій error-write: читання працює, зміни повертають помилку",
+        ),
+      };
+    }
+
     if (scenario === "error") {
       return {
         status: 500,
@@ -619,26 +808,32 @@ export function handleMockApi(request: MockRequest, store: MockDb = defaultDb): 
     if (resource === "me" && method === "GET" && !second) return ok(store.me);
 
     if (resource === "today" && method === "GET" && !second) {
-      const date = request.query?.get("date") ?? store.today;
+      const date = request.query?.get("date") ?? today;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
         return {
           status: 422,
           body: problem(422, "Помилка валідації", undefined, { date: ["Дата у форматі YYYY-MM-DD"] }),
         };
       }
-      return ok(buildToday(store, date));
+      return ok(buildToday(store, date, scenario === "empty"));
     }
 
-    if (resource === "capture" && method === "POST" && !second) return capture(store, request.body);
+    if (resource === "capture" && method === "POST" && !second) {
+      return capture(store, request.body, now);
+    }
+
+    if (resource === "journal" && second === "summary" && method === "GET") {
+      return buildJournalSummary(store, request.query ?? new URLSearchParams());
+    }
 
     if (resource === "journal" && second === "entries") {
-      return journalRoutes(method, segments, request, store);
+      return journalRoutes(method, segments, request, store, today, now);
     }
 
     if (resource === "growth" && (second === "goals" || second === "habits" || second === "tasks")) {
-      if (second === "goals") return goalsRoutes(method, segments, request, store);
-      if (second === "habits") return habitsRoutes(method, segments, request, store);
-      return tasksRoutes(method, segments, request, store);
+      if (second === "goals") return goalsRoutes(method, segments, request, store, today, now);
+      if (second === "habits") return habitsRoutes(method, segments, request, store, today, now);
+      return tasksRoutes(method, segments, request, store, today, now);
     }
 
     return {

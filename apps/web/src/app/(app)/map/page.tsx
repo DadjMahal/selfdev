@@ -5,7 +5,9 @@ import { registry } from "@/lib/registry";
 import { PageHeader } from "@/components/patterns/PageHeader";
 import { StatCard } from "@/components/patterns/StatCard";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { WorldSign, isWorldId } from "@/components/worlds/WorldSign";
+import { IMPLEMENTED_MODULE_IDS, isImplemented } from "@/lib/implemented";
 import { getDictionary } from "@/i18n";
 
 export function generateMetadata(): Metadata {
@@ -16,6 +18,8 @@ export default function MapPage() {
   const t = getDictionary();
   const groups = registry.worldsWithModules();
   const totalModules = registry.modules.length;
+  const readyCount = IMPLEMENTED_MODULE_IDS.length;
+  const beyondCount = registry.modules.filter((entry) => entry.beyond_tz).length;
 
   return (
     <div className="flex flex-col gap-7">
@@ -23,15 +27,32 @@ export default function MapPage() {
         eyebrow={<span className="font-mono text-xs">/map</span>}
         title={t.map.title}
         description={t.map.subtitle}
+        actions={
+          <Button asChild variant="secondary" size="sm">
+            <Link href="/changes">{t.changes.title}</Link>
+          </Button>
+        }
       />
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label={t.map.worldsTotal} value={registry.worlds.length} hint={t.map.legend} />
-        <StatCard label={t.map.modulesTotal} value={totalModules} hint={t.map.legend} />
         <StatCard
-          label={t.map.plannedTotal}
-          value={registry.modules.filter((entry) => entry.ui_sprint !== "F0").length}
-          hint={`${t.map.legendInterface} / ${t.map.legendData}`}
+          label={t.map.worldsTotal}
+          value={registry.worlds.length}
+          hint={registry.worlds.map((world) => world.title_uk).join(", ")}
+        />
+        <StatCard
+          label={t.map.modulesTotal}
+          value={totalModules}
+          hint={
+            beyondCount > 0
+              ? `${t.map.beyondHint}: ${beyondCount}`
+              : t.map.noBeyondHint
+          }
+        />
+        <StatCard
+          label={t.map.readyTotal}
+          value={`${readyCount} ${t.map.readyOf} ${totalModules}`}
+          hint={t.map.readyHint}
         />
       </div>
 
@@ -72,6 +93,9 @@ export default function MapPage() {
                     </div>
                     <p className="text-sm text-fg-secondary">{entry.purpose_uk}</p>
                     <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
+                      <Badge tone={isImplemented(entry.id) ? "success" : "neutral"}>
+                        {isImplemented(entry.id) ? t.map.ready : t.map.stub}
+                      </Badge>
                       <Badge tone="accent">
                         {t.preview.interfaceSprint}: {entry.ui_sprint}
                       </Badge>

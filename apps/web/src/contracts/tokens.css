@@ -39,6 +39,7 @@
   --ms-layout-topbar: 56px;
   --ms-layout-content-max: 1200px;
   --ms-layout-touch-target-min: 44px;
+  --ms-layout-nav-item-compact: 36px;
   --ms-motion-fast: 120ms;
   --ms-motion-base: 200ms;
   --ms-motion-slow: 320ms;
@@ -50,6 +51,7 @@
   --ms-bg-surface: #16151C;
   --ms-bg-elevated: #1E1C26;
   --ms-bg-overlay: #0A090DCC;
+  --ms-bg-skeleton: #24222D;
   --ms-border-subtle: #2A2733;
   --ms-border-strong: #3D394A;
   --ms-border-control: #6F6880;
@@ -73,6 +75,7 @@
   --ms-bg-surface: #FFFDF8;
   --ms-bg-elevated: #FFFFFF;
   --ms-bg-overlay: #1C1A2266;
+  --ms-bg-skeleton: #ECE5D7;
   --ms-border-subtle: #E4DCCD;
   --ms-border-strong: #CBBFAA;
   --ms-border-control: #8C8272;

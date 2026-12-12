@@ -22,6 +22,7 @@ export function MobileNav() {
   const pathname = usePathname();
   const { openCapture } = useShellUi();
   const registry = useRegistry();
+  const activeModule = registry.moduleForPath(pathname);
   const [menuOpen, setMenuOpen] = React.useState(false);
 
   return (
@@ -36,7 +37,7 @@ export function MobileNav() {
             route={item.route}
             icon={item.icon}
             labelKey={item.labelKey}
-            active={pathname === item.route}
+            active={activeModule?.route === item.route}
           />
         ))}
 
@@ -53,7 +54,7 @@ export function MobileNav() {
           route={items[2].route}
           icon={items[2].icon}
           labelKey={items[2].labelKey}
-          active={pathname === items[2].route}
+          active={activeModule?.route === items[2].route}
         />
 
         <button
@@ -83,10 +84,10 @@ export function MobileNav() {
                       <Link
                         href={module.route}
                         onClick={() => setMenuOpen(false)}
-                        aria-current={pathname === module.route ? "page" : undefined}
+                        aria-current={activeModule?.id === module.id ? "page" : undefined}
                         className={cn(
                           "flex min-h-11 items-center rounded-md px-2 text-sm",
-                          pathname === module.route
+                          activeModule?.id === module.id
                             ? "bg-surface text-fg"
                             : "text-fg-secondary hover:bg-surface",
                         )}
@@ -130,12 +131,19 @@ function MobileItem({
       href={route}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-xs",
+        "relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-md text-xs",
         active ? "text-fg" : "text-fg-secondary",
       )}
     >
-      <Icon aria-hidden="true" className="size-5" strokeWidth={1.5} />
-      {t.shell[labelKey]}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-x-4 top-0 h-0.5 rounded-full",
+          active ? "bg-accent" : "bg-transparent",
+        )}
+      />
+      <Icon aria-hidden="true" className="size-5" strokeWidth={active ? 2 : 1.5} />
+      <span className={active ? "font-medium" : undefined}>{t.shell[labelKey]}</span>
     </Link>
   );
 }

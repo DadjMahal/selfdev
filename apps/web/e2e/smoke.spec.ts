@@ -34,6 +34,8 @@ test("невідомий шлях віддає 404 з оформленою ст�
 
 test("бічна панель веде на всі модулі реєстру", async ({ page }) => {
   await page.goto("/today", { waitUntil: "networkidle" });
+  // Типово розгорнуті лише «Я» і світ поточної сторінки — розгортаємо всі (T-103).
+  await page.getByRole("button", { name: /Розгорнути всі/ }).click();
   const hrefs = await page.$$eval("aside nav a", (links) =>
     links.map((link) => new URL(link.getAttribute("href") ?? "", link.baseURI).pathname),
   );
@@ -81,4 +83,28 @@ test("на 390px немає горизонтальної прокрутки й �
     expect(overflow, `горизонтальна прокрутка на ${route}`).toBeLessThanOrEqual(1);
   }
   await expect(page.getByRole("navigation", { name: "Головна навігація" })).toBeVisible();
+});
+
+test("меню профілю показує версію поточного коду (T-140)", async ({ page, request }) => {
+  // Мітка в інтерфейсі має збігатися з тим, що віддає службова перевірка.
+  const health = await request.get("/health");
+  expect(health.ok()).toBeTruthy();
+  const info = (await health.json()) as {
+    commit: string;
+    branch: string;
+    mode: string;
+    started_at: string;
+  };
+  expect(info.commit, "мітка коміту в /health").toMatch(/^[0-9a-f]{7}$|^unknown$/);
+  expect(info.branch.length, "гілка в /health").toBeGreaterThan(0);
+  expect(["development", "production"], "режим у /health").toContain(info.mode);
+  expect(typeof info.started_at, "момент старту").toBe("string");
+
+  await page.goto("/today", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /Меню профілю/ }).click();
+  const version = page.getByTestId("service-version");
+  await expect(version).toBeVisible();
+  await expect(version).toContainText(info.commit);
+  await expect(version).toContainText(info.branch);
+  await expect(version).toContainText(info.mode);
 });

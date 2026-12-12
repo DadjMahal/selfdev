@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { ArrowUpRight, Bot } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
+import { Card } from "@/components/ui/Card";
 import { SectionHeading } from "@/components/patterns/PageHeader";
-import { WorldSign, isWorldId } from "@/components/worlds/WorldSign";
 import { registry } from "@/lib/registry";
 import type { Module } from "@/lib/registry";
 import { getDictionary } from "@/i18n";
@@ -21,21 +20,20 @@ export function ModulePreview({ entry }: { entry: Module }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <WorldSign
-                world={isWorldId(entry.world) ? entry.world : "self"}
-                size={20}
-                className="text-accent"
-              />
-              {t.preview.purpose}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="measure text-base text-fg-secondary">{entry.purpose_uk}</p>
-          </CardContent>
-        </Card>
+        <section className="flex flex-col gap-3 lg:col-span-2">
+          <SectionHeading title={t.preview.features} />
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {entry.features_uk.map((feature) => (
+              <li
+                key={feature}
+                className="flex items-start gap-2 rounded-md border border-line bg-surface p-3 text-sm text-fg-secondary"
+              >
+                <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
+                {feature}
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <Card className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
@@ -67,21 +65,6 @@ export function ModulePreview({ entry }: { entry: Module }) {
           </div>
         </Card>
       </div>
-
-      <section className="flex flex-col gap-3">
-        <SectionHeading title={t.preview.features} />
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {entry.features_uk.map((feature) => (
-            <li
-              key={feature}
-              className="flex items-start gap-2 rounded-md border border-line bg-surface p-3 text-sm text-fg-secondary"
-            >
-              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
-              {feature}
-            </li>
-          ))}
-        </ul>
-      </section>
 
       {entry.ai_agents.length > 0 ? (
         <section className="flex flex-col gap-3">

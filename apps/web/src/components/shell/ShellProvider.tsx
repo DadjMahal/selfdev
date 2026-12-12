@@ -23,6 +23,16 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
   const [aiOpen, setAiOpen] = React.useState(false);
   const triggerRef = React.useRef<HTMLElement | null>(null);
 
+  /** Перемикання теми з палітри: та сама логіка, що в меню профілю (T-122). */
+  const toggleTheme = React.useCallback(() => {
+    const root = document.documentElement;
+    const next = root.dataset.theme === "light" ? "shadow" : "light";
+    root.dataset.theme = next;
+    root.dataset.themeChoice = next;
+    root.style.colorScheme = next === "light" ? "light" : "dark";
+    window.localStorage.setItem("ms-theme", next);
+  }, []);
+
   const rememberTrigger = React.useCallback(() => {
     triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   }, []);
@@ -76,6 +86,8 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
           setPaletteOpen(next);
           if (!next) restoreTrigger();
         }}
+        onCapture={() => setCaptureOpen(true)}
+        onToggleTheme={toggleTheme}
       />
       <QuickCapture
         open={captureOpen}

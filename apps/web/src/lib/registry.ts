@@ -36,6 +36,12 @@ export interface Registry {
   worldById: (id: string) => World | undefined;
   moduleById: (id: string) => Module | undefined;
   moduleByRoute: (route: string) => Module | undefined;
+  /**
+   * Модуль для будь-якого шляху: найдовший `route`, що дорівнює шляху або є його
+   * префіксом до `/`. `/knowledge/atlas/x` → atlas, `/knowledge/x` → knowledge,
+   * `/journalx` → нічого.
+   */
+  moduleForPath: (pathname: string) => Module | undefined;
   modulesOfWorld: (worldId: string) => Module[];
   neighboursOf: (moduleId: string) => Module[];
   worldsWithModules: () => { world: World; modules: Module[] }[];
@@ -70,6 +76,17 @@ export function createRegistry(source: RegistrySource): Registry {
     moduleById: (id) => modules.find((module) => module.id === id),
     moduleByRoute: (route) =>
       modules.find((module) => normaliseRoute(module.route) === normaliseRoute(route)),
+    moduleForPath: (pathname) => {
+      const path = normaliseRoute(pathname);
+      let best: Module | undefined;
+      for (const entry of modules) {
+        const route = normaliseRoute(entry.route);
+        const matches = path === route || path.startsWith(route + "/");
+        if (!matches) continue;
+        if (!best || route.length > normaliseRoute(best.route).length) best = entry;
+      }
+      return best;
+    },
     modulesOfWorld: (worldId) => byWorld.get(worldId) ?? [],
     neighboursOf: (moduleId) => {
       const current = modules.find((module) => module.id === moduleId);

@@ -19,19 +19,17 @@ export function loadRegistry(): Registry {
   return JSON.parse(readFileSync(file, "utf8")) as Registry;
 }
 
-export const EXTRA_ROUTES = ["/design", "/map"];
+export const EXTRA_ROUTES: { route: string; title: string }[] = [
+  { route: "/design", title: "Дизайн-система" },
+  { route: "/map", title: "Карта світів" },
+  { route: "/changes", title: "Що нового" },
+];
 
-/** Усі маршрути, які мають мати знімок і димовий тест: 25 модулів + /design + /map. */
+/* Усі маршрути, які мають мати знімок і димовий тест: 25 модулів + службові сторінки. */
 export function allRoutes(): { route: string; title: string }[] {
   const registry = loadRegistry();
   const modules = registry.modules.map((entry) => ({ route: entry.route, title: entry.title_uk }));
-  const mapTitle = "Карта світів";
-  const designTitle = "Дизайн-система";
-  return [
-    ...modules,
-    { route: "/design", title: designTitle },
-    { route: "/map", title: mapTitle },
-  ];
+  return [...modules, ...EXTRA_ROUTES];
 }
 
 export function slugFor(route: string): string {

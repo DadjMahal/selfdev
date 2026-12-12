@@ -12,6 +12,8 @@ const config = [
   {
     ignores: [
       ".next/**",
+      ".next-prod/**",
+      ".next-ci/**",
       "node_modules/**",
       "test-results/**",
       "playwright-report/**",
@@ -32,6 +34,14 @@ const config = [
     files: ["scripts/**/*.mjs", "*.config.ts", "*.config.mjs", "e2e/**/*.ts"],
     rules: {
       "no-console": "off",
+    },
+  },
+  {
+    // Фікстури Playwright: `use` — це API фреймворка, а не React-хук (T-135).
+    // Правило react-hooks тут хибно спрацьовує; решта правил діє як завжди.
+    files: ["e2e/**/*.ts"],
+    rules: {
+      "react-hooks/rules-of-hooks": "off",
     },
   },
 ];

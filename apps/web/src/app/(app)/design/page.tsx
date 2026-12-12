@@ -394,10 +394,10 @@ export default function DesignPage() {
           <StatCard
             label={t.map.worldsTotal}
             value={String(registry.worlds.length)}
-            hint={t.map.legend}
+            hint={t.map.readyHint}
           />
           <StatCard
-            label={t.map.plannedTotal}
+            label={t.map.modulesTotal}
             value={String(registry.modules.length)}
             hint={t.map.legendData}
           />

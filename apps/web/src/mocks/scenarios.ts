@@ -1,4 +1,4 @@
-export type Scenario = "default" | "empty" | "error" | "slow";
+export type Scenario = "default" | "empty" | "error" | "error-write" | "slow";
 
 export const SCENARIO_COOKIE = "mock-scenario";
 export const SCENARIO_HEADER = "x-mock-scenario";
@@ -7,6 +7,7 @@ export function parseScenario(value: string | null | undefined): Scenario {
   switch (value) {
     case "empty":
     case "error":
+    case "error-write":
     case "slow":
       return value;
     default:

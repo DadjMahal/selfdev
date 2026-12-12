@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Між світами API",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Контракт v1. Спершу його реалізує мок-API фронтенду (/mock-api/v1), потім Laravel (/api/v1). Зміни контракту вносить лише лід через PR у contracts/."
   },
   "servers": [
@@ -158,9 +158,67 @@
         }
       }
     },
+    "/journal/summary": {
+      "get": {
+        "operationId": "getJournalSummary",
+        "tags": [
+          "journal"
+        ],
+        "summary": "Зведення щоденника за період (включно з обома датами, не більше 366 днів)",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/JournalSummary"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/Validation"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
     "/journal/entries": {
       "get": {
-        "operationId": "listJournalEntrys",
+        "operationId": "listJournalEntries",
         "tags": [
           "journal"
         ],
@@ -233,6 +291,23 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "Один вид або кілька через кому",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mood",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
             }
           }
         ]
@@ -448,7 +523,24 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "active",
+                "paused",
+                "achieved",
+                "dropped"
+              ]
+            }
+          },
+          {
+            "name": "horizon",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "long",
+                "short"
+              ]
             }
           }
         ]
@@ -659,6 +751,22 @@
           },
           {
             "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "false (типово) — лише активні; true — лише архівні",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "goal_id",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
           }
         ]
       },
@@ -873,8 +981,14 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "enum": [
+                "todo",
+                "doing",
+                "done"
+              ]
+            },
+            "description": "Без параметра повертаються всі статуси"
           },
           {
             "name": "due",
@@ -882,6 +996,38 @@
             "schema": {
               "type": "string",
               "format": "date"
+            },
+            "description": "Точна дата терміну"
+          },
+          {
+            "name": "due_from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "due_to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "no_due",
+            "in": "query",
+            "description": "true — лише завдання без терміну",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "goal_id",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Id"
             }
           }
         ]
@@ -1181,7 +1327,8 @@
             ]
           },
           "total": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Кількість об'єктів після застосування фільтрів (не на сторінці і не загалом у системі)"
           }
         }
       },
@@ -1247,7 +1394,8 @@
           "name",
           "locale",
           "theme",
-          "workspace"
+          "workspace",
+          "timezone"
         ],
         "properties": {
           "id": {
@@ -1308,6 +1456,10 @@
                 ]
               }
             }
+          },
+          "timezone": {
+            "type": "string",
+            "description": "Часовий пояс IANA, наприклад Europe/Kyiv. «Сьогодні», серії звичок і межі тижня рахуються в ньому."
           }
         }
       },
@@ -1419,8 +1571,10 @@
               "reflection",
               "dream",
               "gratitude",
-              "idea"
-            ]
+              "idea",
+              "intention"
+            ],
+            "description": "intention — намір дня: не більше одного запису на entry_date; повторне створення на ту саму дату повертає 422 з помилкою поля entry_date"
           },
           "word_count": {
             "type": "integer"
@@ -1481,8 +1635,10 @@
               "reflection",
               "dream",
               "gratitude",
-              "idea"
-            ]
+              "idea",
+              "intention"
+            ],
+            "description": "intention — намір дня: не більше одного запису на entry_date; повторне створення на ту саму дату повертає 422 з помилкою поля entry_date"
           },
           "visibility": {
             "$ref": "#/components/schemas/Visibility"
@@ -1539,8 +1695,10 @@
               "reflection",
               "dream",
               "gratitude",
-              "idea"
-            ]
+              "idea",
+              "intention"
+            ],
+            "description": "intention — намір дня: не більше одного запису на entry_date; повторне створення на ту саму дату повертає 422 з помилкою поля entry_date"
           },
           "visibility": {
             "$ref": "#/components/schemas/Visibility"
@@ -2214,7 +2372,8 @@
           "habits",
           "goals",
           "recommendations",
-          "upcoming"
+          "upcoming",
+          "intention"
         ],
         "properties": {
           "date": {
@@ -2280,6 +2439,17 @@
                 "type": "null"
               }
             ]
+          },
+          "intention": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JournalEntry"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Намір дня: запис щоденника виду intention з entry_date = date, або null"
           }
         }
       },
@@ -2304,6 +2474,140 @@
           }
         },
         "additionalProperties": false
+      },
+      "JournalSummary": {
+        "type": "object",
+        "description": "Зведення щоденника за період. Рахує сервер, бо список записів посторінковий.",
+        "required": [
+          "from",
+          "to",
+          "entries_count",
+          "words_count",
+          "days_with_entries",
+          "mood_by_day",
+          "mood_avg",
+          "top_tags",
+          "kinds",
+          "ai_visible_count"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "entries_count": {
+            "type": "integer"
+          },
+          "words_count": {
+            "type": "integer"
+          },
+          "days_with_entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "date",
+                "count"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "mood_by_day": {
+            "type": "array",
+            "description": "Лише дні, де є записи з настроєм; mood — середнє за день",
+            "items": {
+              "type": "object",
+              "required": [
+                "date",
+                "mood"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "mood": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 5
+                }
+              }
+            }
+          },
+          "mood_avg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 5
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "top_tags": {
+            "type": "array",
+            "description": "До 10 тегів за спаданням кількості",
+            "items": {
+              "type": "object",
+              "required": [
+                "tag",
+                "count"
+              ],
+              "properties": {
+                "tag": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "count"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "note",
+                    "reflection",
+                    "dream",
+                    "gratitude",
+                    "idea",
+                    "intention"
+                  ]
+                },
+                "count": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "ai_visible_count": {
+            "type": "integer",
+            "description": "Скільки записів періоду мають ai_access, відмінний від none. Потрібно, щоб чесно показати, що саме бачить AI."
+          }
+        }
       }
     },
     "parameters": {

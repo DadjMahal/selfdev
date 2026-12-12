@@ -5,10 +5,12 @@ out/
 dist/
 coverage/
 .env
+Makefile.local
 .env.*
 !.env.example
 review-out/
 apps/web/.screens/
+apps/web/.next-prod/
 apps/web/test-results/
 apps/web/playwright-report/
 *.log

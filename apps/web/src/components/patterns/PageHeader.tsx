@@ -38,12 +38,15 @@ export function PageHeader({
 }
 
 export function SectionHeading({
+  id,
   title,
   description,
   actions,
   level = 2,
   className,
 }: {
+  /** Ідентифікатор заголовка: на нього посилається `aria-labelledby` секції (I-10). */
+  id?: string;
   title: string;
   description?: string;
   actions?: React.ReactNode;
@@ -55,6 +58,7 @@ export function SectionHeading({
     <div className={cn("flex flex-wrap items-end justify-between gap-3", className)}>
       <div className="flex flex-col gap-1">
         <Heading
+          id={id}
           className={cn(
             "font-display text-fg",
             level === 2 ? "text-2xl leading-snug" : "text-xl leading-snug",

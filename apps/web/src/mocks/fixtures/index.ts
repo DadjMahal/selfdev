@@ -1,5 +1,5 @@
 import type { components } from "@/contracts/api";
-import { addDays } from "@/features/growth/lib/streak";
+import { addDays, weekday } from "@/lib/dates";
 
 type JournalEntry = components["schemas"]["JournalEntry"];
 type Goal = components["schemas"]["Goal"];
@@ -202,8 +202,6 @@ export { ulid };
 
 export function buildFixtures(today: string): Fixtures {
 
-  const now = new Date(`${today}T09:00:00.000Z`);
-
   const entries: JournalEntry[] = [];
   for (let index = 0; index < 42; index += 1) {
     // 42 записи за останні 90 днів: інтервали 1–3 дні, щоб історія виглядала живою.
@@ -211,7 +209,7 @@ export function buildFixtures(today: string): Fixtures {
     const entryDate = addDays(today, -Math.min(offset, 89));
     const body = journalBodies[index % journalBodies.length] ?? "";
     const extra = index % 4 === 0 ? " " + (journalBodies[(index + 7) % journalBodies.length] ?? "") : "";
-    const createdAt = new Date(now.getTime() - offset * 86400000).toISOString();
+    const createdAt = `${addDays(today, -offset)}T09:00:00.000Z`;
     entries.push({
       id: ulid(1000 + index, index),
       workspace_id: WORKSPACE_ID,
@@ -240,7 +238,7 @@ export function buildFixtures(today: string): Fixtures {
       due_date: addDays(today, 10 + position * 14),
     }));
     const done = milestones.filter((milestone) => milestone.done).length;
-    const createdAt = new Date(now.getTime() - (40 + index * 7) * 86400000).toISOString();
+    const createdAt = `${addDays(today, -(40 + index * 7))}T09:00:00.000Z`;
     return {
       id: ulid(3000 + index, index),
       workspace_id: WORKSPACE_ID,
@@ -266,7 +264,7 @@ export function buildFixtures(today: string): Fixtures {
     const dates: string[] = [];
     for (let back = 0; back < 60; back += 1) {
       const date = addDays(today, -back);
-      const weekday = new Date(`${date}T00:00:00.000Z`).getUTCDay();
+      const dayIndex = weekday(date) % 7;
       if (back > 45) continue;
       if (seed.pattern === "daily") {
         // щоденна: безперервні серії з рідкими пропусками — видно і current, і best
@@ -277,14 +275,14 @@ export function buildFixtures(today: string): Fixtures {
         }
       } else if (seed.pattern === "skip") {
         // щоденна з незмінним пропуском у середу
-        if (weekday !== 3) dates.push(date);
+        if (dayIndex !== 3) dates.push(date);
       } else {
         // тижнева: понеділок, середа, субота
-        if ([1, 3, 6].includes(weekday)) dates.push(date);
+        if ([1, 3, 6].includes(dayIndex)) dates.push(date);
       }
     }
     checkins[id] = dates;
-    const createdAt = new Date(now.getTime() - (60 + index * 5) * 86400000).toISOString();
+    const createdAt = `${addDays(today, -(60 + index * 5))}T09:00:00.000Z`;
     habits.push({
       id,
       workspace_id: WORKSPACE_ID,
@@ -304,7 +302,7 @@ export function buildFixtures(today: string): Fixtures {
   });
 
   const tasks: Task[] = taskSeeds.map((seed, index) => {
-    const createdAt = new Date(now.getTime() - (index + 1) * 3600000 * 6).toISOString();
+    const createdAt = `${addDays(today, -1)}T${String(18 - index).padStart(2, "0")}:00:00.000Z`;
     return {
       id: ulid(5000 + index, index),
       workspace_id: WORKSPACE_ID,
@@ -318,7 +316,7 @@ export function buildFixtures(today: string): Fixtures {
       status: seed.status,
       priority: seed.priority,
       goal_id: seed.goal === undefined ? null : (goals[seed.goal]?.id ?? null),
-      completed_at: seed.status === "done" ? new Date(now.getTime() - 86400000).toISOString() : null,
+      completed_at: seed.status === "done" ? `${addDays(today, -1)}T18:00:00.000Z` : null,
     };
   });
 
@@ -330,6 +328,7 @@ export function buildFixtures(today: string): Fixtures {
       avatar_url: null,
       locale: "uk",
       theme: "system",
+      timezone: "Europe/Kyiv",
       workspace: { id: WORKSPACE_ID, name: "Між світами", role: "owner" },
     },
     workspaceId: WORKSPACE_ID,

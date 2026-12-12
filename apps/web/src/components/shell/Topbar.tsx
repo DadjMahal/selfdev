@@ -1,6 +1,7 @@
 "use client";
 
-import { LogOut, Search, Settings, Sparkles, User } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { ChevronLeft, LogOut, Search, Settings, Sparkles, User } from "lucide-react";
 import { useT } from "@/i18n/useT";
 import { IconButton } from "@/components/ui/IconButton";
 import { Avatar } from "@/components/ui/Data";
@@ -15,14 +16,38 @@ import {
 import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs";
 import { useShellUi } from "@/components/shell/ShellProvider";
+import { useRegistry } from "@/lib/registry-context";
+import { usePageTitle } from "@/lib/page-title";
+import { DemoBadge, DemoSection } from "@/components/shell/DemoPanel";
 
 export function Topbar() {
   const t = useT();
-  const { openPalette, openCapture, openAi } = useShellUi();
+  const router = useRouter();
+  const pathname = usePathname();
+  const registry = useRegistry();
+  const pageTitle = usePageTitle();
+  const { openPalette, openAi, openCapture } = useShellUi();
+
+  const activeEntry = registry.moduleForPath(pathname);
+  // «Вкладеність» — будь-який шлях глибший за корінь модуля («/journal/new», «/growth/habits»).
+  const nested = Boolean(activeEntry && pathname !== activeEntry.route);
+  const title = pageTitle ?? activeEntry?.title_uk ?? t.common.appName;
 
   return (
-    <header className="sticky top-0 z-30 flex shell-topbar items-center gap-3 border-b border-line bg-canvas/95 px-4 backdrop-blur">
-      <div className="flex min-w-0 flex-1 items-center gap-2">
+    <header className="sticky top-0 z-30 flex shell-topbar items-center gap-2 border-b border-line bg-canvas/95 px-3 backdrop-blur md:gap-3 md:px-4">
+      <div className="flex min-w-0 flex-1 items-center gap-1 md:hidden">
+        {nested ? (
+          <IconButton label={t.common.back} size="sm" onClick={() => router.back()} className="shrink-0">
+            <ChevronLeft aria-hidden="true" className="size-5" strokeWidth={1.5} />
+          </IconButton>
+        ) : null}
+        <span className="min-w-0 truncate text-sm font-medium text-fg" data-testid="topbar-title">
+          {title}
+        </span>
+        <DemoBadge />
+      </div>
+
+      <div className="hidden min-w-0 flex-1 items-center gap-2 md:flex">
         <Breadcrumbs />
       </div>
 
@@ -42,13 +67,18 @@ export function Topbar() {
           <Search aria-hidden="true" className="size-4" strokeWidth={1.5} />
         </IconButton>
 
-        <IconButton label={t.shell.quickCapture} size="sm" onClick={openCapture} className="text-accent">
+        <IconButton
+          label={t.shell.quickCapture}
+          size="sm"
+          onClick={openCapture}
+          className="hidden text-accent md:inline-flex"
+        >
           <Sparkles aria-hidden="true" className="size-4" strokeWidth={1.5} />
         </IconButton>
-
-        <ThemeToggle />
-
-        <IconButton label={t.shell.aiPanel} size="sm" onClick={openAi}>
+        <div className="hidden md:block">
+          <ThemeToggle />
+        </div>
+        <IconButton label={t.shell.aiPanel} size="sm" onClick={openAi} className="hidden md:inline-flex">
           <span className="font-mono text-xs">AI</span>
         </IconButton>
 
@@ -73,6 +103,17 @@ export function Topbar() {
               {t.shell.settings}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
+            <DropdownMenuLabel className="md:hidden">{t.common.appName}</DropdownMenuLabel>
+            <div className="flex items-center justify-between gap-2 px-2 py-1 md:hidden">
+              <span className="text-sm text-fg-secondary">{t.themes.label}</span>
+              <ThemeToggle />
+            </div>
+            <DropdownMenuItem className="md:hidden" onSelect={openAi}>
+              <Sparkles aria-hidden="true" className="size-4" strokeWidth={1.5} />
+              {t.shell.aiPanel}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            {process.env.NEXT_PUBLIC_DEV_TOOLS === "1" ? <DemoSection /> : null}
             <DropdownMenuItem disabled>
               <LogOut aria-hidden="true" className="size-4" strokeWidth={1.5} />
               {t.shell.signOut}

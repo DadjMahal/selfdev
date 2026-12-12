@@ -7,10 +7,25 @@ const TODAY = new Date("2026-12-07T09:00:00.000Z");
 function call(
   method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE",
   path: string,
-  options: { query?: Record<string, string>; body?: unknown; scenario?: "default" | "empty" | "error" | "slow" } = {},
+  options: {
+    query?: Record<string, string>;
+    body?: unknown;
+    scenario?: "default" | "empty" | "error" | "error-write" | "slow";
+    now?: Date;
+  } = {},
 ): MockResponse {
   const query = new URLSearchParams(options.query ?? {});
-  return handleMockApi({ method, path, query, body: options.body, scenario: options.scenario }, db);
+  return handleMockApi(
+    {
+      method,
+      path,
+      query,
+      body: options.body,
+      scenario: options.scenario,
+      now: options.now ?? TODAY,
+    },
+    db,
+  );
 }
 
 function data<T>(response: MockResponse): T {
@@ -290,5 +305,291 @@ describe("невідомий ресурс", () => {
     const response = call("GET", "/nope");
     expect(response.status).toBe(404);
     expect((response.body as { title: string }).title).toContain("Немає такого ресурсу");
+  });
+});
+
+describe("контракт v0.2", () => {
+  it("профіль має часовий пояс проєкту", () => {
+    const me = data<{ timezone: string }>(call("GET", "/me"));
+    expect(me.timezone).toBe("Europe/Kyiv");
+  });
+
+  it("зведення дня містить порожній намір, поки його не створили", () => {
+    const summary = data<{ intention: unknown }>(call("GET", "/today"));
+    expect(summary.intention).toBeNull();
+  });
+});
+
+describe("фільтри журналу v0.2", () => {
+  it("фільтрує за кількома видами через кому", () => {
+    const response = call("GET", "/journal/entries", { query: { kind: "idea,dream", limit: "100" } });
+    expect(response.status).toBe(200);
+    const entries = data<{ kind: string }[]>(response);
+    expect(entries.length).toBeGreaterThan(0);
+    expect(entries.every((entry) => entry.kind === "idea" || entry.kind === "dream")).toBe(true);
+  });
+
+  it("фільтрує за настроєм", () => {
+    const response = call("GET", "/journal/entries", { query: { mood: "3", limit: "100" } });
+    const entries = data<{ mood: number | null }[]>(response);
+    expect(entries.length).toBeGreaterThan(0);
+    expect(entries.every((entry) => entry.mood === 3)).toBe(true);
+  });
+
+  it("поєднує вид і настрій", () => {
+    const response = call("GET", "/journal/entries", { query: { kind: "note", mood: "3", limit: "100" } });
+    const entries = data<{ kind: string; mood: number | null }[]>(response);
+    expect(entries.every((entry) => entry.kind === "note" && entry.mood === 3)).toBe(true);
+  });
+
+  it("відхиляє невідоме значення переліку", () => {
+    const response = call("GET", "/journal/entries", { query: { kind: "bogus" } });
+    expect(response.status).toBe(422);
+    const problem = response.body as { errors: Record<string, string[]> };
+    expect(problem.errors.kind).toBeTruthy();
+  });
+});
+
+describe("підсумки журналу", () => {
+  const from = "2026-09-01";
+  const to = "2026-12-07";
+
+  it("рахує записи, слова, дні, теги, види й середній настрій", () => {
+    const response = call("GET", "/journal/summary", { query: { from, to } });
+    expect(response.status).toBe(200);
+    const summary = data<{
+      from: string;
+      to: string;
+      entries_count: number;
+      words_count: number;
+      days_with_entries: { date: string; count: number }[];
+      mood_by_day: { date: string; mood: number }[];
+      mood_avg: number | null;
+      top_tags: { tag: string; count: number }[];
+      kinds: { kind: string; count: number }[];
+      ai_visible_count: number;
+    }>(response);
+    expect(summary.from).toBe(from);
+    expect(summary.to).toBe(to);
+    expect(summary.entries_count).toBeGreaterThan(0);
+    expect(summary.words_count).toBeGreaterThan(0);
+    expect(summary.days_with_entries.length).toBeGreaterThan(0);
+    expect(summary.entries_count).toBe(
+      summary.days_with_entries.reduce((sum, day) => sum + day.count, 0),
+    );
+    expect(summary.mood_avg === null || (summary.mood_avg >= 1 && summary.mood_avg <= 5)).toBe(true);
+    expect(summary.top_tags.length).toBeGreaterThan(0);
+    expect(summary.kinds.length).toBeGreaterThan(0);
+    expect(summary.ai_visible_count).toBeGreaterThanOrEqual(0);
+  });
+
+  it("вимагає обидва параметри", () => {
+    expect(call("GET", "/journal/summary", { query: { from } }).status).toBe(422);
+    expect(call("GET", "/journal/summary", { query: { to } }).status).toBe(422);
+  });
+
+  it("відхиляє перевернутий період і період довший за 366 днів", () => {
+    const reversed = call("GET", "/journal/summary", { query: { from: to, to: from } });
+    expect(reversed.status).toBe(422);
+    const tooLong = call("GET", "/journal/summary", { query: { from: "2025-01-01", to: "2026-12-07" } });
+    expect(tooLong.status).toBe(422);
+    const exact = call("GET", "/journal/summary", { query: { from: "2026-01-01", to: "2027-01-01" } });
+    expect(exact.status).toBe(200);
+    const overByOne = call("GET", "/journal/summary", { query: { from: "2026-01-01", to: "2027-01-02" } });
+    expect(overByOne.status).toBe(422);
+  });
+
+  it("порожній період дає нулі й null", () => {
+    const response = call("GET", "/journal/summary", { query: { from: "2020-01-01", to: "2020-01-31" } });
+    const summary = data<{ entries_count: number; mood_avg: number | null; top_tags: unknown[] }>(response);
+    expect(summary.entries_count).toBe(0);
+    expect(summary.mood_avg).toBeNull();
+    expect(summary.top_tags).toEqual([]);
+  });
+});
+
+describe("намір дня", () => {
+  const intention = { kind: "intention", body_md: "Спокій і фокус", entry_date: "2026-12-07" };
+
+  it("створюється один раз на дату й одразу видно у зведенні дня", () => {
+    const created = call("POST", "/journal/entries", { body: intention });
+    expect(created.status).toBe(201);
+    const summary = data<{ intention: { body_md: string } | null }>(call("GET", "/today"));
+    expect(summary.intention?.body_md).toBe("Спокій і фокус");
+  });
+
+  it("другий намір на ту саму дату відхиляється помилкою поля entry_date", () => {
+    expect(call("POST", "/journal/entries", { body: intention }).status).toBe(201);
+    const second = call("POST", "/journal/entries", { body: intention });
+    expect(second.status).toBe(422);
+    const problem = second.body as { errors: Record<string, string[]> };
+    expect(problem.errors.entry_date).toBeTruthy();
+  });
+
+  it("зміна виду на intention на зайняту дату відхиляється", () => {
+    expect(call("POST", "/journal/entries", { body: intention }).status).toBe(201);
+    const note = data<{ id: string }>(
+      call("POST", "/journal/entries", { body: { body_md: "Нотатка", entry_date: "2026-12-07" } }),
+    );
+    const patch = call("PATCH", `/journal/entries/${note.id}`, { body: { kind: "intention" } });
+    expect(patch.status).toBe(422);
+  });
+
+  it("намір на іншу дату дозволений", () => {
+    expect(call("POST", "/journal/entries", { body: intention }).status).toBe(201);
+    const other = call("POST", "/journal/entries", {
+      body: { ...intention, entry_date: "2026-12-06" },
+    });
+    expect(other.status).toBe(201);
+  });
+});
+
+describe("фільтри завдань v0.2", () => {
+  it("due_from і due_to включні", () => {
+    const response = call("GET", "/growth/tasks", {
+      query: { due_from: "2026-12-07", due_to: "2026-12-07", limit: "100" },
+    });
+    const tasks = data<{ due_date: string | null }[]>(response);
+    expect(tasks.length).toBeGreaterThan(0);
+    expect(tasks.every((task) => task.due_date === "2026-12-07")).toBe(true);
+  });
+
+  it("no_due віддає лише завдання без терміну", () => {
+    const response = call("GET", "/growth/tasks", { query: { no_due: "true", limit: "100" } });
+    const tasks = data<{ due_date: string | null }[]>(response);
+    expect(tasks.length).toBeGreaterThan(0);
+    expect(tasks.every((task) => task.due_date === null)).toBe(true);
+  });
+
+  it("goal_id звужує до завдань цілі", () => {
+    const goals = data<{ id: string }[]>(call("GET", "/growth/goals", { query: { limit: "100" } }));
+    const goalId = goals[0]?.id;
+    expect(goalId).toBeTruthy();
+    const response = call("GET", "/growth/tasks", { query: { goal_id: goalId ?? "", limit: "100" } });
+    const tasks = data<{ goal_id: string | null }[]>(response);
+    expect(tasks.every((task) => task.goal_id === goalId)).toBe(true);
+  });
+
+  it("відхиляє невідомий статус і некоректні booleans", () => {
+    expect(call("GET", "/growth/tasks", { query: { status: "bogus" } }).status).toBe(422);
+    expect(call("GET", "/growth/tasks", { query: { no_due: "maybe" } }).status).toBe(422);
+  });
+});
+
+describe("фільтри звичок v0.2", () => {
+  it("типово ховає архівовані", () => {
+    const habits = data<{ is_archived: boolean }[]>(call("GET", "/growth/habits", { query: { limit: "100" } }));
+    expect(habits.every((habit) => !habit.is_archived)).toBe(true);
+  });
+
+  it("archived=true віддає лише архів", () => {
+    const all = data<{ id: string; is_archived: boolean }[]>(
+      call("GET", "/growth/habits", { query: { limit: "100" } }),
+    );
+    const target = all[0];
+    expect(target).toBeTruthy();
+    call("PATCH", `/growth/habits/${target?.id}`, { body: { is_archived: true } });
+    const archived = data<{ is_archived: boolean }[]>(
+      call("GET", "/growth/habits", { query: { archived: "true", limit: "100" } }),
+    );
+    expect(archived.length).toBe(1);
+    expect(archived[0]?.is_archived).toBe(true);
+  });
+
+  it("goal_id звужує до звичок цілі", () => {
+    const goals = data<{ id: string }[]>(call("GET", "/growth/goals", { query: { limit: "100" } }));
+    const goalId = goals[0]?.id ?? "";
+    const habits = data<{ goal_id: string | null }[]>(
+      call("GET", "/growth/habits", { query: { goal_id: goalId, limit: "100" } }),
+    );
+    expect(habits.every((habit) => habit.goal_id === goalId)).toBe(true);
+  });
+});
+
+describe("фільтри цілей v0.2", () => {
+  it("horizon звужує до довгих або коротких", () => {
+    for (const horizon of ["long", "short"]) {
+      const goals = data<{ horizon: string }[]>(
+        call("GET", "/growth/goals", { query: { horizon, limit: "100" } }),
+      );
+      expect(goals.every((goal) => goal.horizon === horizon)).toBe(true);
+    }
+  });
+
+  it("відхиляє невідомий горизонт", () => {
+    expect(call("GET", "/growth/goals", { query: { horizon: "eternal" } }).status).toBe(422);
+  });
+});
+
+describe("час у моках (R-03)", () => {
+  it("перехід через опівніч змінює дату у зведенні дня", () => {
+    const lateEvening = call("GET", "/today", { now: new Date("2026-12-07T21:59:00Z") });
+    const afterMidnight = call("GET", "/today", { now: new Date("2026-12-07T22:01:00Z") });
+    expect(data<{ date: string }>(lateEvening).date).toBe("2026-12-07");
+    expect(data<{ date: string }>(afterMidnight).date).toBe("2026-12-08");
+  });
+
+  it("дата рахується в поясі Києва, а не UTC", () => {
+    const response = call("GET", "/today", { now: new Date("2026-12-07T22:30:00Z") });
+    expect(data<{ date: string }>(response).date).toBe("2026-12-08");
+  });
+
+  it("відмітка вчора не переноситься на сьогодні, а серія тримається", () => {
+    const created = data<{ id: string }>(
+      call("POST", "/growth/habits", {
+        body: { title: "Ранкова тиша", cadence: "daily" },
+        now: new Date("2026-12-06T09:00:00Z"),
+      }),
+    );
+    const habitId = created.id;
+
+    call("PUT", `/growth/habits/${habitId}/checkins/2026-12-06`, {
+      now: new Date("2026-12-06T09:00:00Z"),
+    });
+
+    const morning = data<{ habits: { id: string; checkins_last_30: string[]; current_streak: number }[] }>(
+      call("GET", "/today", { now: new Date("2026-12-07T06:00:00Z") }),
+    );
+    const todayHabit = morning.habits.find((item) => item.id === habitId);
+    expect(todayHabit?.checkins_last_30).toContain("2026-12-06");
+    expect(todayHabit?.checkins_last_30).not.toContain("2026-12-07");
+    expect(todayHabit?.current_streak ?? 0).toBeGreaterThanOrEqual(1);
+
+    const nextDay = data<{ habits: { id: string; checkins_last_30: string[] }[] }>(
+      call("GET", "/today", { now: new Date("2026-12-08T06:00:00Z") }),
+    );
+    expect(nextDay.habits.find((item) => item.id === habitId)?.checkins_last_30).toContain("2026-12-06");
+  });
+
+  it("фікстури не перераховуються при зміні дати запиту", () => {
+    const before = data<{ entry_date: string }[]>(
+      call("GET", "/journal/entries", { query: { limit: "5" }, now: new Date("2026-12-07T09:00:00Z") }),
+    );
+    const later = data<{ entry_date: string }[]>(
+      call("GET", "/journal/entries", { query: { limit: "5" }, now: new Date("2026-12-20T09:00:00Z") }),
+    );
+    expect(later.map((entry) => entry.entry_date)).toEqual(before.map((entry) => entry.entry_date));
+  });
+});
+
+describe("сценарій error-write (T-109)", () => {
+  it("читання працює, а зміни повертають 500", () => {
+    const list = call("GET", "/journal/entries", { scenario: "error-write" });
+    expect(list.status).toBe(200);
+
+    const create = call("POST", "/journal/entries", {
+      scenario: "error-write",
+      body: { body_md: "Текст, який не має загубитися", entry_date: "2026-12-07" },
+    });
+    expect(create.status).toBe(500);
+    const problem = create.body as { title: string };
+    expect(problem.title).toBeTruthy();
+  });
+
+  it("після вимкнення сценарію запис створюється", () => {
+    const create = call("POST", "/journal/entries", {
+      body: { body_md: "Текст", entry_date: "2026-12-07" },
+    });
+    expect(create.status).toBe(201);
   });
 });
