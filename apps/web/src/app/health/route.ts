@@ -1,5 +1,6 @@
 import manifest from "../../../package.json";
 import { defaultGitDir, readRepoInfo, UNKNOWN, type RepoInfo } from "@/lib/git-info";
+import { persistPath } from "@/mocks/persist";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,8 @@ export function GET(): Response {
       branch,
       mode: isDev ? "development" : "production",
       started_at: STARTED_AT,
+      /* Дані живуть у файлі або лише в пам'яті (T-200). Шляху тут немає. */
+      data: persistPath() ? "file" : "memory",
     },
     { headers: { "cache-control": "no-store" } },
   );

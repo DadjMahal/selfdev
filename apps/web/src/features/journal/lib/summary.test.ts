@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  changeOf,
   chartPoints,
+  moodChangeOf,
   percentChange,
   periodRange,
   polyline,
@@ -107,5 +109,26 @@ describe("геометрія графіка настрою (T-145)", () => {
 
   it("порожній список дає порожню ламану, а не «NaN»", () => {
     expect(polyline(chartPoints([], range, size))).toBe("");
+  });
+});
+
+describe("порівняння періодів словами (T-203)", () => {
+  it("більше, менше, без змін", () => {
+    expect(changeOf(12, 9)).toEqual({ direction: "up", amount: 3 });
+    expect(changeOf(9, 12)).toEqual({ direction: "down", amount: 3 });
+    expect(changeOf(7, 7)).toEqual({ direction: "same", amount: 0 });
+  });
+
+  it("порожній попередній період: рахуємо від нуля, а не ділимо", () => {
+    expect(changeOf(4, 0)).toEqual({ direction: "up", amount: 4 });
+    expect(changeOf(0, 0)).toEqual({ direction: "same", amount: 0 });
+  });
+
+  it("настрій: десята частка й відсутність даних", () => {
+    expect(moodChangeOf(3.6, 3.2)).toEqual({ direction: "up", amount: 0.4 });
+    expect(moodChangeOf(2.4, 3)).toEqual({ direction: "down", amount: 0.6 });
+    expect(moodChangeOf(3, null)).toBeNull();
+    expect(moodChangeOf(null, 3)).toBeNull();
+    expect(moodChangeOf(null, null)).toBeNull();
   });
 });

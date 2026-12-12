@@ -51,6 +51,29 @@ export function percentChange(current: number, previous: number): number | null 
   return Math.round(((current - previous) / previous) * 100);
 }
 
+/* Порівняння періодів словами (T-203): напрямок і величина без оцінки. */
+export type ChangeDirection = "up" | "down" | "same";
+
+export interface Change {
+  direction: ChangeDirection;
+  amount: number;
+}
+
+export function changeOf(current: number, previous: number): Change {
+  const diff = current - previous;
+  if (Math.abs(diff) < 1e-9) return { direction: "same", amount: 0 };
+  return { direction: diff > 0 ? "up" : "down", amount: Math.abs(diff) };
+}
+
+/* Настрій порівнюємо з точністю до десятих; без одного з періодів — не порівнюємо. */
+export function moodChangeOf(current: number | null, previous: number | null): Change | null {
+  if (current === null || previous === null) return null;
+  const round = (value: number) => Math.round(value * 10) / 10;
+  const change = changeOf(round(current), round(previous));
+  /* Різниця десяткових дробів у двійковій системі дає 0.39999999 — округлюємо. */
+  return { direction: change.direction, amount: Math.round(change.amount * 10) / 10 };
+}
+
 export interface MoodPoint {
   date: string;
   mood: number;

@@ -12,6 +12,8 @@ export type ServiceInfo = {
   commit: string;
   branch: string;
   mode: string;
+  /** `file` — дані переживають перезапуск, `memory` — лише до нього (T-200). */
+  data: "file" | "memory" | "";
 };
 
 /**
@@ -29,6 +31,7 @@ export async function fetchServiceInfo(): Promise<ServiceInfo | null> {
       commit: data.commit,
       branch: data.branch,
       mode: typeof data.mode === "string" ? data.mode : "",
+      data: data.data === "file" ? "file" : data.data === "memory" ? "memory" : "",
     };
   } catch {
     return null;

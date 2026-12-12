@@ -3,6 +3,7 @@ import { addDays, todayInZone } from "@/lib/dates";
 import { computeStreak, recentCheckins } from "@/features/growth/lib/streak";
 import { clockNow } from "./clock";
 import { buildFixtures, MOCK_USER_ID, MOCK_WORKSPACE_ID, ulid } from "./fixtures";
+import { persistPath, readPersisted } from "./persist";
 
 type JournalEntry = components["schemas"]["JournalEntry"];
 type Goal = components["schemas"]["Goal"];
@@ -44,6 +45,21 @@ export function createDb(now: Date = clockNow()): MockDb {
  * запуску сервера, тому демо не «застаріває». Перезапуск сервера скидає зміни.
  */
 export const db: MockDb = createDb();
+
+/**
+ * Перше звернення до сховища (T-200): якщо задано MOCK_PERSIST_FILE, стан
+ * читається з файла один раз за процес. Без змінної лишаються демо-дані.
+ */
+let hydrated = false;
+
+export function ensureDbLoaded(): void {
+  if (hydrated) return;
+  hydrated = true;
+  const path = persistPath();
+  if (!path) return;
+  const saved = readPersisted(path);
+  if (saved) Object.assign(db, saved);
+}
 
 /** Скидання стану (тести й службові потреби). */
 export function resetDb(now: Date = clockNow()): void {

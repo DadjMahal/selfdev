@@ -9,6 +9,7 @@ Makefile.local
 .env.*
 !.env.example
 review-out/
+.mock-data/
 apps/web/.screens/
 apps/web/.next-prod/
 apps/web/test-results/

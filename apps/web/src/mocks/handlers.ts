@@ -244,7 +244,7 @@ function daysBetween(from: string, to: string): number {
   return Math.round((end - start) / 86_400_000);
 }
 
-function buildJournalSummary(store: MockDb, query: URLSearchParams): MockResponse {
+function buildJournalSummary(store: MockDb, query: URLSearchParams, scenario = "default"): MockResponse {
   const from = parseDateParam(query, "from");
   const to = parseDateParam(query, "to");
   if (!from) throw new ValidationFailed({ from: ["Параметр обовʼязковий"] });
@@ -254,7 +254,11 @@ function buildJournalSummary(store: MockDb, query: URLSearchParams): MockRespons
     throw new ValidationFailed({ to: ["Період не може бути довшим за 366 днів"] });
   }
 
-  const entries = store.entries.filter((entry) => entry.entry_date >= from && entry.entry_date <= to);
+  /* Демо-стан «порожньо» стосується і підсумків (T-203): порожній період. */
+  const entries =
+    scenario === "empty"
+      ? []
+      : store.entries.filter((entry) => entry.entry_date >= from && entry.entry_date <= to);
 
   const byDay = new Map<string, { count: number; moods: number[] }>();
   const tagCounts = new Map<string, number>();
@@ -823,7 +827,7 @@ export function handleMockApi(request: MockRequest, store: MockDb = defaultDb): 
     }
 
     if (resource === "journal" && second === "summary" && method === "GET") {
-      return buildJournalSummary(store, request.query ?? new URLSearchParams());
+      return buildJournalSummary(store, request.query ?? new URLSearchParams(), scenario);
     }
 
     if (resource === "journal" && second === "entries") {

@@ -3,6 +3,13 @@
 import * as React from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/Dialog";
+import { Button } from "@/components/ui/Button";
 import { useT } from "@/i18n/useT";
 import { queryKeys } from "@/lib/api/keys";
 import { fetchServiceInfo, resetDemoData } from "@/lib/api/dev";
@@ -97,14 +104,24 @@ function VersionLine() {
   if (!data) return null;
 
   return (
-    <DropdownMenuLabel className="font-mono text-xs font-normal text-fg-secondary" data-testid="service-version">
-      {t.demo.version}: {data.commit} · {data.branch} · {data.mode}
-    </DropdownMenuLabel>
+    <>
+      <DropdownMenuLabel className="font-mono text-xs font-normal text-fg-secondary" data-testid="service-version">
+        {t.demo.version}: {data.commit} · {data.branch} · {data.mode}
+      </DropdownMenuLabel>
+      {data.data ? (
+      <DropdownMenuLabel
+        className="text-xs font-normal text-fg-secondary"
+        data-testid="service-data"
+      >
+        {data.data === "file" ? t.demo.dataFile : t.demo.dataMemory}
+        </DropdownMenuLabel>
+      ) : null}
+    </>
   );
 }
 
 /** Розділ «Службове» в меню профілю, лише коли NEXT_PUBLIC_DEV_TOOLS=1. */
-export function DemoMenuItems() {
+export function DemoMenuItems({ onResetRequest }: { onResetRequest: () => void }) {
   const t = useT();
   const queryClient = useQueryClient();
   const scenario = React.useSyncExternalStore(
@@ -124,12 +141,7 @@ export function DemoMenuItems() {
     void queryClient.invalidateQueries();
   };
 
-  const reset = async () => {
-    await resetDemoData();
-    clearCookie(SCENARIO_COOKIE);
-    clearCookie(NOW_COOKIE);
-    void queryClient.invalidateQueries();
-  };
+
 
   return (
     <>
@@ -171,14 +183,56 @@ export function DemoMenuItems() {
       <DropdownMenuItem onSelect={() => pickTime("morning")}>{t.demo.morning}</DropdownMenuItem>
       <DropdownMenuItem onSelect={() => pickTime("evening")}>{t.demo.evening}</DropdownMenuItem>
       <DropdownMenuSeparator />
-      <DropdownMenuItem onSelect={() => void reset()}>{t.demo.reset}</DropdownMenuItem>
+      <DropdownMenuItem onSelect={onResetRequest}>{t.demo.reset}</DropdownMenuItem>
     </>
   );
 }
 
+/**
+ * Скидання демо-даних із підтвердженням (T-201). Діалог живе поза меню:
+ * інакше закриття меню розмонтовує його разом із собою.
+ */
+export function ResetConfirmDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const t = useT();
+  const queryClient = useQueryClient();
+
+  const reset = async () => {
+    await resetDemoData();
+    clearCookie(SCENARIO_COOKIE);
+    clearCookie(NOW_COOKIE);
+    onOpenChange(false);
+    void queryClient.invalidateQueries();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogTitle>{t.demo.resetTitle}</DialogTitle>
+        <DialogDescription>{t.demo.resetText}</DialogDescription>
+        <p className="text-sm text-fg-secondary">{t.demo.resetList}</p>
+        <p className="text-sm text-fg-secondary">{t.demo.resetUndo}</p>
+        <div className="flex items-center justify-end gap-2">
+          <Button autoFocus variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
+            {t.demo.resetCancel}
+          </Button>
+          <Button variant="danger" size="sm" onClick={() => void reset()}>
+            {t.demo.resetConfirm}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 /** Обгортка тригера, щоб Topbar не знав деталей демо-панелі. */
-export function DemoSection() {
-  return <DemoMenuItems />;
+export function DemoSection({ onResetRequest }: { onResetRequest: () => void }) {
+  return <DemoMenuItems onResetRequest={onResetRequest} />;
 }
 
 export { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger };
