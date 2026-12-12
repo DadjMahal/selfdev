@@ -44,10 +44,7 @@ test("створити ціль із двома кроками, відмітит
   await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
   await expect(page.locator("[data-testid='goal-status']")).toHaveText("Активна");
   await page.getByRole("checkbox", { name: "Знайти басейн" }).click();
-  await expect(page.getByRole("checkbox", { name: "Знайти басейн" })).toHaveAttribute(
-    "aria-checked",
-    "true",
-  );
+  await expect(page.getByRole("checkbox", { name: "Знайти басейн" })).toBeChecked();
 
   await page.goto("/growth");
   await expect(card(page)).toContainText("1 з 2 кроків");

@@ -51,7 +51,7 @@ test("відмітити минулий день — серія змінюєть
   const target = total > 1 ? cells.nth(total - 2) : cells.nth(total - 1);
   const streak = card.locator("[data-testid^='habit-streak-']");
 
-  const wasChecked = (await target.getAttribute("aria-checked")) === "true";
+  const wasChecked = await target.isChecked();
   const streakBefore = await streak.innerText();
 
   const saved = page.waitForResponse(
@@ -60,7 +60,8 @@ test("відмітити минулий день — серія змінюєть
   await target.click();
   await saved;
 
-  await expect(target).toHaveAttribute("aria-checked", wasChecked ? "false" : "true");
+  if (wasChecked) await expect(target).not.toBeChecked();
+  else await expect(target).toBeChecked();
   await expect.poll(async () => streak.innerText()).not.toBe(streakBefore);
 });
 
@@ -76,14 +77,15 @@ test("подвійний дотик не створює дубль", async ({ pa
   const cells = openCells(page, HABIT);
   const total = await cells.count();
   const target = cells.nth(total - 2);
-  const wasChecked = (await target.getAttribute("aria-checked")) === "true";
+  const wasChecked = await target.isChecked();
 
   await target.dblclick();
   /* Межа захисту в компоненті — 400 мс; чекаємо, доки вікно закриється. */
   await page.waitForTimeout(600);
 
   expect(requests, `запити відмітки: ${requests.join(", ")}`).toHaveLength(1);
-  await expect(target).toHaveAttribute("aria-checked", wasChecked ? "false" : "true");
+  if (wasChecked) await expect(target).not.toBeChecked();
+  else await expect(target).toBeChecked();
 });
 
 test("попередній тиждень: відмітити неділю — числа змінюються", async ({ page }) => {
@@ -100,13 +102,14 @@ test("попередній тиждень: відмітити неділю — �
 
   /* Остання доступна клітинка минулого тижня — неділя. */
   const target = openCells(page, HABIT).last();
-  const wasChecked = (await target.getAttribute("aria-checked")) === "true";
+  const wasChecked = await target.isChecked();
   const saved = page.waitForResponse(
     (response) => response.url().includes("/checkins/") && response.request().method() !== "GET",
   );
   await target.click();
   await saved;
-  await expect(target).toHaveAttribute("aria-checked", wasChecked ? "false" : "true");
+  if (wasChecked) await expect(target).not.toBeChecked();
+  else await expect(target).toBeChecked();
 
   await page.getByRole("button", { name: "Наступний тиждень" }).click();
   await expect(page).not.toHaveURL(/week=/);
