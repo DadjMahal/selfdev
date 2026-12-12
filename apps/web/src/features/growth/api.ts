@@ -155,6 +155,16 @@ export function useCheckHabit() {
   });
 }
 
+export function useDeleteHabit() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await api("growth", `/growth/habits/${id}`, { method: "DELETE" });
+    },
+    onSuccess: invalidate,
+  });
+}
+
 export function useCreateTask() {
   const invalidate = useInvalidate();
   return useMutation({

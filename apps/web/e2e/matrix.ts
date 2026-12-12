@@ -19,10 +19,13 @@ export const PENDING: { route: string; task: string }[] = [
 
 export const PENDING_ROUTES: Set<string> = new Set(PENDING.map((item) => item.route));
 
-export const STATE_SCREENS: { route: string; slug: string; state: "empty" | "error" }[] = [
+/* error-write — читання працює, а зміни повертають помилку (сценарій мок-API). */
+export const STATE_SCREENS: { route: string; slug: string; state: "empty" | "error" | "error-write" }[] = [
   { route: "/today", slug: "today", state: "empty" },
   { route: "/journal", slug: "journal", state: "empty" },
   { route: "/journal", slug: "journal", state: "error" },
-
+  { route: "/growth/habits", slug: "growth-habits", state: "empty" },
+  { route: "/growth/habits", slug: "growth-habits", state: "error" },
+  { route: "/growth/habits", slug: "growth-habits", state: "error-write" },
 ];
 
