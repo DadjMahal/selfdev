@@ -171,10 +171,7 @@ export function SubNav({
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  "inline-flex min-h-11 items-center rounded-md px-3 text-sm",
-                  active ? "bg-elevated text-fg" : "text-fg-secondary hover:bg-surface hover:text-fg",
-                )}
+                className={cn("ms-chip", active && "text-accent")}
               >
                 {item.label}
               </Link>

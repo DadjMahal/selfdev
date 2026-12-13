@@ -3,6 +3,15 @@ import { allRoutes, loadRegistry } from "./registry";
 
 const registry = loadRegistry();
 
+/*
+ * Заголовок h1 збігається з назвою модуля, крім двох екранів, де прототип ліда ставить
+ * привітання («Сьогодні») і назву місяця («Щоденник»).
+ */
+const HEADINGS: Record<string, RegExp> = {
+  "/today": /,/,
+  "/journal": /^[А-ЯІЇЄ][а-яіїє]+$/,
+};
+
 test("корінь перенаправляє на /today", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/today$/);
@@ -20,7 +29,9 @@ test.describe("димовий тест кожного маршруту реєс�
       const response = await page.goto(route, { waitUntil: "networkidle" });
       expect(response?.status(), `статус відповіді для ${route}`).toBe(200);
 
-      await expect(page.locator("h1")).toHaveText(title);
+      const expected = HEADINGS[route];
+      if (expected) await expect(page.locator("h1")).toHaveText(expected);
+      else await expect(page.locator("h1")).toHaveText(title);
       expect(errors, `помилки в консолі на ${route}`).toEqual([]);
     });
   }

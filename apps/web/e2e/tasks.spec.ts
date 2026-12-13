@@ -9,6 +9,10 @@ import { baseUrlOf, expect, test } from "./fixtures";
 const TITLE = "Продзвонити в банк";
 
 test.beforeEach(async ({ context }, testInfo) => {
+  /* Час зафіксовано: тест оперує групами «сьогодні/тиждень», тому доба не має впливати. */
+  await context.addCookies([
+    { name: "mock-now", value: "2026-12-12T09:00:00Z", url: baseUrlOf(testInfo) },
+  ]);
   await context.request.post(`${baseUrlOf(testInfo)}/mock-api/__dev/reset`);
 });
 
