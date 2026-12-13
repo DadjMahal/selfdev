@@ -1,0 +1,753 @@
+{
+ "note": "Згенеровано еталоном ліда suggest_reference.py. Не редагувати вручну: розбіжність лагодиться в suggest.ts.",
+ "cases": [
+  {
+   "text": "Нагадай мені завтра о 10 подзвонити Олені",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "command",
+    "dueDate": "2026-12-15",
+    "dueTime": "10:00",
+    "cleanText": "Завтра о 10 подзвонити Олені"
+   }
+  },
+  {
+   "text": "Купити квитки",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "task_verb",
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Купити квитки"
+   }
+  },
+  {
+   "text": "Не забути полити квіти",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "command",
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Полити квіти"
+   }
+  },
+  {
+   "text": "Зустріч у понеділок о 9:30",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-21",
+    "dueTime": "09:30",
+    "cleanText": "Зустріч у понеділок о 9:30"
+   }
+  },
+  {
+   "text": "О сьомій вечора йога",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-14",
+    "dueTime": "19:00",
+    "cleanText": "О сьомій вечора йога"
+   }
+  },
+  {
+   "text": "Йога у вівторок?",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": null,
+    "reason": null,
+    "dueDate": "2026-12-15",
+    "dueTime": null,
+    "cleanText": "Йога у вівторок?"
+   }
+  },
+  {
+   "text": "Сьогодні вперше прокинулась без будильника",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": null,
+    "reason": null,
+    "dueDate": "2026-12-14",
+    "dueTime": null,
+    "cleanText": "Сьогодні вперше прокинулась без будильника"
+   }
+  },
+  {
+   "text": "Вдячна за розмову з мамою",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "journal",
+    "reason": "self_word",
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Вдячна за розмову з мамою"
+   }
+  },
+  {
+   "text": "Ідея для допису: втома від незавершеного",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "idea",
+    "reason": "idea_marker",
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Втома від незавершеного"
+   }
+  },
+  {
+   "text": "Зустріч 15.12 з командою",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-15",
+    "dueTime": null,
+    "cleanText": "Зустріч 15.12 з командою"
+   }
+  },
+  {
+   "text": "У 5 разів більше сил",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": null,
+    "reason": null,
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "У 5 разів більше сил"
+   }
+  },
+  {
+   "text": "constructor",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": null,
+    "reason": null,
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Constructor"
+   }
+  },
+  {
+   "text": "Запиши в щоденник: сьогодні було тихо і добре",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "journal",
+    "reason": "journal_marker",
+    "dueDate": "2026-12-14",
+    "dueTime": null,
+    "cleanText": "Сьогодні було тихо і добре"
+   }
+  },
+  {
+   "text": "Запиши ідею: серія дописів про ранки",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "idea",
+    "reason": "idea_marker",
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Серія дописів про ранки"
+   }
+  },
+  {
+   "text": "Завтра купити хліб",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "task_verb",
+    "dueDate": "2026-12-15",
+    "dueTime": null,
+    "cleanText": "Завтра купити хліб"
+   }
+  },
+  {
+   "text": "Сьогодні купити хліб",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "task_verb",
+    "dueDate": "2026-12-14",
+    "dueTime": null,
+    "cleanText": "Сьогодні купити хліб"
+   }
+  },
+  {
+   "text": "О пів на восьму ранку пробіжка",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-14",
+    "dueTime": "07:30",
+    "cleanText": "О пів на восьму ранку пробіжка"
+   }
+  },
+  {
+   "text": "Зустріч о 7 вечора",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-14",
+    "dueTime": "19:00",
+    "cleanText": "Зустріч о 7 вечора"
+   }
+  },
+  {
+   "text": "Дзвінок о 2 дня",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-14",
+    "dueTime": "14:00",
+    "cleanText": "Дзвінок о 2 дня"
+   }
+  },
+  {
+   "text": "Записатися до лікаря на 15 січня",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "task_verb",
+    "dueDate": "2027-01-15",
+    "dueTime": null,
+    "cleanText": "Записатися до лікаря на 15 січня"
+   }
+  },
+  {
+   "text": "Стоматолог 3 лютого о 14:30",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2027-02-03",
+    "dueTime": "14:30",
+    "cleanText": "Стоматолог 3 лютого о 14:30"
+   }
+  },
+  {
+   "text": "У п'ятницю була на йозі",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": null,
+    "reason": null,
+    "dueDate": "2026-12-18",
+    "dueTime": null,
+    "cleanText": "У п'ятницю була на йозі"
+   }
+  },
+  {
+   "text": "У п’ятницю о 18:00 йога",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-18",
+    "dueTime": "18:00",
+    "cleanText": "У п'ятницю о 18:00 йога"
+   }
+  },
+  {
+   "text": "Через тиждень здати звіт",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "task_verb",
+    "dueDate": "2026-12-21",
+    "dueTime": null,
+    "cleanText": "Через тиждень здати звіт"
+   }
+  },
+  {
+   "text": "Через 3 дні оплата",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-17",
+    "dueTime": null,
+    "cleanText": "Через 3 дні оплата"
+   }
+  },
+  {
+   "text": "Мені сумно",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "journal",
+    "reason": "self_word",
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Мені сумно"
+   }
+  },
+  {
+   "text": "Треба більше спати",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "command",
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Більше спати"
+   }
+  },
+  {
+   "text": "Відпочити на 10 хвилин",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": null,
+    "reason": null,
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Відпочити на 10 хвилин"
+   }
+  },
+  {
+   "text": "о 9.30 нарада",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-14",
+    "dueTime": "09:30",
+    "cleanText": "О 9.30 нарада"
+   }
+  },
+  {
+   "text": "Нарада 9.30",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": null,
+    "reason": null,
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Нарада 9.30"
+   }
+  },
+  {
+   "text": "Поїздка 29.02",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": null,
+    "reason": null,
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Поїздка 29.02"
+   }
+  },
+  {
+   "text": "  ",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": null,
+    "reason": null,
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": ""
+   }
+  },
+  {
+   "text": "?",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": null,
+    "reason": null,
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "?"
+   }
+  },
+  {
+   "text": "Подзвонити мамі в неділю ввечері",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "task_verb",
+    "dueDate": "2026-12-20",
+    "dueTime": null,
+    "cleanText": "Подзвонити мамі в неділю ввечері"
+   }
+  },
+  {
+   "text": "Зустрітися з Олею в суботу",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "task_verb",
+    "dueDate": "2026-12-19",
+    "dueTime": null,
+    "cleanText": "Зустрітися з Олею в суботу"
+   }
+  },
+  {
+   "text": "Тема для каналу — як я планую тиждень",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "idea",
+    "reason": "idea_marker",
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Як я планую тиждень"
+   }
+  },
+  {
+   "text": "Книга на 300 сторінок",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": null,
+    "reason": null,
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Книга на 300 сторінок"
+   }
+  },
+  {
+   "text": "Об 11 ночі лягти спати",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-14",
+    "dueTime": "23:00",
+    "cleanText": "Об 11 ночі лягти спати"
+   }
+  },
+  {
+   "text": "Тренування у ПОНЕДІЛОК о 18:00",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-21",
+    "dueTime": "18:00",
+    "cleanText": "Тренування у ПОНЕДІЛОК о 18:00"
+   }
+  },
+  {
+   "text": "Нагадай",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "command",
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Нагадай"
+   }
+  },
+  {
+   "text": "Купи молоко",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "task_verb",
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Купи молоко"
+   }
+  },
+  {
+   "text": "На 5 поверх занести коробку",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": null,
+    "reason": null,
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "На 5 поверх занести коробку"
+   }
+  },
+  {
+   "text": "Зранку о 6 медитація",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-14",
+    "dueTime": "06:00",
+    "cleanText": "Зранку о 6 медитація"
+   }
+  },
+  {
+   "text": "о 25:00 тест",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": null,
+    "reason": null,
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "О 25:00 тест"
+   }
+  },
+  {
+   "text": "Чи варто йти на курс у січні?",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": null,
+    "reason": null,
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Чи варто йти на курс у січні?"
+   }
+  },
+  {
+   "text": "Відчуваю, що треба відпочити",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "journal",
+    "reason": "self_word",
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Відчуваю, що треба відпочити"
+   }
+  },
+  {
+   "text": "15 грудня зустріч",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-15",
+    "dueTime": null,
+    "cleanText": "15 грудня зустріч"
+   }
+  },
+  {
+   "text": "14 грудня зустріч",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": null,
+    "reason": null,
+    "dueDate": "2026-12-14",
+    "dueTime": null,
+    "cleanText": "14 грудня зустріч"
+   }
+  },
+  {
+   "text": "Післязавтра о восьмій вечора кіно",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-16",
+    "dueTime": "20:00",
+    "cleanText": "Післязавтра о восьмій вечора кіно"
+   }
+  },
+  {
+   "text": "Будь ласка, нагадай у четвер оплатити інтернет",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "command",
+    "dueDate": "2026-12-17",
+    "dueTime": null,
+    "cleanText": "У четвер оплатити інтернет"
+   }
+  },
+  {
+   "text": "А ще не забудь привітати Іру",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "command",
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Привітати Іру"
+   }
+  },
+  {
+   "text": "Emoji 🙂 о 10:15 дзвінок",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-14",
+    "dueTime": "10:15",
+    "cleanText": "Emoji 🙂 о 10:15 дзвінок"
+   }
+  },
+  {
+   "text": "Ідея для допису про втому",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "idea",
+    "reason": "idea_marker",
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Ідея для допису про втому"
+   }
+  },
+  {
+   "text": "Запиши на 10 масаж",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "command",
+    "dueDate": "2026-12-14",
+    "dueTime": "10:00",
+    "cleanText": "На 10 масаж"
+   }
+  },
+  {
+   "text": "Прийом 15.12.2026 о 9.00",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-15",
+    "dueTime": "09:00",
+    "cleanText": "Прийом 15.12.2026 о 9.00"
+   }
+  },
+  {
+   "text": "hasOwnProperty toString __proto__",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": null,
+    "reason": null,
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "HasOwnProperty toString __proto__"
+   }
+  },
+  {
+   "text": "Зустріч о 10:5",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": null,
+    "reason": null,
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Зустріч о 10:5"
+   }
+  },
+  {
+   "text": "Обід о 13",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-14",
+    "dueTime": "13:00",
+    "cleanText": "Обід о 13"
+   }
+  },
+  {
+   "text": "Через 2 тижні відпустка",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-28",
+    "dueTime": null,
+    "cleanText": "Через 2 тижні відпустка"
+   }
+  },
+  {
+   "text": "Сьогодні відчуваю спокій",
+   "today": "2026-12-14",
+   "expected": {
+    "kind": "journal",
+    "reason": "self_word",
+    "dueDate": "2026-12-14",
+    "dueTime": null,
+    "cleanText": "Сьогодні відчуваю спокій"
+   }
+  },
+  {
+   "text": "Зустріч у неділю",
+   "today": "2026-12-20",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-27",
+    "dueTime": null,
+    "cleanText": "Зустріч у неділю"
+   }
+  },
+  {
+   "text": "Зустріч у понеділок",
+   "today": "2026-12-20",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-12-21",
+    "dueTime": null,
+    "cleanText": "Зустріч у понеділок"
+   }
+  },
+  {
+   "text": "Свято 29.02",
+   "today": "2027-12-31",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2028-02-29",
+    "dueTime": null,
+    "cleanText": "Свято 29.02"
+   }
+  },
+  {
+   "text": "Свято 29.02",
+   "today": "2026-12-31",
+   "expected": {
+    "kind": null,
+    "reason": null,
+    "dueDate": null,
+    "dueTime": null,
+    "cleanText": "Свято 29.02"
+   }
+  },
+  {
+   "text": "Завтра дзвінок",
+   "today": "2026-12-31",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2027-01-01",
+    "dueTime": null,
+    "cleanText": "Завтра дзвінок"
+   }
+  },
+  {
+   "text": "Оплата 1 січня",
+   "today": "2026-12-31",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2027-01-01",
+    "dueTime": null,
+    "cleanText": "Оплата 1 січня"
+   }
+  },
+  {
+   "text": "Звіт у середу",
+   "today": "2026-02-25",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2026-03-04",
+    "dueTime": null,
+    "cleanText": "Звіт у середу"
+   }
+  },
+  {
+   "text": "Звіт післязавтра",
+   "today": "2028-02-28",
+   "expected": {
+    "kind": "task",
+    "reason": "has_time",
+    "dueDate": "2028-03-01",
+    "dueTime": null,
+    "cleanText": "Звіт післязавтра"
+   }
+  }
+ ]
+}

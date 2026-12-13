@@ -292,3 +292,122 @@
     }
   }
 }
+
+/*
+ * ===== v2 · патч ліда 04 =====
+ * Додано: форми, поверхня діалогу, швидке захоплення, «Вхідні», спокійні стани,
+ * рядки підключень, таблиця чисел. Нічого з v1 не змінено й не видалено.
+ * Розташування діалогу (fixed, центр або низ екрана) лишається в компоненті;
+ * тут лише поверхня.
+ */
+@layer components {
+  /* ---------- форми ---------- */
+  .ms-form { display: flex; flex-direction: column; gap: var(--ms-space-5); min-width: 0; }
+  .ms-field { display: flex; flex-direction: column; gap: var(--ms-space-2); min-width: 0; }
+  .ms-label { font-size: var(--ms-text-sm); font-weight: 600; color: var(--ms-text-secondary); }
+  .ms-help { margin: 0; font-size: var(--ms-text-xs); color: var(--ms-text-muted); }
+  .ms-error-text { margin: 0; font-size: var(--ms-text-sm); color: var(--ms-state-danger); }
+  .ms-textarea {
+    width: 100%; min-height: 6rem; padding: var(--ms-space-3) var(--ms-space-4); resize: vertical;
+    border-radius: var(--ms-radius-md); border: 1px solid var(--ms-border-control);
+    background: var(--ms-bg-base); color: var(--ms-text-primary); font: inherit; line-height: var(--ms-leading-body);
+  }
+  .ms-textarea::placeholder { color: var(--ms-text-muted); }
+  .ms-input[aria-invalid="true"], .ms-textarea[aria-invalid="true"] { border-color: var(--ms-state-danger); }
+  .ms-btn--danger { background: var(--ms-state-danger); color: var(--ms-accent-on-primary); }
+
+  /* ---------- поверхня діалогу ---------- */
+  .ms-dialog {
+    display: flex; flex-direction: column; gap: var(--ms-space-4);
+    width: min(calc(100vw - 2rem), 34rem); max-height: calc(100dvh - 4rem); overflow-y: auto;
+    padding: var(--ms-space-6); border-radius: var(--ms-radius-xl);
+    background: var(--ms-bg-elevated); color: var(--ms-text-primary);
+    box-shadow: 0 0 0 1px var(--ui-line), var(--ms-shadow-md);
+  }
+  .ms-dialog-title {
+    margin: 0; font-family: var(--ms-font-display); font-size: var(--ms-text-2xl);
+    font-weight: 600; line-height: var(--ms-leading-snug);
+  }
+  .ms-dialog-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--ms-space-3); flex-wrap: wrap; }
+
+  /* ---------- швидке захоплення ---------- */
+  .ms-capture-box {
+    padding-bottom: var(--ms-space-3); box-shadow: 0 1px 0 var(--ui-line);
+    transition: box-shadow var(--ms-motion-fast) var(--ms-motion-ease);
+  }
+  .ms-capture-box:focus-within { box-shadow: 0 2px 0 var(--ms-accent-primary); }
+  .ms-capture {
+    display: block; width: 100%; min-height: 7.5rem; padding: 0; border: 0; resize: none; background: transparent;
+    color: var(--ms-text-primary); font-family: var(--ms-font-display); font-size: var(--ms-text-2xl);
+    line-height: var(--ms-leading-snug);
+  }
+  .ms-capture::placeholder { color: var(--ms-text-muted); }
+  .ms-capture:focus, .ms-capture:focus-visible { outline: none; }
+  .ms-hint {
+    display: flex; align-items: center; gap: var(--ms-space-2); flex-wrap: wrap; min-height: 1.75rem;
+    margin: 0; font-size: var(--ms-text-sm); color: var(--ms-text-secondary);
+  }
+  .ms-hint strong { color: var(--ms-text-primary); font-weight: 600; }
+
+  /* ---------- вхідні ---------- */
+  .ms-item.is-open { box-shadow: 0 0 0 1px var(--ui-line), inset 3px 0 0 var(--ms-accent-violet), var(--ms-shadow-sm); }
+  .ms-item.is-dim .ms-said { color: var(--ms-text-secondary); }
+  .ms-source { display: flex; align-items: center; gap: var(--ms-space-2); margin: 0; font-size: var(--ms-text-sm); color: var(--ms-text-muted); }
+  .ms-said {
+    margin: 0; font-size: var(--ms-text-lg); line-height: var(--ms-leading-body);
+    color: var(--ms-text-primary); max-width: var(--ms-measure); overflow-wrap: anywhere;
+  }
+  .ms-nav-count--hot {
+    display: inline-grid; place-content: center; min-width: 1.375rem; min-height: 1.375rem; padding: 0 var(--ms-space-2);
+    border-radius: var(--ms-radius-full); background: var(--ui-accent-soft); color: var(--ms-text-primary); font-weight: 700;
+  }
+
+  /* ---------- спокійні стани ---------- */
+  .ms-empty {
+    display: flex; flex-direction: column; align-items: center; gap: var(--ms-space-3);
+    padding: var(--ms-space-8) var(--ms-space-5); text-align: center;
+  }
+  .ms-empty > * { max-width: 28rem; }
+  .ms-empty-mark {
+    width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-content: center;
+    background: var(--ui-accent-soft); color: var(--ms-accent-primary);
+  }
+  .ms-skel { min-height: 1rem; border-radius: var(--ms-radius-md); background: var(--ms-bg-skeleton); }
+  .ms-toast {
+    display: flex; align-items: flex-start; gap: var(--ms-space-3);
+    padding: var(--ms-space-3) var(--ms-space-4); border-radius: var(--ms-radius-lg);
+    background: var(--ms-bg-elevated); color: var(--ms-text-primary);
+    box-shadow: 0 0 0 1px var(--ui-line), var(--ms-shadow-md);
+  }
+  .ms-toast.is-ok { box-shadow: 0 0 0 1px var(--ui-line), inset 3px 0 0 var(--ms-state-success), var(--ms-shadow-md); }
+  .ms-toast.is-warn { box-shadow: 0 0 0 1px var(--ui-line), inset 3px 0 0 var(--ms-state-warning), var(--ms-shadow-md); }
+  .ms-toast.is-danger { box-shadow: 0 0 0 1px var(--ui-line), inset 3px 0 0 var(--ms-state-danger), var(--ms-shadow-md); }
+
+  /* ---------- підключення, службові рядки ---------- */
+  .ms-kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--ms-space-3); padding: var(--ms-space-3) 0; }
+  .ms-kv + .ms-kv { box-shadow: 0 -1px 0 var(--ui-line); }
+  .ms-dot { display: inline-block; width: 0.5rem; height: 0.5rem; flex: none; border-radius: 50%; background: var(--ms-border-strong); }
+  .ms-dot.is-ok { background: var(--ms-state-success); }
+  .ms-dot.is-warn { background: var(--ms-state-warning); }
+
+  /* ---------- таблиця чисел (підсумки, огляд тижня) ---------- */
+  .ms-table { width: 100%; border-collapse: collapse; font-size: var(--ms-text-sm); font-variant-numeric: tabular-nums; }
+  .ms-table th { padding: var(--ms-space-2) var(--ms-space-3) var(--ms-space-2) 0; text-align: left; font-weight: 600; color: var(--ms-text-muted); }
+  .ms-table td { padding: var(--ms-space-2) var(--ms-space-3) var(--ms-space-2) 0; box-shadow: 0 -1px 0 var(--ui-line); }
+
+  /* ---------- поверхня для письма (редактор запису) ---------- */
+  .ms-editor-title {
+    display: block; width: 100%; padding: 0; border: 0; background: transparent; color: var(--ms-text-primary);
+    font-family: var(--ms-font-display); font-size: var(--ms-text-3xl); font-weight: 600; line-height: var(--ms-leading-tight);
+  }
+  .ms-editor {
+    display: block; width: 100%; max-width: var(--ms-measure); min-height: 50dvh; padding: 0; border: 0; resize: none;
+    background: transparent; color: var(--ms-text-primary); font-size: var(--ms-text-lg); line-height: var(--ms-leading-body);
+  }
+  .ms-editor::placeholder, .ms-editor-title::placeholder { color: var(--ms-text-muted); }
+
+  @media (max-width: 56rem) {
+    .ms-dialog { padding: var(--ms-space-5); }
+    .ms-capture { font-size: var(--ms-text-xl); min-height: 6rem; }
+  }
+}
