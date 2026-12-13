@@ -1,6 +1,6 @@
 // Шов «мок ↔ Laravel»: кожен модуль перемикається окремо, без змін у компонентах.
 
-export type ApiModule = "me" | "today" | "journal" | "growth" | "capture";
+export type ApiModule = "me" | "today" | "journal" | "growth" | "capture" | "inbox";
 
 const MOCK_BASE = "/mock-api/v1";
 const REAL_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v1";

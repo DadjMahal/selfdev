@@ -32,7 +32,7 @@ export const Textarea = React.forwardRef<
       rows={rows}
       aria-invalid={invalid || undefined}
       className={cn(
-        "w-full rounded-md border border-line-control bg-base px-3 py-2 text-base text-fg placeholder:text-fg-muted",
+        "ms-textarea",
         "focus-visible:border-accent disabled:cursor-not-allowed disabled:opacity-60",
         invalid && "border-danger",
         className,

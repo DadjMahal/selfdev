@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, ChartLine, Map as MapIcon, Sparkles } from "lucide-react";
+import { BookOpen, ChartLine, Inbox as InboxIcon, Map as MapIcon, Sparkles, Sprout, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/useT";
 import { useRegistry } from "@/lib/registry-context";
 import { IMPLEMENTED_MODULE_IDS } from "@/lib/implemented";
+import { useInbox } from "@/lib/inbox/api";
 
 /**
  * Бічна панель на шарі ліда (`ms-side`). У меню лише те, що позначене «Працює» на карті
@@ -18,6 +19,12 @@ export function Sidebar() {
   const registry = useRegistry();
   const activeModule = registry.moduleForPath(pathname);
   const working = registry.modules.filter((entry) => IMPLEMENTED_MODULE_IDS.includes(entry.id));
+  const openInbox = useInbox({ status: "open" }).data?.meta.total ?? 0;
+
+  /* Порядок меню задає людина, а не реєстр (T-324): Сьогодні, Вхідні, Щоденник, Розвиток. */
+  const ORDER = ["today", "inbox", "journal", "growth"];
+  const ICONS: Record<string, typeof Sun> = { today: Sun, inbox: InboxIcon, journal: BookOpen, growth: Sprout };
+  const menu = [...working].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
   return (
     <aside aria-label={t.shell.sidebarLabel} className="ms-side">
@@ -27,8 +34,9 @@ export function Sidebar() {
       </Link>
 
       <nav aria-label={t.shell.worldsLabel} className="ms-nav">
-        {working.map((module) => {
+        {menu.map((module) => {
           const active = activeModule?.id === module.id;
+          const Icon = ICONS[module.id] ?? BookOpen;
           return (
             <Link
               key={module.id}
@@ -36,12 +44,11 @@ export function Sidebar() {
               aria-current={active ? "page" : undefined}
               className="ms-nav-item"
             >
-              {active ? (
-                <Sparkles aria-hidden="true" strokeWidth={1.5} />
-              ) : (
-                <BookOpen aria-hidden="true" strokeWidth={1.5} />
-              )}
+              <Icon aria-hidden="true" strokeWidth={1.5} />
               <span>{module.title_uk}</span>
+              {module.id === "inbox" && openInbox > 0 ? (
+                <span className="ms-nav-count ms-nav-count--hot">{openInbox}</span>
+              ) : null}
             </Link>
           );
         })}

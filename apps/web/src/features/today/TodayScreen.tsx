@@ -4,9 +4,10 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowUpRight, Bot, Mic, Plus } from "lucide-react";
+import { ArrowUpRight, Bot, PenLine, Plus } from "lucide-react";
 import type { components } from "@/contracts/api";
 import { useToday, type TodaySummary } from "@/features/today/api";
+import { useInbox } from "@/lib/inbox/api";
 import { useMe } from "@/features/me/api";
 import {
   useCheckHabit,
@@ -67,6 +68,7 @@ export function TodayScreen() {
   const t = useT();
   const { data, isLoading, isError, refetch } = useToday();
   const { data: me } = useMe();
+  const openInbox = useInbox({ status: "open" }).data?.meta.total ?? 0;
   const { toast } = useToast();
   const { openCapture } = useShellUi();
   const queryClient = useQueryClient();
@@ -218,7 +220,7 @@ export function TodayScreen() {
           </h1>
           <div className="ms-inline">
             <Button size="md" variant="secondary" onClick={openCapture}>
-              <Mic aria-hidden="true" className="size-4" strokeWidth={1.5} />
+              <PenLine aria-hidden="true" className="size-4" strokeWidth={1.5} />
               {t.shell.quickCapture}
             </Button>
             <Button size="md" asChild>
@@ -230,6 +232,19 @@ export function TodayScreen() {
           </div>
         </div>
       </header>
+
+      {openInbox > 0 ? (
+        <Card variant="quiet">
+          <div className="ms-spread">
+            <p className="ms-text">
+              {t.inbox.onToday} {openInbox} — {t.inbox.onTodayAction}
+            </p>
+            <Button size="sm" variant="secondary" asChild>
+              <Link href="/inbox">{t.inbox.title}</Link>
+            </Button>
+          </div>
+        </Card>
+      ) : null}
 
       {isEmptyDay && !skippedOnboarding ? (
         <Card variant="quiet" data-onboarding="">

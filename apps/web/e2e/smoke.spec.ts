@@ -10,6 +10,7 @@ const registry = loadRegistry();
 const HEADINGS: Record<string, RegExp> = {
   "/today": /,/,
   "/journal": /^[А-ЯІЇЄ][а-яіїє]+$/,
+  "/inbox": /Усе, що ти записала/,
 };
 
 test("корінь перенаправляє на /today", async ({ page }) => {

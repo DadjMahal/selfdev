@@ -12,6 +12,7 @@ export const F1_SCREENS: { route: string; slug: string; title: RegExp }[] = [
   { route: "/growth/habits", slug: "growth-habits", title: /Звички/ },
   { route: "/growth/tasks", slug: "growth-tasks", title: /Завдання/ },
   { route: "/growth/review", slug: "growth-review", title: /Тижневий огляд/ },
+  { route: "/inbox", slug: "inbox", title: /Усе, що ти записала/ },
 ];
 
 export const PENDING: { route: string; task: string }[] = [
@@ -21,6 +22,8 @@ export const PENDING_ROUTES: Set<string> = new Set(PENDING.map((item) => item.ro
 
 /* error-write — читання працює, а зміни повертають помилку (сценарій мок-API). */
 export const STATE_SCREENS: { route: string; slug: string; state: "empty" | "error" | "error-write" }[] = [
+  { route: "/inbox", slug: "inbox", state: "empty" },
+  { route: "/inbox", slug: "inbox", state: "error" },
   { route: "/today", slug: "today", state: "empty" },
   { route: "/journal", slug: "journal", state: "empty" },
   { route: "/journal", slug: "journal", state: "error" },

@@ -8,6 +8,7 @@ const pages = [
   { route: "/map", title: "Карта світів" },
   /* Заголовок «Сьогодні» — привітання, «Щоденника» — назва місяця (прототип ліда). */
   { route: "/today", title: /,/ },
+  { route: "/inbox", title: /Усе, що ти записала/ },
   { route: "/journal", title: /[А-ЯІЇЄ][а-яіїє]+/ },
   { route: "/journal/summary", title: /Підсумки/ },
   { route: "/growth", title: /Розвиток/ },

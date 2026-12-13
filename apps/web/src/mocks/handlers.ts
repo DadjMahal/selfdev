@@ -4,6 +4,7 @@ import type { components } from "@/contracts/api";
 import { clockNow, nowIso, todayFor } from "./clock";
 import { db as defaultDb, hydrateGoal, hydrateHabit, newId, type MockDb } from "./db";
 import type { Scenario } from "./scenarios";
+import { InboxValidationFailed, inboxRoutes } from "./inbox";
 
 type JournalEntry = components["schemas"]["JournalEntry"];
 type Goal = components["schemas"]["Goal"];
@@ -826,6 +827,21 @@ export function handleMockApi(request: MockRequest, store: MockDb = defaultDb): 
       return capture(store, request.body, now);
     }
 
+    if (resource === "inbox" || resource === "integrations") {
+      const answer = inboxRoutes(
+        {
+          method,
+          segments,
+          query: request.query ?? new URLSearchParams(),
+          body: request.body,
+          now,
+          scenario,
+        },
+        store,
+      );
+      if (answer) return answer;
+    }
+
     if (resource === "journal" && second === "summary" && method === "GET") {
       return buildJournalSummary(store, request.query ?? new URLSearchParams(), scenario);
     }
@@ -845,6 +861,12 @@ export function handleMockApi(request: MockRequest, store: MockDb = defaultDb): 
       body: problem(404, "Немає такого ресурсу", `${method} ${path} не реалізовано у мок-API`),
     };
   } catch (error) {
+    if (error instanceof InboxValidationFailed) {
+      return {
+        status: 422,
+        body: problem(422, "Помилка валідації", "Перевірте поля запиту", error.errors),
+      };
+    }
     if (error instanceof ValidationFailed) {
       return {
         status: 422,

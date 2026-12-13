@@ -5,6 +5,7 @@ type JournalEntry = components["schemas"]["JournalEntry"];
 type Goal = components["schemas"]["Goal"];
 type Habit = components["schemas"]["Habit"];
 type Task = components["schemas"]["Task"];
+type InboxItem = components["schemas"]["InboxItem"];
 type Me = components["schemas"]["Me"];
 
 export interface Fixtures {
@@ -16,6 +17,8 @@ export interface Fixtures {
   tasks: Task[];
   /** Відмітки звичок: id звички → дати YYYY-MM-DD. */
   checkins: Record<string, string[]>;
+  /** «Вхідні»: те, що людина написала або надиктувала (T-321). */
+  inbox: InboxItem[];
 }
 
 /** Детермінований генератор (mulberry32): одна й та сама демо-історія при кожному запуску. */
@@ -337,5 +340,137 @@ export function buildFixtures(today: string): Fixtures {
     habits,
     tasks,
     checkins,
+    inbox: buildInbox(today),
   };
+}
+
+/**
+ * Шість записів «Вхідних» (T-321): два необроблені з вебу, один із питанням від
+ * помічника, виконане завдання й виконаний запис із голосових, один збій.
+ * Тексти вигадані: у застосунку немає справжніх даних.
+ */
+function buildInbox(today: string): InboxItem[] {
+  const at = (dayOffset: number, time: string): string => `${addDays(today, dayOffset)}T${time}:00.000Z`;
+  const base = {
+    workspace_id: WORKSPACE_ID,
+    visibility: "private" as const,
+    ai_access: "allowed" as const,
+  };
+
+  return [
+    {
+      ...base,
+      id: ulid(7001, 1),
+      created_at: at(0, "09:10"),
+      updated_at: at(0, "09:10"),
+      source: "web",
+      input: "text",
+      text: "Подзвонити Олені щодо котеджу на вихідні",
+      duration_s: null,
+      status: "new",
+      kind: null,
+      question: null,
+      suggested: null,
+      result: null,
+      result_url: null,
+      due_date: null,
+      due_time: null,
+      error: null,
+    },
+    {
+      ...base,
+      id: ulid(7002, 2),
+      created_at: at(0, "08:40"),
+      updated_at: at(0, "08:40"),
+      source: "web",
+      input: "text",
+      text: "Ідея для допису: ми втомлюємось не від справ, а від незавершеного",
+      duration_s: null,
+      status: "new",
+      kind: null,
+      question: null,
+      suggested: null,
+      result: null,
+      result_url: null,
+      due_date: null,
+      due_time: null,
+      error: null,
+    },
+    {
+      ...base,
+      id: ulid(7003, 3),
+      created_at: at(-1, "21:30"),
+      updated_at: at(-1, "21:30"),
+      source: "telegram",
+      input: "voice",
+      text: "Йога у вівторок?",
+      duration_s: 14,
+      status: "needs_decision",
+      kind: null,
+      question: "Це справа на вівторок чи просто запитання до себе?",
+      suggested: { action: "task" },
+      result: null,
+      result_url: null,
+      due_date: null,
+      due_time: null,
+      error: null,
+    },
+    {
+      ...base,
+      id: ulid(7004, 4),
+      created_at: at(-1, "18:42"),
+      updated_at: at(-1, "18:42"),
+      source: "telegram",
+      input: "voice",
+      text: "Нагадай завтра о десятій подзвонити Олені щодо ретриту",
+      duration_s: 14,
+      status: "done",
+      kind: "task",
+      question: null,
+      suggested: { action: "task", due_date: addDays(today, 1), due_time: "10:00" },
+      result: { type: "task", id: ulid(5001, 1), label: "Подзвонити Олені щодо ретриту", route: "/growth/tasks" },
+      result_url: "/growth/tasks",
+      due_date: addDays(today, 1),
+      due_time: "10:00",
+      error: null,
+    },
+    {
+      ...base,
+      id: ulid(7005, 5),
+      created_at: at(-2, "08:10"),
+      updated_at: at(-2, "08:10"),
+      source: "web",
+      input: "text",
+      text: "Вдячна за тишу зранку і за лист від Марії",
+      duration_s: null,
+      status: "done",
+      kind: "journal",
+      question: null,
+      suggested: { action: "journal", journal_kind: "gratitude" },
+      result: { type: "journal_entry", id: ulid(1001, 1), label: "Запис у щоденнику", route: "/journal" },
+      result_url: "/journal",
+      due_date: null,
+      due_time: null,
+      error: null,
+    },
+    {
+      ...base,
+      id: ulid(7006, 6),
+      created_at: at(-3, "19:05"),
+      updated_at: at(-3, "19:05"),
+      source: "telegram",
+      input: "voice",
+      text: "Записати думку про мислення в дорозі",
+      duration_s: 9,
+      status: "failed",
+      kind: null,
+      question: null,
+      suggested: null,
+      result: null,
+      result_url: null,
+      due_date: null,
+      due_time: null,
+      error: "Не вдалося розпізнати голосове: спробуйте ще раз",
+    },
+  ];
 }

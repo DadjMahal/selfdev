@@ -11,4 +11,6 @@ export const queryKeys = {
   goal: (id: string) => ["goals", "item", id] as const,
   habits: (params?: Record<string, string | number | boolean | undefined>) => ["habits", params ?? {}] as const,
   tasks: (params?: Record<string, string | number | boolean | undefined>) => ["tasks", params ?? {}] as const,
+  inbox: (params?: Record<string, string | number | boolean | undefined>) => ["inbox", params ?? {}] as const,
+  integrations: ["integrations"] as const,
 };

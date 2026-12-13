@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, LayoutGrid, Menu, NotebookPen, Sparkles, TrendingUp } from "lucide-react";
+import { BookOpen, Inbox as InboxIcon, LayoutGrid, Menu, NotebookPen, Sparkles, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/useT";
 import { useRegistry } from "@/lib/registry-context";
@@ -13,6 +13,7 @@ import { useShellUi } from "@/components/shell/ShellProvider";
 
 const items = [
   { route: "/today", icon: LayoutGrid, labelKey: "navToday" as const },
+  { route: "/inbox", icon: InboxIcon, labelKey: "navInbox" as const },
   { route: "/journal", icon: NotebookPen, labelKey: "navJournal" as const },
   { route: "/growth", icon: TrendingUp, labelKey: "navGrowth" as const },
 ] as const;
@@ -44,10 +45,10 @@ export function MobileNav() {
           <Sparkles aria-hidden="true" strokeWidth={1.5} />
         </button>
         <MobileItem
-          route={items[2].route}
-          icon={items[2].icon}
-          labelKey={items[2].labelKey}
-          active={activeModule?.route === items[2].route}
+          route={items[3].route}
+          icon={items[3].icon}
+          labelKey={items[3].labelKey}
+          active={activeModule?.route === items[3].route}
         />
         <button type="button" onClick={() => setMenuOpen(true)}>
           <Menu aria-hidden="true" strokeWidth={1.5} />
@@ -110,7 +111,7 @@ function MobileItem({
 }: {
   route: string;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-  labelKey: "navToday" | "navJournal" | "navGrowth";
+  labelKey: "navToday" | "navInbox" | "navJournal" | "navGrowth";
   active: boolean;
 }) {
   const t = useT();

@@ -4,6 +4,10 @@ import type * as React from "react";
 import { createRegistry, type Module, type RegistrySource, type World } from "@/lib/registry";
 import { RegistryProvider } from "@/lib/registry-context";
 
+vi.mock("@/lib/inbox/api", () => ({
+  useInbox: () => ({ data: { meta: { total: 2 } } }),
+}));
+
 vi.mock("next/navigation", () => ({
   usePathname: () => "/today",
   useRouter: () => ({ push: vi.fn() }),
@@ -52,6 +56,7 @@ const source: RegistrySource = {
   worlds,
   modules: [
     module("today", "/today", "Сьогодні"),
+    module("inbox", "/inbox", "Вхідні"),
     module("journal", "/journal", "Щоденник"),
     module("atlas", "/knowledge/atlas", "Атлас", "knowledge"),
   ],
@@ -73,6 +78,9 @@ describe("бічна панель", () => {
     await renderSidebar(createRegistry(source));
 
     expect(screen.getByRole("link", { name: /Сьогодні/ })).toHaveAttribute("href", "/today");
+    expect(screen.getByRole("link", { name: /Вхідні/ })).toHaveAttribute("href", "/inbox");
+    // Число нерозібраних приходить із «Вхідних» (T-324).
+    expect(screen.getByRole("link", { name: /Вхідні/ })).toHaveTextContent("2");
     expect(screen.getByRole("link", { name: /Щоденник/ })).toHaveAttribute("href", "/journal");
     // Атлас не має власної сторінки: він живе на карті світів і в палітрі команд.
     expect(screen.queryByRole("link", { name: /Атлас/ })).toBeNull();
