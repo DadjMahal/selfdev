@@ -14,12 +14,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       >
         {t.common.skipToContent}
       </a>
-      <div className="flex min-h-dvh">
+      <div className="ms-app">
         <Sidebar />
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="ms-main">
           <Topbar />
-          <main id="content" className="flex-1 px-4 pb-28 pt-6 lg:px-6 lg:pb-10">
-            <div className="shell-content mx-auto">{children}</div>
+          <main id="content" className="ms-page">
+            {children}
           </main>
         </div>
       </div>

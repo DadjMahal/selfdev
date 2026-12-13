@@ -48,6 +48,8 @@ import { Input, Textarea } from "@/components/ui/Input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/Sheet";
 import { Skeleton, SkeletonText } from "@/components/ui/Skeleton";
+import { Chip, Segment } from "@/components/ui/Chip";
+import { ProgressBar, RoundCheck } from "@/components/patterns/F1";
 import { Checkbox, Switch } from "@/components/ui/Toggle";
 import { useToast } from "@/components/ui/Toast";
 import { WorldSign, isWorldId } from "@/components/worlds/WorldSign";
@@ -78,6 +80,9 @@ export default function DesignPage() {
   const t = useT();
   const { toast } = useToast();
   const [checked, setChecked] = React.useState(true);
+  const [chip, setChip] = React.useState<string>(t.design.layerChips[0]);
+  const [segment, setSegment] = React.useState<"feed" | "summary">("feed");
+  const [habit, setHabit] = React.useState(true);
   const [switched, setSwitched] = React.useState(false);
 
   const samples = [
@@ -219,6 +224,85 @@ export default function DesignPage() {
               <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.5} />
             </IconButton>
           </div>
+        </Card>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <SectionHeading title={t.design.layer} />
+        <div className="ms-grid ms-cols-2">
+          <Card variant="hero">
+            <p className="ms-eyebrow">{t.design.layerHero}</p>
+            <p className="ms-quote">«{t.design.layerHeroText}»</p>
+            <p className="ms-small">{t.design.layerSurfaces}</p>
+          </Card>
+          <Card variant="ai">
+            <span className="ms-badge ms-badge--ai">{t.design.layerAi}</span>
+            <p className="ms-text">{t.design.layerAiText}</p>
+            <p className="ms-why">{t.design.layerAiWhy}</p>
+          </Card>
+        </div>
+        <Card variant="quiet">
+          <div className="ms-grid ms-cols-3">
+            <div className="ms-stat">
+              <span className="ms-num">18</span>
+              <span className="ms-small">{t.design.layerQuiet}</span>
+            </div>
+            <div className="ms-stat">
+              <span className="ms-num">5</span>
+              <span className="ms-small">{t.design.countSample}</span>
+            </div>
+            <div className="ms-stat">
+              <span className="ms-num">{t.design.dateSample}</span>
+              <span className="ms-small">{t.design.layerQuiet}</span>
+            </div>
+          </div>
+        </Card>
+        <Card className="flex flex-col gap-4">
+          <div className="ms-inline" role="group" aria-label={t.design.layerChips[0]}>
+            {t.design.layerChips.map((label) => (
+              <Chip key={label} pressed={chip === label} onClick={() => setChip(label)}>
+                {label}
+              </Chip>
+            ))}
+          </div>
+          <div className="ms-inline">
+            <Segment
+              label={t.journal.title}
+              value={segment}
+              onChange={setSegment}
+              items={[
+                { value: "feed", label: t.journal.feed },
+                { value: "summary", label: t.journal.summary },
+              ]}
+            />
+            <span className="grid size-11 place-content-center">
+              <RoundCheck
+                checked={habit}
+                label={t.design.layerCheckLabel}
+                onToggle={() => setHabit((value) => !value)}
+              />
+            </span>
+            <span className="ms-week" aria-hidden="true">
+              {t.journal.weekdays.map((day, index) => (
+                <i key={`${day}-${index}`} className={index < 4 ? "on" : index === 5 ? "today" : ""}>
+                  {day}
+                </i>
+              ))}
+            </span>
+            <span className="ms-ring" style={{ "--v": 60 } as React.CSSProperties}>
+              <span>3/5</span>
+            </span>
+          </div>
+          <ProgressBar value={0.6} label={t.design.layerProgressLabel} />
+          <div className="ms-inline">
+            <span className="ms-badge">{t.design.layerBadges}</span>
+            <Badge tone="accent">{t.design.variants.primary}</Badge>
+            <Badge tone="violet">{t.design.layerAi}</Badge>
+            <Badge tone="moon">Telegram</Badge>
+            <Badge tone="success">{t.map.ready}</Badge>
+            <Badge tone="warning">{t.map.stub}</Badge>
+          </div>
+          <p className="ms-lead">{t.design.lettersSample}</p>
         </Card>
       </section>
 

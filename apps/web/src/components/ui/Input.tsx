@@ -12,8 +12,8 @@ export const Input = React.forwardRef<
       ref={ref}
       aria-invalid={invalid || undefined}
       className={cn(
-        "h-12 w-full rounded-md border border-line-control bg-surface px-3 text-base text-fg placeholder:text-fg-muted",
-        "focus-visible:border-accent disabled:cursor-not-allowed disabled:opacity-60",
+        "ms-input disabled:cursor-not-allowed disabled:opacity-60",
+        "focus-visible:border-accent",
         invalid && "border-danger",
         className,
       )}
@@ -32,7 +32,7 @@ export const Textarea = React.forwardRef<
       rows={rows}
       aria-invalid={invalid || undefined}
       className={cn(
-        "w-full rounded-md border border-line-control bg-surface px-3 py-2 text-base text-fg placeholder:text-fg-muted",
+        "ms-textarea",
         "focus-visible:border-accent disabled:cursor-not-allowed disabled:opacity-60",
         invalid && "border-danger",
         className,

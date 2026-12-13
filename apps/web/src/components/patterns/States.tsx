@@ -21,14 +21,12 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <Card className={cn("flex flex-col items-start gap-3 border-dashed", className)}>
-      <span aria-hidden="true" className="text-accent">
+    <Card className={cn("ms-empty", className)}>
+      <span aria-hidden="true" className="ms-empty-mark">
         {icon ?? <Sparkles className="size-5" strokeWidth={1.5} />}
       </span>
-      <div className="flex flex-col gap-1">
-        <p className="font-display text-xl text-fg">{title}</p>
-        <p className="measure text-sm text-fg-secondary">{description}</p>
-      </div>
+      <p className="ms-h2">{title}</p>
+      <p className="ms-small">{description}</p>
       {actionLabel && onAction ? (
         <Button variant="secondary" size="sm" onClick={onAction}>
           {actionLabel}

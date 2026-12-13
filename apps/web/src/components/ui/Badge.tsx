@@ -4,24 +4,22 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs leading-tight",
-  {
-    variants: {
-      tone: {
-        neutral: "border-line bg-surface text-fg-secondary",
-        accent: "border-accent bg-surface text-accent",
-        violet: "border-violet bg-surface text-violet",
-        moon: "border-moon bg-surface text-moon",
-        success: "border-success bg-surface text-success",
-        warning: "border-warning bg-surface text-warning",
-        danger: "border-danger bg-surface text-danger",
-        info: "border-info bg-surface text-info",
-      },
+/** Тони бейджа беруть вигляд із шару ліда (`ms-badge--*`), без рамок і заливок поза токенами. */
+const badgeVariants = cva("ms-badge", {
+  variants: {
+    tone: {
+      neutral: "",
+      accent: "ms-badge--accent",
+      violet: "ms-badge--ai",
+      moon: "ms-badge--moon",
+      success: "ms-badge--ok",
+      warning: "ms-badge--warn",
+      danger: "bg-danger/12 text-danger",
+      info: "ms-badge--accent",
     },
-    defaultVariants: { tone: "neutral" },
   },
-);
+  defaultVariants: { tone: "neutral" },
+});
 
 export type BadgeProps = React.HTMLAttributes<HTMLSpanElement> & VariantProps<typeof badgeVariants>;
 

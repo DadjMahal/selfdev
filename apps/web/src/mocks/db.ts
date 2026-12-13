@@ -10,6 +10,7 @@ type Goal = components["schemas"]["Goal"];
 type Habit = components["schemas"]["Habit"];
 type Task = components["schemas"]["Task"];
 type Me = components["schemas"]["Me"];
+type InboxItem = components["schemas"]["InboxItem"];
 
 export interface MockDb {
   /** День, у який побудовані фікстури: далі вони не перераховуються, а «старіють». */
@@ -21,6 +22,7 @@ export interface MockDb {
   habits: Habit[];
   tasks: Task[];
   checkins: Record<string, string[]>;
+  inbox: InboxItem[];
   nextIdSeed: number;
 }
 
@@ -36,6 +38,7 @@ export function createDb(now: Date = clockNow()): MockDb {
     habits: fixtures.habits,
     tasks: fixtures.tasks,
     checkins: fixtures.checkins,
+    inbox: fixtures.inbox,
     nextIdSeed: 9000,
   };
 }
@@ -72,6 +75,7 @@ export function resetDb(now: Date = clockNow()): void {
   db.habits = fresh.habits;
   db.tasks = fresh.tasks;
   db.checkins = fresh.checkins;
+  db.inbox = fresh.inbox;
   db.nextIdSeed = fresh.nextIdSeed;
 }
 

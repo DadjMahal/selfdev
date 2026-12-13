@@ -32,8 +32,12 @@ for (const size of sizes) {
       await page.goto("/today");
       await page.getByRole("button", { name: /Швидке захоплення/ }).first().click();
       await page.getByRole("textbox").first().fill("Думка дня");
-      // Чекаємо на саму відповідь сервера, інакше перехід обриває запит.
-      const saved = page.waitForResponse((response) => response.url().includes("/capture"));
+      // Людина сама каже, що це запис: підказка може лишити текст у «Вхідних» (T-323).
+      await page.getByRole("dialog").getByRole("button", { name: "У щоденник" }).click();
+      await page.getByRole("dialog").locator(".ms-capture").click();
+      const saved = page.waitForResponse(
+        (response) => response.url().includes("/inbox") && response.request().method() === "POST",
+      );
       await page.keyboard.press("Control+Enter");
       await saved;
       await page.goto("/journal");

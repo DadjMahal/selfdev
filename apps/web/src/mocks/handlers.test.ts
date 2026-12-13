@@ -287,6 +287,120 @@ describe("швидке захоплення", () => {
   });
 });
 
+
+describe("«Вхідні» (T-321)", () => {
+  it("GET /inbox?status=open віддає лише нерозібране", () => {
+    const response = call("GET", "/inbox", { query: { status: "open" } });
+    expect(response.status).toBe(200);
+    const items = (response.body as { data: { status: string }[]; meta: { total: number } }).data;
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.every((item) => ["new", "needs_decision", "failed"].includes(item.status))).toBe(true);
+  });
+
+  it("GET /inbox?status=done віддає розібране", () => {
+    const items = (call("GET", "/inbox", { query: { status: "done" } }).body as { data: { status: string }[] }).data;
+    expect(items.every((item) => ["done", "archived", "undone"].includes(item.status))).toBe(true);
+  });
+
+  it("фільтр за kind працює", () => {
+    const items = (call("GET", "/inbox", { query: { status: "all", kind: "task" } }).body as { data: { kind: string }[] }).data;
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.every((item) => item.kind === "task")).toBe(true);
+  });
+
+  it("POST /inbox без hint лишає запис чекати", () => {
+    const response = call("POST", "/inbox", { body: { text: "Подумати про відпустку" } });
+    expect(response.status).toBe(201);
+    const item = data<{ status: string; kind: string | null; text: string }>(response);
+    expect(item.status).toBe("new");
+    expect(item.kind).toBeNull();
+    expect(item.text).toBe("Подумати про відпустку");
+  });
+
+  it("POST /inbox з hint=task створює завдання із датою", () => {
+    const response = call("POST", "/inbox", {
+      body: { text: "Подзвонити Олені", hint: "task", due_date: "2026-12-08" },
+    });
+    expect(response.status).toBe(201);
+    const item = data<{ status: string; kind: string; result_url: string; result: { id: string } | null }>(response);
+    expect(item.status).toBe("done");
+    expect(item.kind).toBe("task");
+    expect(item.result_url).toBe("/growth/tasks");
+    expect(db.tasks.some((task) => task.id === item.result?.id)).toBe(true);
+  });
+
+  it("POST /inbox з hint=journal створює запис щоденника", () => {
+    const response = call("POST", "/inbox", { body: { text: "Вдячна за тишу", hint: "journal" } });
+    const item = data<{ kind: string; result: { id: string } | null }>(response);
+    expect(item.kind).toBe("journal");
+    expect(db.entries.some((entry) => entry.id === item.result?.id)).toBe(true);
+  });
+
+  it("POST /inbox з hint=idea створює ідею", () => {
+    const item = data<{ kind: string; result: { id: string } | null }>(
+      call("POST", "/inbox", { body: { text: "Ідея для есею", hint: "idea" } }),
+    );
+    expect(item.kind).toBe("idea");
+    expect(db.entries.find((entry) => entry.id === item.result?.id)?.kind).toBe("idea");
+  });
+
+  it("POST /inbox відхиляє порожній текст і час без дати", () => {
+    expect(call("POST", "/inbox", { body: { text: "" } }).status).toBe(422);
+    expect(call("POST", "/inbox", { body: { text: "Щось", due_time: "10:00" } }).status).toBe(422);
+  });
+
+  it("resolve: нерозібране стає завданням", () => {
+    const open = (call("GET", "/inbox", { query: { status: "open" } }).body as { data: { id: string; result_url: string | null }[] }).data;
+    const target = open.find((item) => item.result_url === null);
+    const response = call("POST", `/inbox/${target?.id}/resolve`, { body: { action: "task" } });
+    expect(response.status).toBe(200);
+    expect(data<{ status: string; kind: string }>(response).kind).toBe("task");
+  });
+
+  it("resolve: archive прибирає без дії", () => {
+    const open = (call("GET", "/inbox", { query: { status: "open" } }).body as { data: { id: string }[] }).data;
+    const response = call("POST", `/inbox/${open[0]?.id}/resolve`, { body: { action: "archive" } });
+    expect(data<{ status: string }>(response).status).toBe("archived");
+  });
+
+  it("resolve: виконане повертає 422", () => {
+    const done = (call("GET", "/inbox", { query: { status: "done" } }).body as { data: { id: string }[] }).data;
+    const target = done.find((item) => item.id) as { id: string };
+    expect(call("POST", `/inbox/${target.id}/resolve`, { body: { action: "task" } }).status).toBe(422);
+  });
+
+  it("undo: створений обʼєкт зникає, статус undone", () => {
+    const created = data<{ id: string }>(call("POST", "/inbox", { body: { text: "Прибрати стіл", hint: "task" } }));
+    const tasksBefore = db.tasks.length;
+    const response = call("POST", `/inbox/${created.id}/undo`);
+    expect(response.status).toBe(200);
+    expect(data<{ status: string }>(response).status).toBe("undone");
+    expect(db.tasks.length).toBe(tasksBefore - 1);
+  });
+
+  it("undo: для нерозібраного 422", () => {
+    const open = (call("GET", "/inbox", { query: { status: "open" } }).body as { data: { id: string }[] }).data;
+    expect(call("POST", `/inbox/${open[0]?.id}/undo`).status).toBe(422);
+  });
+
+  it("delete прибирає запис із журналу", () => {
+    const created = data<{ id: string }>(call("POST", "/inbox", { body: { text: "Тимчасове" } }));
+    expect(call("DELETE", `/inbox/${created.id}`).status).toBe(204);
+    expect(db.inbox.some((item) => item.id === created.id)).toBe(false);
+  });
+
+  it("GET /integrations віддає чотири підключення без токенів", () => {
+    const items = (call("GET", "/integrations").body as { data: { id: string; configured: boolean }[] }).data;
+    expect(items.map((item) => item.id)).toEqual(["telegram", "todoist", "llm", "stt"]);
+    expect(items.every((item) => item.configured === false)).toBe(true);
+  });
+
+  it("сценарій empty віддає порожні «Вхідні»", () => {
+    const body = call("GET", "/inbox", { scenario: "empty" }).body as { data: unknown[] };
+    expect(body.data).toHaveLength(0);
+  });
+});
+
 describe("сценарії", () => {
   it("empty віддає порожні списки", () => {
     expect((call("GET", "/journal/entries", { scenario: "empty" }).body as { data: unknown[] }).data).toHaveLength(0);

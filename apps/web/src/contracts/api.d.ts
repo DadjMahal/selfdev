@@ -47,7 +47,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Швидко зберегти нотатку, завдання або ідею */
+        /**
+         * Швидко зберегти нотатку, завдання або ідею
+         * @deprecated
+         * @description Застаріло з v0.3: веб переходить на POST /inbox. Мок тримає операцію, доки її викликає код.
+         */
         post: operations["quickCapture"];
         delete?: never;
         options?: never;
@@ -244,6 +248,98 @@ export interface paths {
         post?: never;
         /** Зняти відмітку */
         delete: operations["uncheckHabit"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Список: вхідні, найновіші зверху */
+        get: operations["listInbox"];
+        put?: never;
+        /** Швидке захоплення: зберегти текст у «Вхідні» або одразу виконати дію */
+        post: operations["captureToInbox"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inbox/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Видалити запис «Вхідних» (створений результат лишається) */
+        delete: operations["deleteInboxItem"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inbox/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Вирішити, чим стане запис */
+        post: operations["resolveInboxItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inbox/{id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Скасувати виконану дію: створений об'єкт видаляється, запис отримує status=undone */
+        post: operations["undoInboxItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Стан підключень без секретів */
+        get: operations["listIntegrations"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -560,6 +656,77 @@ export interface components {
             }[];
             /** @description Скільки записів періоду мають ai_access, відмінний від none. Потрібно, щоб чесно показати, що саме бачить AI. */
             ai_visible_count: number;
+        };
+        /** @description Рішення людини щодо запису у «Вхідних»: чим він стане. */
+        InboxResolveInput: {
+            /**
+             * @description task — завдання; journal — запис у щоденник; idea — ідея (запис щоденника виду idea); archive — прибрати без дії
+             * @enum {string}
+             */
+            action: "task" | "journal" | "idea" | "archive";
+            /** @description Виправлений текст; без поля береться текст запису */
+            text?: string;
+            /**
+             * Format: date
+             * @description Лише для action=task
+             */
+            due_date?: string;
+            /** @description Лише для action=task і разом із due_date */
+            due_time?: string;
+            /**
+             * @description Лише для action=journal; типово note
+             * @enum {string}
+             */
+            journal_kind?: "note" | "reflection" | "gratitude" | "intention";
+        };
+        /** @description Швидке захоплення з вебу. З полем hint дія виконується одразу (status=done); без нього запис чекає рішення (status=new). */
+        InboxCaptureInput: {
+            text: string;
+            /** @enum {string} */
+            hint?: "task" | "journal" | "idea";
+            /**
+             * Format: date
+             * @description Лише з hint=task
+             */
+            due_date?: string;
+            /** @description Лише з hint=task і разом із due_date */
+            due_time?: string;
+        };
+        /** @description Одне захоплення: текст із вебу або повідомлення боту. Журнал того, що людина сказала і що з цим зроблено. */
+        InboxItem: {
+            id: components["schemas"]["Id"];
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+            /** @enum {string} */
+            source: "web" | "telegram";
+            /** @enum {string} */
+            input: "text" | "voice";
+            /** @description Написаний текст або розпізнане голосове */
+            text: string;
+            duration_s: number | null;
+            /**
+             * @description new — ще не розібрано; needs_decision — помічник не впевнений і питає людину; done — дію виконано; archived — прибрано без дії; undone — дію скасовано; failed — збій, людина може повторити
+             * @enum {string}
+             */
+            status: "new" | "needs_decision" | "done" | "archived" | "undone" | "failed";
+            kind: ("task" | "journal" | "idea") | null;
+            question: string | null;
+            suggested: components["schemas"]["InboxResolveInput"] | null;
+            result: components["schemas"]["ObjectRef"] | null;
+            result_url: string | null;
+            due_date: string | null;
+            due_time: string | null;
+            error: string | null;
+        };
+        /** @description Стан одного підключення. Токенів і ключів тут немає і бути не може. */
+        Integration: {
+            /** @enum {string} */
+            id: "telegram" | "todoist" | "llm" | "stt";
+            configured: boolean;
+            last_ok_at: string | null;
+            detail: string | null;
         };
     };
     responses: {
@@ -1348,6 +1515,173 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listInbox: {
+        parameters: {
+            query?: {
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                /** @description open — new, needs_decision, failed; done — done, archived, undone; all — усі */
+                status?: "open" | "done" | "all";
+                kind?: "task" | "journal" | "idea";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InboxItem"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    captureToInbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InboxCaptureInput"];
+            };
+        };
+        responses: {
+            /** @description Створено */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InboxItem"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Validation"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    deleteInboxItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Видалено */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    resolveInboxItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InboxResolveInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InboxItem"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Validation"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    undoInboxItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InboxItem"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Validation"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listIntegrations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Integration"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
             default: components["responses"]["Problem"];
         };
     };

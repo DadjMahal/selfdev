@@ -29,11 +29,12 @@ const icons: Record<ToastTone, React.ComponentType<{ className?: string; strokeW
   danger: TriangleAlert,
 };
 
-const tones: Record<ToastTone, string> = {
-  info: "border-info text-info",
-  success: "border-success text-success",
-  warning: "border-warning text-warning",
-  danger: "border-danger text-danger",
+/* Колір лівої смуги задає клас шару `ms-toast is-*` (T-323). */
+const toneClass: Record<ToastTone, string> = {
+  info: "is-ok",
+  success: "is-ok",
+  warning: "is-warn",
+  danger: "is-danger",
 };
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
@@ -71,8 +72,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <div
               key={message.id}
               className={cn(
-                "pointer-events-auto flex animate-slide-in items-start gap-3 rounded-md border bg-elevated p-3 shadow-md",
-                tones[message.tone],
+                "ms-toast pointer-events-auto flex animate-slide-in items-start gap-3 p-3",
+                toneClass[message.tone],
               )}
             >
               <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} />

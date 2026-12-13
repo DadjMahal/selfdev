@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Між світами API",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "Контракт v1. Спершу його реалізує мок-API фронтенду (/mock-api/v1), потім Laravel (/api/v1). Зміни контракту вносить лише лід через PR у contracts/."
   },
   "servers": [
@@ -27,6 +27,12 @@
     },
     {
       "name": "growth"
+    },
+    {
+      "name": "inbox"
+    },
+    {
+      "name": "system"
     }
   ],
   "paths": {
@@ -155,7 +161,9 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true,
+        "description": "Застаріло з v0.3: веб переходить на POST /inbox. Мок тримає операцію, доки її викликає код."
       }
     },
     "/journal/summary": {
@@ -1270,6 +1278,296 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/inbox": {
+      "get": {
+        "operationId": "listInbox",
+        "tags": [
+          "inbox"
+        ],
+        "summary": "Список: вхідні, найновіші зверху",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "done",
+                "all"
+              ],
+              "default": "open"
+            },
+            "description": "open — new, needs_decision, failed; done — done, archived, undone; all — усі"
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "task",
+                "journal",
+                "idea"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/InboxItem"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PageMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "post": {
+        "operationId": "captureToInbox",
+        "tags": [
+          "inbox"
+        ],
+        "summary": "Швидке захоплення: зберегти текст у «Вхідні» або одразу виконати дію",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InboxCaptureInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Створено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/InboxItem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/Validation"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/inbox/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "delete": {
+        "operationId": "deleteInboxItem",
+        "tags": [
+          "inbox"
+        ],
+        "summary": "Видалити запис «Вхідних» (створений результат лишається)",
+        "responses": {
+          "204": {
+            "description": "Видалено"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/inbox/{id}/resolve": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "post": {
+        "operationId": "resolveInboxItem",
+        "tags": [
+          "inbox"
+        ],
+        "summary": "Вирішити, чим стане запис",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InboxResolveInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/InboxItem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/Validation"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/inbox/{id}/undo": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "post": {
+        "operationId": "undoInboxItem",
+        "tags": [
+          "inbox"
+        ],
+        "summary": "Скасувати виконану дію: створений об'єкт видаляється, запис отримує status=undone",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/InboxItem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/Validation"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/integrations": {
+      "get": {
+        "operationId": "listIntegrations",
+        "tags": [
+          "system"
+        ],
+        "summary": "Стан підключень без секретів",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Integration"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -2606,6 +2904,297 @@
           "ai_visible_count": {
             "type": "integer",
             "description": "Скільки записів періоду мають ai_access, відмінний від none. Потрібно, щоб чесно показати, що саме бачить AI."
+          }
+        }
+      },
+      "InboxResolveInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action"
+        ],
+        "description": "Рішення людини щодо запису у «Вхідних»: чим він стане.",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "task",
+              "journal",
+              "idea",
+              "archive"
+            ],
+            "description": "task — завдання; journal — запис у щоденник; idea — ідея (запис щоденника виду idea); archive — прибрати без дії"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "description": "Виправлений текст; без поля береться текст запису"
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Лише для action=task"
+          },
+          "due_time": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "Лише для action=task і разом із due_date"
+          },
+          "journal_kind": {
+            "type": "string",
+            "enum": [
+              "note",
+              "reflection",
+              "gratitude",
+              "intention"
+            ],
+            "description": "Лише для action=journal; типово note"
+          }
+        }
+      },
+      "InboxCaptureInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "description": "Швидке захоплення з вебу. З полем hint дія виконується одразу (status=done); без нього запис чекає рішення (status=new).",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "hint": {
+            "type": "string",
+            "enum": [
+              "task",
+              "journal",
+              "idea"
+            ]
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Лише з hint=task"
+          },
+          "due_time": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "Лише з hint=task і разом із due_date"
+          }
+        }
+      },
+      "InboxItem": {
+        "type": "object",
+        "description": "Одне захоплення: текст із вебу або повідомлення боту. Журнал того, що людина сказала і що з цим зроблено.",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "source",
+          "input",
+          "text",
+          "duration_s",
+          "status",
+          "kind",
+          "question",
+          "suggested",
+          "result",
+          "result_url",
+          "due_date",
+          "due_time",
+          "error"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "web",
+              "telegram"
+            ]
+          },
+          "input": {
+            "type": "string",
+            "enum": [
+              "text",
+              "voice"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "Написаний текст або розпізнане голосове"
+          },
+          "duration_s": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "needs_decision",
+              "done",
+              "archived",
+              "undone",
+              "failed"
+            ],
+            "description": "new — ще не розібрано; needs_decision — помічник не впевнений і питає людину; done — дію виконано; archived — прибрано без дії; undone — дію скасовано; failed — збій, людина може повторити"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "task",
+                  "journal",
+                  "idea"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Запитання помічника для status=needs_decision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suggested": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InboxResolveInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri",
+                "description": "Зовнішнє посилання на результат, наприклад завдання в Todoist"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "due_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Integration": {
+        "type": "object",
+        "description": "Стан одного підключення. Токенів і ключів тут немає і бути не може.",
+        "required": [
+          "id",
+          "configured",
+          "last_ok_at",
+          "detail"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "telegram",
+              "todoist",
+              "llm",
+              "stt"
+            ]
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "last_ok_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Людський підпис без секретів: назва моделі, ім'я бота"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       }
