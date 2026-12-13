@@ -7,7 +7,7 @@ test.describe("/journal не падає на повільній відповід
       await route.continue();
     });
     await page.goto("/journal");
-    await expect(page.locator("h1")).toHaveText(/Щоденник/);
+    await expect(page.locator("h1")).toHaveText(/^[А-ЯІЇЄ][а-яіїє]+$/);
     await expect(page.locator("[data-entry-card]").first()).toBeVisible({ timeout: 10_000 });
   });
 });

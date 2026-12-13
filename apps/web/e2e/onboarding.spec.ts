@@ -13,7 +13,7 @@ test.describe("перший запуск", () => {
     const card = page.locator("[data-onboarding]");
     await expect(card).toBeVisible();
 
-    await expect(card.locator("ol li")).toHaveCount(3);
+    await expect(card.locator("li")).toHaveCount(3);
 
     await card.getByRole("button", { name: /Пропустити/ }).click();
     await expect(card).toHaveCount(0);
