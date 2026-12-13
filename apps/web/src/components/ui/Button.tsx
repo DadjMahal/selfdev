@@ -7,25 +7,27 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/useT";
 
-const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors duration-[var(--ms-motion-fast)] ease-ms disabled:pointer-events-none disabled:opacity-50",
-  {
-    variants: {
-      variant: {
-        primary: "bg-accent text-on-accent hover:bg-accent-hover",
-        secondary: "border border-line-strong bg-surface text-fg hover:bg-elevated",
-        ghost: "text-fg hover:bg-surface",
-        danger: "bg-danger text-on-accent hover:opacity-90",
-      },
-      size: {
-        sm: "h-11 px-3 text-sm",
-        md: "h-12 px-4 text-base",
-        lg: "h-14 px-6 text-lg",
-      },
+/**
+ * Кнопка на шарі ліда: висоту задає `--ui-control-h` (44 px на дотику, 38 px із мишею),
+ * тому розміри змінюють лише відступи й кегль, а не висоту.
+ */
+const buttonVariants = cva("ms-btn disabled:pointer-events-none", {
+  variants: {
+    variant: {
+      primary: "ms-btn--primary",
+      secondary: "ms-btn--outline",
+      ghost: "ms-btn--ghost",
+      danger: "bg-danger text-on-accent hover:opacity-90",
     },
-    defaultVariants: { variant: "primary", size: "md" },
+    size: {
+      sm: "px-3 text-xs",
+      md: "",
+      lg: "px-6 text-base",
+      icon: "ms-btn--icon",
+    },
   },
-);
+  defaultVariants: { variant: "primary", size: "md" },
+});
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,

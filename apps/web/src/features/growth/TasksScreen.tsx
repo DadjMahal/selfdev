@@ -125,7 +125,7 @@ export function TasksScreen() {
     const done = isDone(task);
     const goal = task.goal_id ? goalTitles.get(task.goal_id) : null;
     return (
-      <li key={task.id} className="flex items-center gap-2 border-b border-line py-1 last:border-b-0">
+      <li key={task.id} className="ms-row">
         <RoundCheck checked={done} label={task.title} onToggle={() => toggle(task)} />
         <div
           data-task-row={task.id}
@@ -133,7 +133,7 @@ export function TasksScreen() {
           tabIndex={0}
           role="group"
           aria-label={task.title}
-          className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+          className="ms-row-body"
           onClick={() => setOpenId(task.id)}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
@@ -142,10 +142,8 @@ export function TasksScreen() {
             }
           }}
         >
-          <span className={done ? "text-sm text-fg-muted line-through" : "text-sm text-fg"}>
-            {task.title}
-          </span>
-          <span className="text-xs text-fg-secondary">
+          <span className={`ms-row-title${done ? " is-done" : ""}`}>{task.title}</span>
+          <span className="ms-row-meta">
             {dueLabel(task.due_date, today, { today: t.tasks.dueToday, tomorrow: t.tasks.dueTomorrow, none: t.tasks.dueNone }, formatDayMonth)}
           </span>
           <Badge
@@ -154,24 +152,26 @@ export function TasksScreen() {
           >
             {priorityOf(task.priority)}
           </Badge>
-          {goal ? <span className="text-xs text-fg-muted">{goal}</span> : null}
+          {goal ? <span className="ms-row-meta">{goal}</span> : null}
         </div>
       </li>
     );
   };
 
   const groupCard = (key: GroupKey, title: string, items: Task[], due: string | null) => (
-    <Card className="flex flex-col gap-2" data-testid={`tasks-group-${key}`}>
-      <SectionHeading id={`tasks-${key}`} title={title} level={2} />
+    <Card data-testid={`tasks-group-${key}`}>
+      <h3 className="ms-group-title" id={`tasks-${key}`}>
+        {title} <small>{items.length}</small>
+      </h3>
       <QuickAddRow
         placeholder={t.tasks.namePlaceholder}
         submitLabel={t.tasks.add}
         onSubmit={(value) => create.mutate({ title: value, due_date: due })}
       />
       {items.length === 0 ? (
-        <p className="text-xs text-fg-secondary">{t.tasks.groupEmpty}</p>
+        <p className="ms-small">{t.tasks.groupEmpty}</p>
       ) : (
-        <ul className="flex flex-col">{items.map(row)}</ul>
+        <ul className="ms-list">{items.map(row)}</ul>
       )}
     </Card>
   );
@@ -181,13 +181,13 @@ export function TasksScreen() {
   const openTask = openId ? (list.find((task) => task.id === openId) ?? null) : null;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="ms-stack">
       <SetPageTitle title={t.tasks.title} />
       <PageHeader title={t.tasks.title} description={t.growth.subtitle}>
         <GrowthNav current="/growth/tasks" />
       </PageHeader>
 
-      <p className="text-xs text-fg-secondary" data-testid="tasks-hint">
+      <p className="ms-small" data-testid="tasks-hint">
         {t.tasks.keysHint}
       </p>
 
@@ -198,12 +198,12 @@ export function TasksScreen() {
       ) : list.length === 0 ? (
         <EmptyState title={t.tasks.empty} description={t.tasks.emptyHint} />
       ) : (
-        <div ref={container} className="flex flex-col gap-4 lg:grid lg:grid-cols-2">
+        <div ref={container} className="ms-grid ms-cols-2">
           {groupCard("today", t.tasks.today, groups.today, today)}
           {groupCard("week", t.tasks.week, groups.week, endOfWeek(today))}
           {groupCard("later", t.tasks.later, groups.later, null)}
 
-          <Card className="flex flex-col gap-2 lg:col-span-2">
+          <Card className="lg:col-span-2">
             <div className="flex items-center justify-between gap-2">
               <SectionHeading id="tasks-done" title={`${t.tasks.done} · ${doneList.length}`} level={2} />
               <Button size="sm" variant="ghost" aria-expanded={doneOpen} onClick={() => setDoneOpen(!doneOpen)}>

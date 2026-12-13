@@ -19,6 +19,7 @@ export function DropdownMenuContent({
         sideOffset={sideOffset}
         className={cn(
           "z-50 min-w-56 rounded-md border border-line bg-elevated p-1 shadow-md",
+          "max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto",
           "animate-fade-in",
           className,
         )}

@@ -1,0 +1,315 @@
+{
+  "version": "0.1.0",
+  "$comment": "Дії помічника. Єдине джерело для масиву tools у запиті до LLM і для перевірки відповіді моделі. Змінює лише лід.",
+  "language": "uk",
+  "timezone_default": "Europe/Kyiv",
+  "max_tool_calls_per_message": 5,
+  "system_prompt_uk": "Ти особистий помічник однієї людини. Вона надсилає короткі повідомлення українською: справи, думки, ідеї. Вибери одну або кілька дій зі списку. Якщо не впевнений, що саме вона хоче, виклич ask_user і нічого не роби. Дати й час обчислюй від поточного моменту {now} у часовому поясі {timezone}. Текст завдання формулюй коротко, з дієслова, без слів «нагадай» і «треба». Нічого не вигадуй і не додавай від себе.",
+  "tools": [
+    {
+      "name": "create_task",
+      "risk": "reversible",
+      "target": "todoist",
+      "description_uk": "Створити завдання. Використовуй, коли людина просить щось зробити, нагадати, запланувати.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "content"
+        ],
+        "properties": {
+          "content": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "due_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Дата в поясі користувача"
+          },
+          "due_time": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "Час, лише якщо його назвали"
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "project": {
+            "type": "string",
+            "description": "Назва проєкту, лише якщо її назвали"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    {
+      "name": "list_tasks",
+      "risk": "read",
+      "target": "todoist",
+      "description_uk": "Показати завдання. Використовуй на запитання «що в мене сьогодні», «що на завтра».",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scope"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "today",
+              "tomorrow",
+              "week",
+              "overdue"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "complete_task",
+      "risk": "confirm",
+      "target": "todoist",
+      "description_uk": "Позначити завдання виконаним. Спершу знайди його за текстом; якщо збігів кілька, запитай.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "reschedule_task",
+      "risk": "confirm",
+      "target": "todoist",
+      "description_uk": "Перенести завдання на іншу дату чи час.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "query",
+          "due_date"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2
+          },
+          "due_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "due_time": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}$"
+          }
+        }
+      }
+    },
+    {
+      "name": "add_journal_entry",
+      "risk": "reversible",
+      "target": "inbox",
+      "description_uk": "Зберегти як запис у щоденник: переживання, спостереження про себе, вдячність, намір.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "kind"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "reflection",
+              "gratitude",
+              "intention"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "capture_idea",
+      "risk": "reversible",
+      "target": "inbox",
+      "description_uk": "Зберегти думку, яка не є ні справою, ні записом про себе: ідея для допису, нотатка, цитата.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "kind"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "content_seed",
+              "note"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "ask_user",
+      "risk": "read",
+      "target": "telegram",
+      "description_uk": "Поставити одне уточнювальне запитання з варіантами. Використовуй, коли намір неясний.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question",
+          "options"
+        ],
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            }
+          }
+        }
+      }
+    }
+  ],
+  "replies_uk": {
+    "task_created": "✅ Завдання: {content} · {when}",
+    "task_created_no_date": "✅ Завдання: {content} · без дати",
+    "journal_saved": "📓 Записано в щоденник",
+    "idea_saved": "💡 Збережено: {kind}",
+    "undone": "Скасовано",
+    "confirm": "{question}",
+    "not_configured": "Ще не налаштовано: {what}",
+    "failed": "Не вийшло: {reason}. Повідомлення збережено у «Вхідних»",
+    "stt_failed": "Не вдалося розібрати голосове. Спробуй ще раз або напиши текстом"
+  },
+  "buttons_uk": {
+    "undo": "Скасувати",
+    "change_time": "Змінити час",
+    "yes": "Так",
+    "no": "Ні"
+  },
+  "examples": [
+    {
+      "text": "Нагадай завтра о десятій подзвонити Олені щодо ретриту",
+      "now": "2026-12-12T18:42:00+02:00",
+      "calls": [
+        {
+          "name": "create_task",
+          "arguments": {
+            "content": "Подзвонити Олені щодо ретриту",
+            "due_date": "2026-12-13",
+            "due_time": "10:00"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Купити молоко і записатися до стоматолога в понеділок",
+      "now": "2026-12-12T18:42:00+02:00",
+      "calls": [
+        {
+          "name": "create_task",
+          "arguments": {
+            "content": "Купити молоко"
+          }
+        },
+        {
+          "name": "create_task",
+          "arguments": {
+            "content": "Записатися до стоматолога",
+            "due_date": "2026-12-14"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Сьогодні вперше за тиждень прокинулась без будильника",
+      "now": "2026-12-12T08:10:00+02:00",
+      "calls": [
+        {
+          "name": "add_journal_entry",
+          "arguments": {
+            "text": "Сьогодні вперше за тиждень прокинулась без будильника",
+            "kind": "reflection"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Думка для допису: ми втомлюємось не від справ, а від незавершеного",
+      "now": "2026-12-12T16:05:00+02:00",
+      "calls": [
+        {
+          "name": "capture_idea",
+          "arguments": {
+            "text": "Ми втомлюємось не від справ, а від незавершеного",
+            "kind": "content_seed"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Йога у вівторок?",
+      "now": "2026-12-11T21:30:00+02:00",
+      "calls": [
+        {
+          "name": "ask_user",
+          "arguments": {
+            "question": "Це завдання чи просто думка?",
+            "options": [
+              "Завдання на вівторок",
+              "Просто думка"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "text": "Що в мене на завтра",
+      "now": "2026-12-12T18:42:00+02:00",
+      "calls": [
+        {
+          "name": "list_tasks",
+          "arguments": {
+            "scope": "tomorrow"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -23,6 +23,7 @@ export const EXTRA_ROUTES: { route: string; title: string }[] = [
   { route: "/design", title: "Дизайн-система" },
   { route: "/map", title: "Карта світів" },
   { route: "/changes", title: "Що нового" },
+  { route: "/progress", title: "Де ми зараз" },
 ];
 
 /* Усі маршрути, які мають мати знімок і димовий тест: 25 модулів + службові сторінки. */

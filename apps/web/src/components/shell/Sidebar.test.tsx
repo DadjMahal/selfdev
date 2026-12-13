@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
-import * as React from "react";
+import { render, screen } from "@testing-library/react";
+import type * as React from "react";
 import { createRegistry, type Module, type RegistrySource, type World } from "@/lib/registry";
 import { RegistryProvider } from "@/lib/registry-context";
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/new-module",
+  usePathname: () => "/today",
   useRouter: () => ({ push: vi.fn() }),
 }));
 
@@ -22,7 +22,12 @@ const worlds: World[] = [
   { id: "knowledge", title_uk: "Знання", subtitle_uk: "Те, що я вивчаю", order: 2 },
 ];
 
-function module(id: string, route: string, title: string, world = "self"): Module {
+function module(
+  id: string,
+  route: string,
+  title: string,
+  world = "self",
+): Module {
   return {
     id,
     world,
@@ -35,95 +40,65 @@ function module(id: string, route: string, title: string, world = "self"): Modul
     features_uk: [],
     ai_agents: [],
     beyond_tz: false,
+    ring: "core",
   };
 }
 
+/**
+ * Модуль «Працює» визначає `src/lib/implemented.ts`, а не реєстр, тому в тесті
+ * беремо модулі з того переліку (D-048: у меню лише те, що має власну сторінку).
+ */
 const source: RegistrySource = {
   worlds,
-  modules: [module("today", "/today", "Сьогодні"), module("new-module", "/new-module", "Новий модуль")],
+  modules: [
+    module("today", "/today", "Сьогодні"),
+    module("journal", "/journal", "Щоденник"),
+    module("atlas", "/knowledge/atlas", "Атлас", "knowledge"),
+  ],
   ui_sprints: { F1: "Світ «Я»" },
   backend_stages: { B1: "«Я»: щоденник" },
 };
 
-describe("бічна панель", () => {
-  it("будує пункти з реєстру: новий модуль з'являється без змін у коді", async () => {
-    const { Sidebar } = await import("@/components/shell/Sidebar");
-    render(
-      <RegistryProvider value={createRegistry(source)}>
-        <Sidebar />
-      </RegistryProvider>,
-    );
+async function renderSidebar(registry: ReturnType<typeof createRegistry>) {
+  const { Sidebar } = await import("@/components/shell/Sidebar");
+  render(
+    <RegistryProvider value={registry}>
+      <Sidebar />
+    </RegistryProvider>,
+  );
+}
 
-    expect(screen.getByRole("link", { name: /Новий модуль/ })).toHaveAttribute(
-      "href",
-      "/new-module",
-    );
+describe("бічна панель", () => {
+  it("у меню лише модулі, позначені «Працює» на карті світів", async () => {
+    await renderSidebar(createRegistry(source));
+
     expect(screen.getByRole("link", { name: /Сьогодні/ })).toHaveAttribute("href", "/today");
-    expect(screen.getByRole("navigation", { name: "Світи" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Щоденник/ })).toHaveAttribute("href", "/journal");
+    // Атлас не має власної сторінки: він живе на карті світів і в палітрі команд.
+    expect(screen.queryByRole("link", { name: /Атлас/ })).toBeNull();
   });
 
   it("позначає активний пункт за поточним маршрутом", async () => {
-    const { Sidebar } = await import("@/components/shell/Sidebar");
-    render(
-      <RegistryProvider value={createRegistry(source)}>
-        <Sidebar />
-      </RegistryProvider>,
-    );
+    await renderSidebar(createRegistry(source));
 
-    expect(screen.getByRole("link", { name: /Новий модуль/ })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(screen.getByRole("link", { name: /Сьогодні/ })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: /Сьогодні/ })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: /Щоденник/ })).not.toHaveAttribute("aria-current");
   });
 });
 
-describe("згортання світів (T-103)", () => {
-  const extended = createRegistry({
-    ...source,
-    modules: [
-      module("today", "/today", "Сьогодні"),
-      module("journal", "/journal", "Щоденник"),
-      module("atlas", "/knowledge/atlas", "Атлас", "knowledge"),
-    ],
+describe("нижній блок панелі", () => {
+  it("веде на «Поступ», «Карту світів» і «Що нового»", async () => {
+    await renderSidebar(createRegistry(source));
+
+    expect(screen.getByRole("link", { name: /Поступ/ })).toHaveAttribute("href", "/progress");
+    expect(screen.getByRole("link", { name: /Карта світів/ })).toHaveAttribute("href", "/map");
+    expect(screen.getByRole("link", { name: /Що нового/ })).toHaveAttribute("href", "/changes");
   });
 
-  it("заголовок світу має aria-expanded і згортає список", async () => {
-    window.localStorage.clear();
-    const { Sidebar } = await import("@/components/shell/Sidebar");
-    render(
-      <RegistryProvider value={extended}>
-        <Sidebar />
-      </RegistryProvider>,
-    );
+  it("лічить модулі для «Карти світів» із реєстру", async () => {
+    await renderSidebar(createRegistry(source));
 
-    const header = screen.getByRole("button", { name: /^Я/ });
-    expect(header).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("link", { name: /Щоденник/ })).toBeInTheDocument();
-
-    await act(async () => header.click());
-    expect(screen.getByRole("button", { name: /^Я/ })).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("link", { name: /Щоденник/ })).toBeNull();
-  });
-
-  it("«Розгорнути всі» показує модулі всіх світів, «Згорнути всі» ховає", async () => {
-    window.localStorage.clear();
-    const { Sidebar } = await import("@/components/shell/Sidebar");
-    render(
-      <RegistryProvider value={extended}>
-        <Sidebar />
-      </RegistryProvider>,
-    );
-
-    // Типово розгорнутий лише світ поточної сторінки.
-    expect(screen.queryByRole("link", { name: /Атлас/ })).toBeNull();
-
-    await act(async () => screen.getByRole("button", { name: /Розгорнути всі/ }).click());
-    expect(await screen.findByRole("link", { name: /Атлас/ })).toBeInTheDocument();
-
-    await act(async () => screen.getByRole("button", { name: /Згорнути всі/ }).click());
-    expect(screen.queryByRole("link", { name: /Атлас/ })).toBeNull();
-    expect(screen.queryByRole("link", { name: /Щоденник/ })).toBeNull();
-    window.localStorage.clear();
+    const mapLink = screen.getByRole("link", { name: /Карта світів/ });
+    expect(mapLink).toHaveTextContent(String(source.modules.length));
   });
 });

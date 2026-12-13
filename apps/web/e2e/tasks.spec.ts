@@ -9,6 +9,10 @@ import { baseUrlOf, expect, test } from "./fixtures";
 const TITLE = "Продзвонити в банк";
 
 test.beforeEach(async ({ context }, testInfo) => {
+  /* Час зафіксовано: тест оперує групами «сьогодні/тиждень», тому доба не має впливати. */
+  await context.addCookies([
+    { name: "mock-now", value: "2026-12-12T09:00:00Z", url: baseUrlOf(testInfo) },
+  ]);
   await context.request.post(`${baseUrlOf(testInfo)}/mock-api/__dev/reset`);
 });
 
@@ -36,7 +40,7 @@ test("додати в «Цього тижня», перенести на сьо�
 
   await page.getByRole("button", { name: "Показати", exact: true }).click();
   const doneRow = page.getByRole("checkbox", { name: TITLE });
-  await expect(doneRow).toHaveAttribute("aria-checked", "true");
+  await expect(doneRow).toBeChecked();
 
   /* І повертається назад у «Сьогодні». */
   await doneRow.click();
@@ -61,5 +65,5 @@ test("клавіша N веде до швидкого додавання, про
   await row.focus();
   await page.keyboard.press(" ");
   const check = page.getByRole("checkbox", { name: "Перевірити клавіші" });
-  await expect(check).toHaveAttribute("aria-checked", "true");
+  await expect(check).toBeChecked();
 });

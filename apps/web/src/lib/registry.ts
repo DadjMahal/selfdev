@@ -19,6 +19,18 @@ export interface Module {
   features_uk: string[];
   ai_agents: string[];
   beyond_tz: boolean;
+  /** Коло карти світів (v0.3): `core`, `next`, `later`. */
+  ring: string;
+}
+
+/** Зріз шляху зі сторінки «Поступ». Статус ставить лише лід у контракті. */
+export interface RoadmapPhase {
+  id: string;
+  status: "done" | "now" | "next" | "later";
+  title_uk: string;
+  result_uk: string;
+  pack: string;
+  modules?: string[];
 }
 
 export interface RegistrySource {
@@ -26,6 +38,8 @@ export interface RegistrySource {
   modules: Module[];
   ui_sprints: Record<string, string>;
   backend_stages: Record<string, string>;
+  rings?: Record<string, string>;
+  roadmap?: RoadmapPhase[];
 }
 
 export interface Registry {
@@ -33,6 +47,10 @@ export interface Registry {
   modules: Module[];
   uiSprints: Record<string, string>;
   backendStages: Record<string, string>;
+  /** Підписи кіл карти світів (v0.3). */
+  rings: Record<string, string>;
+  /** Зрізи шляху для сторінки «Поступ» (v0.3). */
+  roadmap: RoadmapPhase[];
   worldById: (id: string) => World | undefined;
   moduleById: (id: string) => Module | undefined;
   moduleByRoute: (route: string) => Module | undefined;
@@ -72,6 +90,8 @@ export function createRegistry(source: RegistrySource): Registry {
     modules,
     uiSprints: source.ui_sprints,
     backendStages: source.backend_stages,
+    rings: source.rings ?? {},
+    roadmap: source.roadmap ?? [],
     worldById: (id) => worlds.find((world) => world.id === id),
     moduleById: (id) => modules.find((module) => module.id === id),
     moduleByRoute: (route) =>

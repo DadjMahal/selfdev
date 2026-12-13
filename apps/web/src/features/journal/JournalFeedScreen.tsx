@@ -2,18 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { SubNav } from "@/components/patterns/F1";
-import { PageHeader } from "@/components/patterns/PageHeader";
 import { EmptyState, ErrorState } from "@/components/patterns/States";
 import { Badge } from "@/components/ui/Badge";
+import { Card } from "@/components/ui/Card";
+import { Chip, Segment } from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
-import {
-  Sheet,
-  SheetContent,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/Sheet";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/Sheet";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { SetPageTitle } from "@/components/shell/SetPageTitle";
 import { useDayIntent, useJournalPages, useJournalSummary } from "@/features/journal/api";
@@ -22,8 +18,14 @@ import { groupEntriesByDay } from "@/features/journal/lib/feed";
 import { totalLabelFor } from "@/features/journal/lib/counts";
 import { useTodayDate } from "@/lib/use-today";
 import { plainText } from "@/lib/markdown";
-import { endOfMonth, formatDayMonth, startOfMonth } from "@/lib/dates";
+import { endOfMonth, startOfMonth, weekday } from "@/lib/dates";
 import { useT } from "@/i18n/useT";
+
+/** Назва місяця зі словника: довга форма для заголовка сторінки. */
+function formatMonthName(monthIso: string, t: ReturnType<typeof useT>): string {
+  const index = Number(monthIso.slice(5, 7)) - 1;
+  return t.journal.monthNames[index] ?? monthIso;
+}
 
 export function JournalFeedScreen() {
   const t = useT();
@@ -103,77 +105,102 @@ export function JournalFeedScreen() {
   const total = lastPage?.meta.total ?? shown.length;
   const totalLabel = totalLabelFor(total, t.journal);
 
+  const monthLabel = (day ?? filters.from ?? summary.data?.from ?? "").slice(0, 7);
+  const monthName = monthLabel ? formatMonthName(monthLabel, t) : t.journal.title;
+  const summaryData = summary.data;
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="ms-stack">
       <SetPageTitle title={t.journal.title} />
-      <PageHeader
-        title={t.journal.title}
-        description={
-          hasFilters || query.data ? `${t.journal.subtitle} · ${totalLabel}` : t.journal.subtitle
-        }
-        actions={
-          <div className="flex items-center gap-2">
-            <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-              <SheetTrigger asChild>
-                <Button size="sm" variant="ghost" className="lg:hidden">
-                  {t.journal.filters}
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-[min(90vw,22rem)]">
-                <SheetTitle>{t.journal.filters}</SheetTitle>
-                <FiltersPanel
-                  idPrefix="m"
-                  filters={filters}
-                  search={search}
-                  onSearch={setSearch}
-                  onChange={setFilters}
-                  onReset={() => {
-                    setSearch("");
-                    router.replace(pathname, { scroll: false });
-                  }}
-                  month={(filters.from || day || "").slice(0, 7)}
-                  marked={summary.data?.days_with_entries.map((item) => item.date) ?? []}
-                  day={day}
-                />
-              </SheetContent>
-            </Sheet>
-            <Button asChild size="sm">
-              <Link href="/journal/new">{t.journal.newEntry}</Link>
+      <header className="ms-hero">
+        <p className="ms-eyebrow">{t.journal.title}</p>
+        <div className="ms-hero-row">
+          <h1 className="ms-title">{monthName}</h1>
+          <div className="ms-inline">
+            <Segment
+              label={t.journal.title}
+              value={pathname === "/journal/summary" ? "summary" : "feed"}
+              onChange={(value) => router.push(value === "summary" ? "/journal/summary" : "/journal")}
+              items={[
+                { value: "feed", label: t.journal.feed },
+                { value: "summary", label: t.journal.summary },
+              ]}
+            />
+            <Button asChild size="md">
+              <Link href="/journal/new">
+                <Plus aria-hidden="true" className="size-4" strokeWidth={1.5} />
+                {t.journal.newEntry}
+              </Link>
             </Button>
           </div>
-        }
-      >
-        <SubNav
-          label={t.journal.title}
-          current={pathname}
-          items={[
-            { href: "/journal", label: t.journal.feed },
-            { href: "/journal/summary", label: t.journal.summary },
-          ]}
-        />
-      </PageHeader>
+        </div>
+        <p className="ms-lead">{hasFilters || query.data ? `${t.journal.subtitle} · ${totalLabel}` : t.journal.subtitle}</p>
+      </header>
 
-      <div className="flex flex-col gap-4 lg:flex-row">
-        <aside className="hidden flex-col gap-4 lg:flex lg:w-72 lg:shrink-0">
-          <FiltersPanel
-            idPrefix="d"
-            filters={filters}
-            search={search}
-            onSearch={setSearch}
-            onChange={setFilters}
-            onReset={() => {
-              setSearch("");
-              router.replace(pathname, { scroll: false });
-            }}
-            month={(filters.from || day || "").slice(0, 7)}
-            marked={summary.data?.days_with_entries.map((item) => item.date) ?? []}
-            day={day}
-          />
+      <div className="ms-inline">
+        <Button size="sm" variant="secondary" className="lg:hidden" onClick={() => setFiltersOpen(true)}>
+          {t.journal.filters}
+        </Button>
+        {summaryData ? (
+          <>
+            <span className="ms-chip" aria-hidden="true">
+              {t.journal.mood} {summaryData.mood_avg ?? "—"}
+            </span>
+            {summaryData.top_tags.slice(0, 4).map((item) => (
+              <Chip
+                key={item.tag}
+                pressed={filters.tag === item.tag}
+                onClick={() => setFilters({ tag: filters.tag === item.tag ? "" : item.tag })}
+              >
+                #{item.tag}
+              </Chip>
+            ))}
+          </>
+        ) : null}
+      </div>
+
+      <div className="ms-grid ms-split">
+        <aside className="hidden flex-col gap-4 lg:flex" aria-label={t.journal.filters}>
+          <Card>
+            <FiltersPanel
+              idPrefix="d"
+              filters={filters}
+              search={search}
+              onSearch={setSearch}
+              onChange={setFilters}
+              onReset={() => {
+                setSearch("");
+                router.replace(pathname, { scroll: false });
+              }}
+              month={(filters.from || day || "").slice(0, 7)}
+              marked={summaryData?.days_with_entries.map((item) => item.date) ?? []}
+              day={day}
+            />
+          </Card>
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <div className="ms-stack">
+          {summaryData ? (
+            <Card variant="quiet">
+              <div className="ms-grid ms-cols-3">
+                <div className="ms-stat">
+                  <span className="ms-num">{summaryData.entries_count}</span>
+                  <span className="ms-small">{t.journal.monthEntries}</span>
+                </div>
+                <div className="ms-stat">
+                  <span className="ms-num">{summaryData.days_with_entries.length}</span>
+                  <span className="ms-small">{t.journal.monthDays}</span>
+                </div>
+                <div className="ms-stat">
+                  <span className="ms-num">{summaryData.words_count}</span>
+                  <span className="ms-small">{t.journal.monthWords}</span>
+                </div>
+              </div>
+            </Card>
+          ) : null}
+
           {query.isLoading ? (
-            <div className="flex flex-col gap-3">
+            <div className="ms-stack ms-stack--tight">
               <Skeleton className="h-24 w-full" />
               <Skeleton className="h-24 w-full" />
             </div>
@@ -188,48 +215,50 @@ export function JournalFeedScreen() {
             />
           ) : (
             days.map((group) => (
-              <section key={group.date} className="flex flex-col gap-2">
-                <h2 className="text-xs uppercase tracking-wide text-fg-muted">
-                  {group.labelKey === "today"
-                    ? t.common.today
-                    : group.labelKey === "yesterday"
-                      ? t.journal.dayYesterday
-                      : formatDayMonth(group.date)}
-                </h2>
-                {group.labelKey === "today" && intention ? (
-                  <p className="text-sm text-fg-secondary" data-testid="feed-intent">
-                    <span className="text-fg-muted">{t.journal.dayIntent}: </span>
-                    {intention.body_md}
-                  </p>
-                ) : null}
-                <ul className="flex flex-col gap-2">
-                  {group.entries.map((entry) => (
-                    <li key={entry.id} data-entry-card="">
-                      <Link
-                        href={`/journal/${entry.id}`}
-                        onClick={() => window.sessionStorage.setItem(SCROLL_KEY, String(window.scrollY))}
-                        className="flex flex-col gap-2 rounded-md border border-line bg-surface p-3 hover:border-line-strong"
-                      >
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge tone="neutral">{t.journal.kindsLabels[entry.kind]}</Badge>
+              <section key={group.date} className="ms-card">
+                <div className="ms-day">
+                  <div className="ms-day-date">
+                    {Number(group.date.slice(8, 10))}
+                    <small>
+                      {group.labelKey === "today"
+                        ? t.common.today
+                        : group.labelKey === "yesterday"
+                          ? t.journal.dayYesterday
+                          : t.journal.weekdayFull[weekday(group.date) - 1] ?? ""}
+                    </small>
+                  </div>
+                  <div>
+                    {group.labelKey === "today" && intention ? (
+                      <p className="ms-small" data-testid="feed-intent">
+                        <span className="ms-eyebrow">{t.journal.dayIntent}</span> {intention.body_md}
+                      </p>
+                    ) : null}
+                    {group.entries.map((entry) => (
+                      <article key={entry.id} className="ms-entry" data-entry-card="">
+                        <div className="ms-inline">
+                          <Badge tone="accent">{t.journal.kindsLabels[entry.kind]}</Badge>
                           {entry.mood ? <Badge tone="moon">{t.journal.moodOptions[entry.mood - 1]}</Badge> : null}
-                          <span className="ml-auto text-xs text-fg-muted">
+                          <span className="ms-small">
                             {entry.ai_access === "none" ? t.privacy.aiAccess.none : t.privacy.aiAccess.summary}
                           </span>
                         </div>
-                        {entry.title ? <p className="font-display text-lg text-fg">{entry.title}</p> : null}
-                        <p className="line-clamp-3 text-sm text-fg-secondary">{plainText(entry.body_md)}</p>
-                        <div className="flex flex-wrap gap-1">
-                          {entry.tags.map((tag) => (
-                            <Badge key={tag} tone="neutral">
-                              #{tag}
-                            </Badge>
-                          ))}
-                        </div>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                        <Link href={`/journal/${entry.id}`} onClick={() => window.sessionStorage.setItem(SCROLL_KEY, String(window.scrollY))}>
+                          {entry.title ? <h3 className="ms-entry-title">{entry.title}</h3> : null}
+                          <p className="ms-text line-clamp-3">{plainText(entry.body_md)}</p>
+                        </Link>
+                        {entry.tags.length > 0 ? (
+                          <div className="ms-inline">
+                            {entry.tags.map((tag) => (
+                              <span key={tag} className="ms-small">
+                                #{tag}
+                              </span>
+                            ))}
+                          </div>
+                        ) : null}
+                      </article>
+                    ))}
+                  </div>
+                </div>
               </section>
             ))
           )}
@@ -237,7 +266,7 @@ export function JournalFeedScreen() {
           {query.hasNextPage ? (
             <Button
               variant="secondary"
-              size="sm"
+              size="md"
               disabled={query.isFetchingNextPage}
               onClick={() => void query.fetchNextPage()}
             >
@@ -246,6 +275,26 @@ export function JournalFeedScreen() {
           ) : null}
         </div>
       </div>
+
+      <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+        <SheetContent side="left" className="w-[min(90vw,22rem)]">
+          <SheetTitle>{t.journal.filters}</SheetTitle>
+          <FiltersPanel
+            idPrefix="m"
+            filters={filters}
+            search={search}
+            onSearch={setSearch}
+            onChange={setFilters}
+            onReset={() => {
+              setSearch("");
+              router.replace(pathname, { scroll: false });
+            }}
+            month={(filters.from || day || "").slice(0, 7)}
+            marked={summaryData?.days_with_entries.map((item) => item.date) ?? []}
+            day={day}
+          />
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

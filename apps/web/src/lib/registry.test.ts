@@ -16,6 +16,7 @@ function module(overrides: Partial<Module> & Pick<Module, "id" | "route" | "worl
     features_uk: ["Можливість"],
     ai_agents: [],
     beyond_tz: false,
+    ring: "core",
     ...overrides,
   };
 }

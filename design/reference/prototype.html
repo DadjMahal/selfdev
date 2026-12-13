@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="uk" data-theme="shadow">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Між світами · прототип вигляду (лід)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+@layer base, components;
+/* ЗГЕНЕРОВАНО з contracts/design-tokens.json. Не редагувати. python3 tools/sync_contracts.py */
+
+:root {
+  --ms-font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --ms-font-ui: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ms-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --ms-text-xs: 0.75rem;
+  --ms-text-sm: 0.875rem;
+  --ms-text-base: 1rem;
+  --ms-text-lg: 1.125rem;
+  --ms-text-xl: 1.375rem;
+  --ms-text-2xl: 1.75rem;
+  --ms-text-3xl: 2.25rem;
+  --ms-text-4xl: 3rem;
+  --ms-leading-tight: 1.15;
+  --ms-leading-snug: 1.35;
+  --ms-leading-body: 1.6;
+  --ms-measure: 68ch;
+  --ms-space-0: 0;
+  --ms-space-1: 0.25rem;
+  --ms-space-2: 0.5rem;
+  --ms-space-3: 0.75rem;
+  --ms-space-4: 1rem;
+  --ms-space-5: 1.5rem;
+  --ms-space-6: 2rem;
+  --ms-space-7: 3rem;
+  --ms-space-8: 4rem;
+  --ms-space-9: 6rem;
+  --ms-radius-sm: 6px;
+  --ms-radius-md: 10px;
+  --ms-radius-lg: 16px;
+  --ms-radius-xl: 24px;
+  --ms-radius-full: 9999px;
+  --ms-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.25);
+  --ms-shadow-md: 0 8px 24px rgb(0 0 0 / 0.28);
+  --ms-shadow-glow: 0 0 0 1px var(--ms-accent-primary), 0 0 24px rgb(201 169 106 / 0.18);
+  --ms-layout-sidebar: 272px;
+  --ms-layout-sidebar-collapsed: 72px;
+  --ms-layout-topbar: 56px;
+  --ms-layout-content-max: 1200px;
+  --ms-layout-touch-target-min: 44px;
+  --ms-layout-nav-item-compact: 36px;
+  --ms-motion-fast: 120ms;
+  --ms-motion-base: 200ms;
+  --ms-motion-slow: 320ms;
+  --ms-motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root, [data-theme="shadow"] {
+  --ms-bg-base: #0E0D12;
+  --ms-bg-surface: #16151C;
+  --ms-bg-elevated: #1E1C26;
+  --ms-bg-overlay: #0A090DCC;
+  --ms-bg-skeleton: #24222D;
+  --ms-border-subtle: #2A2733;
+  --ms-border-strong: #3D394A;
+  --ms-border-control: #6F6880;
+  --ms-text-primary: #EDE8DF;
+  --ms-text-secondary: #B5AEA3;
+  --ms-text-muted: #8F8999;
+  --ms-accent-primary: #C9A96A;
+  --ms-accent-primary-hover: #E0C388;
+  --ms-accent-on-primary: #16130C;
+  --ms-accent-violet: #9C8BD0;
+  --ms-accent-moon: #9DB4C0;
+  --ms-state-success: #7FB69A;
+  --ms-state-warning: #D9A55B;
+  --ms-state-danger: #E08377;
+  --ms-state-info: #7FA6C9;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --ms-bg-base: #F6F1E8;
+  --ms-bg-surface: #FFFDF8;
+  --ms-bg-elevated: #FFFFFF;
+  --ms-bg-overlay: #1C1A2266;
+  --ms-bg-skeleton: #ECE5D7;
+  --ms-border-subtle: #E4DCCD;
+  --ms-border-strong: #CBBFAA;
+  --ms-border-control: #8C8272;
+  --ms-text-primary: #1C1A22;
+  --ms-text-secondary: #4A4553;
+  --ms-text-muted: #6B6573;
+  --ms-accent-primary: #7A5C22;
+  --ms-accent-primary-hover: #644A18;
+  --ms-accent-on-primary: #FFFDF8;
+  --ms-accent-violet: #5B4A96;
+  --ms-accent-moon: #3F6272;
+  --ms-state-success: #2F7355;
+  --ms-state-warning: #85560F;
+  --ms-state-danger: #A8443A;
+  --ms-state-info: #2F6190;
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --ms-motion-fast: 0ms; --ms-motion-base: 0ms; --ms-motion-slow: 0ms; }
+}
+
+@layer base{*,*::before,*::after{box-sizing:border-box}html{font-family:var(--ms-font-ui);font-size:16px;line-height:var(--ms-leading-body);color:var(--ms-text-primary);background:var(--ms-bg-base);-webkit-font-smoothing:antialiased}body{margin:0}h1,h2,h3{text-wrap:balance}a{color:inherit}:focus-visible{outline:2px solid var(--ms-accent-primary);outline-offset:2px}[hidden]{display:none!important}}
+/*
+ * ms-ui.css · шар вигляду «Між світами». ФАЙЛ ЛІДА: виконавець його не змінює.
+ * Потрібна зміна — одне речення в розділі «Потрібен лід» файла ходу робіт.
+ * Усі кольори, шрифти й відступи беруться з токенів (--ms-*). Hex-кольорів тут немає.
+ * Той самий файл вбудовано в design/reference/prototype.html: прототип і застосунок
+ * мають виглядати однаково, якщо розмітка використовує ці класи.
+ */
+@layer components {
+  :root {
+    --ui-accent-soft: color-mix(in srgb, var(--ms-accent-primary) 14%, transparent);
+    --ui-violet-soft: color-mix(in srgb, var(--ms-accent-violet) 16%, transparent);
+    --ui-moon-soft: color-mix(in srgb, var(--ms-accent-moon) 16%, transparent);
+    --ui-hover: color-mix(in srgb, var(--ms-text-primary) 6%, transparent);
+    --ui-press: color-mix(in srgb, var(--ms-text-primary) 11%, transparent);
+    --ui-line: color-mix(in srgb, var(--ms-text-primary) 9%, transparent);
+    --ui-control-h: 2.75rem;
+  }
+  @media (pointer: fine) {
+    :root { --ui-control-h: 2.375rem; }
+  }
+
+  /* ---------- каркас ---------- */
+  .ms-app {
+    display: grid;
+    grid-template-columns: var(--ms-layout-sidebar) minmax(0, 1fr);
+    min-height: 100dvh;
+    background:
+      radial-gradient(60rem 26rem at 80% -9rem, var(--ui-violet-soft), transparent 70%),
+      radial-gradient(44rem 22rem at 18% -8rem, var(--ui-accent-soft), transparent 70%),
+      var(--ms-bg-base);
+    background-attachment: fixed;
+  }
+  .ms-side {
+    position: sticky; top: 0; height: 100dvh; overflow-y: auto;
+    display: flex; flex-direction: column; gap: var(--ms-space-5);
+    padding: var(--ms-space-5) var(--ms-space-3);
+    border-right: 1px solid var(--ui-line);
+    background: color-mix(in srgb, var(--ms-bg-surface) 70%, transparent);
+  }
+  .ms-brand {
+    display: flex; align-items: center; gap: var(--ms-space-3);
+    padding: 0 var(--ms-space-3);
+    font-family: var(--ms-font-display); font-size: var(--ms-text-xl); font-weight: 600;
+    color: var(--ms-text-primary); text-decoration: none;
+  }
+  .ms-brand-mark {
+    width: 1.5rem; height: 1.5rem; flex: none; border-radius: var(--ms-radius-full);
+    border: 1.5px solid var(--ms-accent-primary);
+    background: linear-gradient(90deg, var(--ms-accent-primary) 50%, transparent 50%);
+  }
+  .ms-nav { display: flex; flex-direction: column; gap: 2px; }
+  .ms-nav-label { padding: var(--ms-space-2) var(--ms-space-3) var(--ms-space-1); }
+  .ms-nav-item {
+    display: flex; align-items: center; gap: var(--ms-space-3);
+    min-height: var(--ui-control-h); padding: 0 var(--ms-space-3);
+    border-radius: var(--ms-radius-md);
+    color: var(--ms-text-secondary); font-size: var(--ms-text-sm); font-weight: 500;
+    text-decoration: none; cursor: pointer; border: 0; background: transparent; width: 100%; text-align: left;
+    transition: background var(--ms-motion-fast) var(--ms-motion-ease);
+  }
+  .ms-nav-item svg { width: 1.125rem; height: 1.125rem; flex: none; color: var(--ms-text-muted); }
+  .ms-nav-item:hover { background: var(--ui-hover); color: var(--ms-text-primary); }
+  .ms-nav-item[aria-current="page"] {
+    background: var(--ui-accent-soft); color: var(--ms-text-primary); font-weight: 600;
+    box-shadow: inset 2px 0 0 var(--ms-accent-primary);
+  }
+  .ms-nav-item[aria-current="page"] svg { color: var(--ms-accent-primary); }
+  .ms-nav-count { margin-left: auto; font-size: var(--ms-text-xs); color: var(--ms-text-muted); font-variant-numeric: tabular-nums; }
+  .ms-nav-item[aria-current="page"] .ms-nav-count { color: var(--ms-text-secondary); }
+  .ms-side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 2px; }
+
+  .ms-top {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; align-items: center; gap: var(--ms-space-3);
+    height: var(--ms-layout-topbar); padding: 0 var(--ms-space-6);
+    background: color-mix(in srgb, var(--ms-bg-base) 82%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--ui-line);
+  }
+  .ms-search {
+    flex: 1; max-width: 28rem; display: flex; align-items: center; gap: var(--ms-space-2);
+    height: var(--ui-control-h); padding: 0 var(--ms-space-4);
+    border-radius: var(--ms-radius-full); border: 0; background: var(--ui-hover);
+    color: var(--ms-text-muted); font: inherit; font-size: var(--ms-text-sm); cursor: pointer; text-align: left;
+  }
+  .ms-search svg { width: 1rem; height: 1rem; flex: none; }
+  .ms-kbd {
+    margin-left: auto; font-family: var(--ms-font-mono); font-size: var(--ms-text-xs);
+    padding: 0 var(--ms-space-2); border-radius: var(--ms-radius-sm); box-shadow: 0 0 0 1px var(--ui-line);
+  }
+  .ms-top-end { margin-left: auto; display: flex; align-items: center; gap: var(--ms-space-2); }
+  .ms-main { min-width: 0; }
+  .ms-page {
+    max-width: var(--ms-layout-content-max); margin: 0 auto;
+    padding: var(--ms-space-6) var(--ms-space-6) var(--ms-space-9);
+    display: flex; flex-direction: column; gap: var(--ms-space-6);
+  }
+
+  /* ---------- типографіка ---------- */
+  .ms-eyebrow {
+    font-size: var(--ms-text-xs); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--ms-text-muted); margin: 0;
+  }
+  .ms-title {
+    font-family: var(--ms-font-display); font-weight: 500; margin: 0;
+    font-size: clamp(var(--ms-text-3xl), 4.2vw, var(--ms-text-4xl)); line-height: var(--ms-leading-tight);
+  }
+  .ms-h2 { font-family: var(--ms-font-display); font-size: var(--ms-text-xl); font-weight: 600; line-height: var(--ms-leading-snug); margin: 0; }
+  .ms-lead { margin: 0; color: var(--ms-text-secondary); font-size: var(--ms-text-lg); max-width: var(--ms-measure); }
+  .ms-text { margin: 0; color: var(--ms-text-secondary); max-width: var(--ms-measure); }
+  .ms-small { margin: 0; font-size: var(--ms-text-sm); color: var(--ms-text-muted); }
+  .ms-num { font-family: var(--ms-font-display); font-size: var(--ms-text-3xl); font-weight: 600; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+  .ms-quote { margin: 0; font-family: var(--ms-font-display); font-size: var(--ms-text-2xl); line-height: var(--ms-leading-snug); font-weight: 500; }
+  .ms-hero { display: flex; flex-direction: column; gap: var(--ms-space-2); }
+  .ms-hero-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--ms-space-4); flex-wrap: wrap; }
+
+  /* ---------- поверхні й сітки ---------- */
+  .ms-card {
+    display: flex; flex-direction: column; gap: var(--ms-space-4);
+    padding: var(--ms-space-5); border-radius: var(--ms-radius-xl);
+    background: var(--ms-bg-surface);
+    box-shadow: 0 0 0 1px var(--ui-line), var(--ms-shadow-sm);
+  }
+  .ms-card--quiet { background: transparent; box-shadow: 0 0 0 1px var(--ui-line); }
+  .ms-card--hero { padding: var(--ms-space-6); background: linear-gradient(135deg, var(--ui-accent-soft), transparent 62%), var(--ms-bg-surface); }
+  .ms-card--ai { background: linear-gradient(135deg, var(--ui-violet-soft), transparent 58%), var(--ms-bg-surface); }
+  .ms-card--hero .ms-small, .ms-card--hero .ms-eyebrow, .ms-card--ai .ms-small { color: var(--ms-text-secondary); }
+  .ms-card--ai .ms-badge--ai { background: transparent; padding-left: 0; }
+  .ms-card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ms-space-3); }
+  .ms-grid { display: grid; gap: var(--ms-space-5); align-items: start; }
+  .ms-split { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+  .ms-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ms-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ms-stack { display: flex; flex-direction: column; gap: var(--ms-space-5); min-width: 0; }
+  .ms-stack--tight { gap: var(--ms-space-2); }
+  .ms-inline { display: flex; align-items: center; gap: var(--ms-space-2); flex-wrap: wrap; }
+  .ms-spread { display: flex; align-items: center; justify-content: space-between; gap: var(--ms-space-3); }
+
+  /* ---------- елементи керування ---------- */
+  .ms-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--ms-space-2);
+    height: var(--ui-control-h); padding: 0 var(--ms-space-4); flex: none;
+    border-radius: var(--ms-radius-full); border: 1px solid transparent;
+    background: var(--ui-hover); color: var(--ms-text-primary);
+    font: inherit; font-size: var(--ms-text-sm); font-weight: 600; text-decoration: none; cursor: pointer;
+    transition: background var(--ms-motion-fast) var(--ms-motion-ease);
+  }
+  .ms-btn:hover { background: var(--ui-press); }
+  .ms-btn svg { width: 1rem; height: 1rem; flex: none; }
+  .ms-btn--primary { background: var(--ms-accent-primary); color: var(--ms-accent-on-primary); }
+  .ms-btn--primary:hover { background: var(--ms-accent-primary-hover); }
+  .ms-btn--outline { background: transparent; border-color: var(--ms-border-control); }
+  .ms-btn--ghost { background: transparent; color: var(--ms-text-secondary); }
+  .ms-btn--icon { width: var(--ui-control-h); padding: 0; }
+  .ms-btn:disabled { opacity: 0.5; cursor: default; }
+  .ms-input {
+    width: 100%; height: var(--ui-control-h); padding: 0 var(--ms-space-4);
+    border-radius: var(--ms-radius-md); border: 1px solid var(--ms-border-control);
+    background: var(--ms-bg-base); color: var(--ms-text-primary); font: inherit;
+  }
+  .ms-input::placeholder { color: var(--ms-text-muted); }
+  .ms-add { display: flex; gap: var(--ms-space-2); }
+  .ms-chip {
+    display: inline-flex; align-items: center; gap: var(--ms-space-1);
+    min-height: 1.75rem; padding: 0 var(--ms-space-3); border-radius: var(--ms-radius-full); border: 0;
+    background: var(--ui-hover); color: var(--ms-text-secondary);
+    font: inherit; font-size: var(--ms-text-xs); font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .ms-chip[aria-pressed="true"] { background: var(--ui-accent-soft); color: var(--ms-accent-primary); }
+  .ms-badge {
+    display: inline-flex; align-items: center; gap: var(--ms-space-1);
+    padding: 0 var(--ms-space-2); min-height: 1.375rem; border-radius: var(--ms-radius-sm);
+    background: var(--ui-hover); color: var(--ms-text-secondary);
+    font-size: var(--ms-text-xs); font-weight: 600; white-space: nowrap;
+  }
+  .ms-badge--ok { background: color-mix(in srgb, var(--ms-state-success) 12%, transparent); color: var(--ms-state-success); }
+  .ms-badge--warn { background: color-mix(in srgb, var(--ms-state-warning) 12%, transparent); color: var(--ms-state-warning); }
+  .ms-badge--ai { background: var(--ui-violet-soft); color: var(--ms-accent-violet); }
+  .ms-badge--moon { background: var(--ui-moon-soft); color: var(--ms-accent-moon); }
+  .ms-badge--accent { background: var(--ui-accent-soft); color: var(--ms-accent-primary); }
+  .ms-check {
+    appearance: none; -webkit-appearance: none; flex: none; margin: 0; cursor: pointer;
+    width: 1.375rem; height: 1.375rem; border-radius: var(--ms-radius-full);
+    border: 1.5px solid var(--ms-border-control); background: transparent;
+    display: grid; place-content: center;
+    transition: background var(--ms-motion-fast) var(--ms-motion-ease);
+  }
+  .ms-check:checked { background: var(--ms-accent-primary); border-color: var(--ms-accent-primary); }
+  .ms-check:checked::after {
+    content: ""; width: 0.6rem; height: 0.32rem; margin-top: -0.12rem;
+    border-left: 2px solid var(--ms-accent-on-primary); border-bottom: 2px solid var(--ms-accent-on-primary);
+    transform: rotate(-45deg);
+  }
+  .ms-seg { display: inline-flex; padding: 2px; border-radius: var(--ms-radius-full); background: var(--ui-hover); }
+  .ms-seg button {
+    height: calc(var(--ui-control-h) - 4px); padding: 0 var(--ms-space-4); border: 0; border-radius: var(--ms-radius-full);
+    background: transparent; color: var(--ms-text-secondary); font: inherit; font-size: var(--ms-text-sm); font-weight: 600; cursor: pointer;
+  }
+  .ms-seg button[aria-pressed="true"] { background: var(--ms-bg-elevated); color: var(--ms-text-primary); box-shadow: var(--ms-shadow-sm); }
+
+  /* ---------- списки ---------- */
+  .ms-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+  .ms-row {
+    display: flex; align-items: center; gap: var(--ms-space-3);
+    padding: var(--ms-space-3) var(--ms-space-2); margin: 0 calc(var(--ms-space-2) * -1);
+    border-radius: var(--ms-radius-md);
+  }
+  .ms-row + .ms-row { box-shadow: 0 -1px 0 var(--ui-line); }
+  .ms-row:hover { background: var(--ui-hover); box-shadow: none; }
+  .ms-row:hover + .ms-row { box-shadow: none; }
+  .ms-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ms-row-title { font-weight: 500; overflow-wrap: anywhere; }
+  .ms-row-title.is-done { color: var(--ms-text-muted); text-decoration: line-through; }
+  .ms-row-meta { display: flex; align-items: center; gap: var(--ms-space-2); flex-wrap: wrap; font-size: var(--ms-text-xs); color: var(--ms-text-muted); }
+  .ms-group-title { display: flex; align-items: baseline; gap: var(--ms-space-2); margin: 0; font-size: var(--ms-text-sm); font-weight: 700; }
+  .ms-group-title small { font-weight: 500; color: var(--ms-text-muted); }
+
+  /* ---------- дані ---------- */
+  .ms-progress { height: 0.375rem; border-radius: var(--ms-radius-full); background: var(--ui-hover); overflow: hidden; }
+  .ms-progress > i { display: block; height: 100%; width: var(--v, 0%); border-radius: inherit; background: linear-gradient(90deg, var(--ms-accent-primary), var(--ms-accent-violet)); }
+  .ms-ring {
+    --v: 0; position: relative; flex: none; width: 4.75rem; height: 4.75rem; border-radius: 50%;
+    display: grid; place-content: center;
+    background: conic-gradient(var(--ms-accent-primary) calc(var(--v) * 1%), var(--ui-press) 0);
+  }
+  .ms-ring::before { content: ""; position: absolute; inset: 0.4rem; border-radius: 50%; background: var(--ms-bg-surface); }
+  .ms-ring > span { position: relative; font-family: var(--ms-font-display); font-size: var(--ms-text-xl); font-weight: 600; }
+  .ms-week { display: flex; gap: var(--ms-space-1); flex: none; }
+  .ms-week i {
+    width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--ui-hover);
+    display: grid; place-content: center; font-style: normal; font-size: 0.625rem; font-weight: 700; color: var(--ms-text-muted);
+  }
+  .ms-week i.on { background: var(--ms-accent-primary); color: var(--ms-accent-on-primary); }
+  .ms-week i.today { outline: 1.5px solid var(--ms-accent-primary); outline-offset: 2px; }
+  .ms-stat { display: flex; flex-direction: column; gap: var(--ms-space-1); }
+
+  /* ---------- особливі блоки ---------- */
+  .ms-voice { display: flex; align-items: center; gap: var(--ms-space-3); padding: var(--ms-space-3) var(--ms-space-4); border-radius: var(--ms-radius-lg); background: var(--ui-moon-soft); }
+  .ms-voice .ms-small { color: var(--ms-text-secondary); }
+  .ms-voice-play { width: 2rem; height: 2rem; flex: none; border-radius: 50%; border: 0; display: grid; place-content: center; background: var(--ms-accent-moon); color: var(--ms-bg-base); cursor: pointer; }
+  .ms-voice-play svg { width: 0.875rem; height: 0.875rem; }
+  .ms-wave { flex: 1; min-width: 0; height: 1.5rem; display: flex; align-items: center; gap: 2px; overflow: hidden; }
+  .ms-wave i { flex: none; width: 2px; height: calc(var(--h) * 1%); border-radius: 1px; background: var(--ms-accent-moon); }
+  .ms-why { margin: 0; padding-left: var(--ms-space-3); border-left: 2px solid var(--ms-accent-violet); font-size: var(--ms-text-sm); color: var(--ms-text-secondary); }
+  .ms-result { display: flex; align-items: center; gap: var(--ms-space-3); flex-wrap: wrap; padding: var(--ms-space-3) var(--ms-space-4); border-radius: var(--ms-radius-lg); box-shadow: 0 0 0 1px var(--ui-line); }
+  .ms-day { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--ms-space-5); }
+  .ms-day-date { font-family: var(--ms-font-display); font-size: var(--ms-text-3xl); font-weight: 600; line-height: 1; }
+  .ms-day-date small { display: block; margin-top: var(--ms-space-2); font-family: var(--ms-font-ui); font-size: var(--ms-text-xs); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ms-text-muted); }
+  .ms-entry { display: flex; flex-direction: column; gap: var(--ms-space-2); padding: var(--ms-space-4) 0; }
+  .ms-entry + .ms-entry { box-shadow: 0 -1px 0 var(--ui-line); }
+  .ms-entry-title { margin: 0; font-family: var(--ms-font-display); font-size: var(--ms-text-xl); font-weight: 600; line-height: var(--ms-leading-snug); }
+  .ms-draft { font-size: var(--ms-text-lg); line-height: var(--ms-leading-body); max-width: var(--ms-measure); }
+  .ms-draft p { margin: 0 0 var(--ms-space-4); }
+  .ms-phase { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; gap: var(--ms-space-4); align-items: center; padding: var(--ms-space-3) 0; }
+  .ms-phase + .ms-phase { box-shadow: 0 -1px 0 var(--ui-line); }
+  .ms-phase-dot { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-content: center; background: var(--ui-hover); color: var(--ms-text-muted); font-size: var(--ms-text-xs); font-weight: 700; }
+  .ms-phase-dot.is-done { background: var(--ms-accent-primary); color: var(--ms-accent-on-primary); }
+  .ms-phase-dot.is-now { background: transparent; color: var(--ms-accent-primary); box-shadow: inset 0 0 0 2px var(--ms-accent-primary); }
+  .ms-bottom { display: none; }
+
+  /* ---------- телефон ---------- */
+  @media (max-width: 56rem) {
+    .ms-app { grid-template-columns: minmax(0, 1fr); }
+    .ms-side { display: none; }
+    .ms-top { padding: 0 var(--ms-space-4); }
+    .ms-kbd { display: none; }
+    .ms-page { padding: var(--ms-space-5) var(--ms-space-4) 7rem; gap: var(--ms-space-5); }
+    .ms-split, .ms-cols-2, .ms-cols-3 { grid-template-columns: minmax(0, 1fr); }
+    .ms-card { padding: var(--ms-space-4); border-radius: var(--ms-radius-lg); }
+    .ms-card--hero { padding: var(--ms-space-5); }
+    .ms-day { grid-template-columns: minmax(0, 1fr); gap: var(--ms-space-2); }
+    .ms-day-date { font-size: var(--ms-text-xl); }
+    .ms-day-date small { display: inline; margin-left: var(--ms-space-2); }
+    .ms-bottom {
+      position: fixed; inset: auto 0 0 0; z-index: 6;
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center;
+      padding: var(--ms-space-1) var(--ms-space-2) calc(var(--ms-space-1) + env(safe-area-inset-bottom));
+      background: color-mix(in srgb, var(--ms-bg-surface) 94%, transparent);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--ui-line);
+    }
+    .ms-bottom a, .ms-bottom button {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      min-height: 3rem; border: 0; background: transparent; border-radius: var(--ms-radius-md);
+      color: var(--ms-text-muted); font: inherit; font-size: 0.6875rem; font-weight: 600; text-decoration: none; cursor: pointer;
+    }
+    .ms-bottom svg { width: 1.25rem; height: 1.25rem; }
+    .ms-bottom [aria-current="page"] { color: var(--ms-accent-primary); }
+    .ms-bottom .ms-fab {
+      justify-self: center; width: 3rem; height: 3rem; min-height: 0; border-radius: 50%;
+      background: var(--ms-accent-primary); color: var(--ms-accent-on-primary);
+    }
+  }
+}
+</style>
+</head>
+<body>
+<div class="ms-app"><aside class="ms-side"><a class="ms-brand" href="#today" data-go="today"><span class="ms-brand-mark" aria-hidden="true"></span>Між світами</a><nav class="ms-nav" aria-label="Головне"><a class="ms-nav-item" href="#today" data-go="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Сьогодні</span></a><a class="ms-nav-item" href="#inbox" data-go="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg><span>Вхідні</span><span class=ms-nav-count>4</span></a><a class="ms-nav-item" href="#journal" data-go="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Щоденник</span></a><a class="ms-nav-item" href="#tasks" data-go="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Завдання</span><span class=ms-nav-count>2</span></a><a class="ms-nav-item" href="#studio" data-go="studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Студія</span></a></nav><div class="ms-side-foot"><p class="ms-eyebrow ms-nav-label">Огляд</p><a class="ms-nav-item" href="#progress" data-go="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg><span>Поступ</span></a><span class="ms-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span>Карта світів</span><span class="ms-nav-count">25</span></span><span class="ms-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/></svg><span>Підключення</span></span></div></aside><div class="ms-main"><header class="ms-top"><button type="button" class="ms-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Пошук або команда</span><span class="ms-kbd">Ctrl K</span></button><div class="ms-top-end"><span class="ms-badge ms-badge--ai">Прототип вигляду</span><button type="button" class="ms-btn ms-btn--icon ms-btn--ghost" id="theme" aria-label="Перемкнути тему"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div></header><main><section class="ms-page" data-screen="today"><div class="ms-hero"><p class="ms-eyebrow">субота, 12 грудня · вечір</p><div class="ms-hero-row"><h1 class="ms-title">Добрий вечір, Яно</h1><div class="ms-inline"><button type="button" class="ms-btn ms-btn--outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>Надиктувати</button><button type="button" class="ms-btn ms-btn--primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Записати думку</button></div></div></div><div class="ms-grid ms-split"><div class="ms-stack"><section class="ms-card ms-card--hero"><p class="ms-eyebrow">Намір дня</p><p class="ms-quote">«Слухати більше, ніж говорити.»</p><div class="ms-spread"><p class="ms-small">Записано о 7:40. Увечері варто до нього повернутися.</p><button type="button" class="ms-btn">Як минув день?</button></div></section><section class="ms-card"><div class="ms-card-head"><h2 class="ms-h2">План дня</h2><span class="ms-badge ms-badge--moon">Todoist · оновлено щойно</span></div><ul class="ms-list"><li class="ms-row"><input type="checkbox" class="ms-check" aria-label="Ранкова практика" checked><div class="ms-row-body"><span class="ms-row-title is-done">Ранкова практика</span><span class="ms-row-meta">7:00 · Щодня</span></div></li><li class="ms-row"><input type="checkbox" class="ms-check" aria-label="Написати план ретриту" checked><div class="ms-row-body"><span class="ms-row-title is-done">Написати план ретриту</span><span class="ms-row-meta">до 12:00 · Ретрит у Карпатах</span></div></li><li class="ms-row"><input type="checkbox" class="ms-check" aria-label="Відповісти Марії щодо зали" checked><div class="ms-row-body"><span class="ms-row-title is-done">Відповісти Марії щодо зали</span><span class="ms-row-meta">Робота</span></div></li><li class="ms-row"><input type="checkbox" class="ms-check" aria-label="Подзвонити Олені щодо ретриту"><div class="ms-row-body"><span class="ms-row-title">Подзвонити Олені щодо ретриту</span><span class="ms-row-meta"><span class="ms-badge ms-badge--moon">з голосового</span>17:30 · Вхідні</span></div></li><li class="ms-row"><input type="checkbox" class="ms-check" aria-label="Прочитати 20 сторінок «Атомних звичок»"><div class="ms-row-body"><span class="ms-row-title">Прочитати 20 сторінок «Атомних звичок»</span><span class="ms-row-meta">увечері · Навчання</span></div></li></ul><div class="ms-add"><input class="ms-input" placeholder="Додати: «подзвонити Олені завтра о 10»" aria-label="Нове завдання"><button type="button" class="ms-btn">Додати</button></div></section><section class="ms-card"><div class="ms-card-head"><h2 class="ms-h2">Звички</h2><a class="ms-btn ms-btn--ghost" href="#habits">Усі звички</a></div><ul class="ms-list"><li class="ms-row"><div class="ms-row-body"><span class="ms-row-title">Ранкова практика</span><span class="ms-row-meta">серія 12 днів</span></div><span class="ms-week" aria-hidden="true"><i class="on">П</i><i class="on">В</i><i class="on">С</i><i class="on">Ч</i><i class="on">П</i><i class="on today">С</i><i class="">Н</i></span></li><li class="ms-row"><div class="ms-row-body"><span class="ms-row-title">Вода, 8 склянок</span><span class="ms-row-meta">4 з 7 цього тижня</span></div><span class="ms-week" aria-hidden="true"><i class="on">П</i><i class="">В</i><i class="on">С</i><i class="on">Ч</i><i class="">П</i><i class="on today">С</i><i class="">Н</i></span></li><li class="ms-row"><div class="ms-row-body"><span class="ms-row-title">Сторінка щоденника</span><span class="ms-row-meta">серія 5 днів</span></div><span class="ms-week" aria-hidden="true"><i class="">П</i><i class="on">В</i><i class="on">С</i><i class="on">Ч</i><i class="on">П</i><i class="on today">С</i><i class="">Н</i></span></li></ul></section></div><div class="ms-stack"><section class="ms-card"><div class="ms-inline" style="gap:var(--ms-space-4);flex-wrap:nowrap"><div class="ms-ring" style="--v:60" role="img" aria-label="Виконано 3 з 5"><span>3/5</span></div><div class="ms-stack ms-stack--tight"><h2 class="ms-h2">День майже зібрано</h2><p class="ms-small">Лишилося дві справи і вечірнє повернення до наміру.</p></div></div><div class="ms-grid ms-cols-2"><div class="ms-stat"><span class="ms-num">2 з 3</span><span class="ms-small">звички сьогодні</span></div><div class="ms-stat"><span class="ms-num">1</span><span class="ms-small">запис у щоденнику</span></div></div></section><section class="ms-card"><div class="ms-card-head"><h2 class="ms-h2">З Telegram</h2><span class="ms-badge ms-badge--accent">2 нові</span></div><ul class="ms-list"><li class="ms-row"><div class="ms-row-body"><span class="ms-row-title">«Нагадай завтра о десятій подзвонити Олені…»</span><span class="ms-row-meta"><span class="ms-badge ms-badge--ok">Завдання в Todoist</span>18:42 · голосове 0:14</span></div></li><li class="ms-row"><div class="ms-row-body"><span class="ms-row-title">«Думка для допису: ми втомлюємось не від справ…»</span><span class="ms-row-meta"><span class="ms-badge ms-badge--accent">Ідея для допису</span>16:05 · голосове 0:41</span></div></li></ul><a class="ms-btn" href="#inbox" data-go="inbox">Відкрити вхідні</a></section><section class="ms-card ms-card--ai"><span class="ms-badge ms-badge--ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>Помічник помітив</span><p class="ms-text">Три дні поспіль у записах з'являється втома після вечірніх дзвінків.</p><p class="ms-why">Чому ти це бачиш: записи 9, 10 і 11 грудня з тегом «енергія». Помічник читає лише ті записи, які ти для нього відкрила.</p><div class="ms-inline"><button type="button" class="ms-btn ms-btn--outline">Перенести дзвінки на ранок</button><button type="button" class="ms-btn ms-btn--ghost">Не зараз</button></div></section></div></div></section><section class="ms-page" data-screen="inbox" hidden><div class="ms-hero"><p class="ms-eyebrow">Вхідні</p><div class="ms-hero-row"><h1 class="ms-title">Усе, що ти надиктувала</h1><div class="ms-inline"></div></div><p class=ms-lead>Надішли боту голосове або текст. Він розбере, що це: справа, думка чи ідея для допису, і покладе на місце. Будь-яку дію можна скасувати.</p></div><div class="ms-inline" role="group"><button type="button" class="ms-chip" aria-pressed="true">Усі · 4</button><button type="button" class="ms-chip" aria-pressed="false">Чекають рішення · 1</button><button type="button" class="ms-chip" aria-pressed="false">Справи</button><button type="button" class="ms-chip" aria-pressed="false">Думки</button><button type="button" class="ms-chip" aria-pressed="false">Ідеї</button></div><div class="ms-grid ms-split"><div class="ms-stack"><section class="ms-card"><p class="ms-small">Telegram · сьогодні, 18:42</p><div class="ms-voice"><button type="button" class="ms-voice-play" aria-label="Прослухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button><span class="ms-wave" aria-hidden="true"><i style="--h:59"></i><i style="--h:37"></i><i style="--h:68"></i><i style="--h:24"></i><i style="--h:27"></i><i style="--h:86"></i><i style="--h:30"></i><i style="--h:64"></i><i style="--h:92"></i><i style="--h:25"></i><i style="--h:82"></i><i style="--h:45"></i><i style="--h:22"></i><i style="--h:29"></i><i style="--h:73"></i><i style="--h:71"></i><i style="--h:26"></i><i style="--h:48"></i><i style="--h:29"></i><i style="--h:88"></i><i style="--h:72"></i><i style="--h:25"></i><i style="--h:90"></i><i style="--h:33"></i><i style="--h:46"></i><i style="--h:98"></i><i style="--h:98"></i><i style="--h:92"></i><i style="--h:25"></i><i style="--h:91"></i><i style="--h:92"></i><i style="--h:68"></i><i style="--h:24"></i><i style="--h:46"></i><i style="--h:23"></i><i style="--h:89"></i><i style="--h:35"></i><i style="--h:55"></i><i style="--h:71"></i><i style="--h:36"></i><i style="--h:87"></i><i style="--h:33"></i><i style="--h:91"></i><i style="--h:57"></i><i style="--h:89"></i><i style="--h:41"></i><i style="--h:31"></i><i style="--h:92"></i><i style="--h:91"></i><i style="--h:99"></i><i style="--h:42"></i><i style="--h:65"></i><i style="--h:30"></i><i style="--h:88"></i><i style="--h:26"></i><i style="--h:90"></i></span><span class="ms-small">0:14</span></div><p class="ms-text">«Нагадай мені завтра о десятій подзвонити Олені щодо ретриту.»</p><div class="ms-result"><span class="ms-badge ms-badge--ok">Завдання в Todoist</span><span class="ms-row-body"><span class="ms-row-title">Подзвонити Олені щодо ретриту</span><span class="ms-row-meta">завтра, 10:00 · проєкт «Вхідні»</span></span><span class="ms-inline"><button type="button" class="ms-btn ms-btn--ghost">Змінити час</button><button type="button" class="ms-btn ms-btn--ghost">Скасувати</button></span></div></section><section class="ms-card"><p class="ms-small">Telegram · сьогодні, 16:05</p><div class="ms-voice"><button type="button" class="ms-voice-play" aria-label="Прослухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button><span class="ms-wave" aria-hidden="true"><i style="--h:25"></i><i style="--h:97"></i><i style="--h:44"></i><i style="--h:81"></i><i style="--h:86"></i><i style="--h:72"></i><i style="--h:58"></i><i style="--h:77"></i><i style="--h:92"></i><i style="--h:76"></i><i style="--h:64"></i><i style="--h:56"></i><i style="--h:49"></i><i style="--h:41"></i><i style="--h:49"></i><i style="--h:28"></i><i style="--h:91"></i><i style="--h:56"></i><i style="--h:85"></i><i style="--h:81"></i><i style="--h:61"></i><i style="--h:75"></i><i style="--h:54"></i><i style="--h:95"></i><i style="--h:27"></i><i style="--h:33"></i><i style="--h:83"></i><i style="--h:71"></i><i style="--h:39"></i><i style="--h:61"></i><i style="--h:37"></i><i style="--h:80"></i><i style="--h:71"></i><i style="--h:23"></i><i style="--h:27"></i><i style="--h:89"></i><i style="--h:91"></i><i style="--h:58"></i><i style="--h:61"></i><i style="--h:62"></i><i style="--h:94"></i><i style="--h:81"></i><i style="--h:92"></i><i style="--h:76"></i><i style="--h:26"></i><i style="--h:29"></i><i style="--h:52"></i><i style="--h:78"></i><i style="--h:26"></i><i style="--h:25"></i><i style="--h:57"></i><i style="--h:100"></i><i style="--h:91"></i><i style="--h:75"></i><i style="--h:54"></i><i style="--h:67"></i></span><span class="ms-small">0:41</span></div><p class="ms-text">«Думка для допису: ми втомлюємось не від справ, а від незавершеного. Від того, що носимо в голові й нікуди не кладемо.»</p><div class="ms-result"><span class="ms-badge ms-badge--accent">Ідея для допису</span><span class="ms-row-body"><span class="ms-row-title">Збережено в зерна Студії</span><span class="ms-row-meta">можна використати для чернетки</span></span><span class="ms-inline"><a class="ms-btn ms-btn--ghost" href="#studio" data-go="studio">Відкрити в Студії</a></span></div></section><section class="ms-card"><p class="ms-small">Telegram · сьогодні, 8:10 · текст</p><p class="ms-text">«Сьогодні вперше за тиждень прокинулась без будильника.»</p><div class="ms-result"><span class="ms-badge ms-badge--moon">Запис у щоденнику</span><span class="ms-row-body"><span class="ms-row-title">12 грудня</span><span class="ms-row-meta">бачиш лише ти</span></span><span class="ms-inline"><button type="button" class="ms-btn ms-btn--ghost">Це не запис</button></span></div></section><section class="ms-card ms-card--ai"><p class="ms-small">Telegram · учора, 21:30 · текст</p><p class="ms-text">«Йога у вівторок?»</p><p class="ms-why">Помічник не впевнений: це справа чи запитання до себе. Тому нічого не зробив і питає тебе.</p><div class="ms-inline"><button type="button" class="ms-btn ms-btn--primary">Завдання на вівторок</button><button type="button" class="ms-btn ms-btn--outline">Просто думка</button><button type="button" class="ms-btn ms-btn--ghost">Видалити</button></div></section></div><div class="ms-stack"><section class="ms-card"><div class="ms-card-head"><h2 class="ms-h2">Як це працює</h2></div><ol class="ms-list"><li class="ms-row"><span class="ms-phase-dot is-now">1</span><div class="ms-row-body"><span class="ms-row-title">Скажи або напиши боту</span><span class="ms-row-meta">у Telegram, як звичайне повідомлення</span></div></li><li class="ms-row"><span class="ms-phase-dot is-now">2</span><div class="ms-row-body"><span class="ms-row-title">Бот відповідає, що зробив</span><span class="ms-row-meta">і дає кнопку «Скасувати»</span></div></li><li class="ms-row"><span class="ms-phase-dot is-now">3</span><div class="ms-row-body"><span class="ms-row-title">Усе видно тут</span><span class="ms-row-meta">із голосом, текстом і результатом</span></div></li></ol></section><section class="ms-card"><div class="ms-card-head"><h2 class="ms-h2">Підключення</h2></div><ul class="ms-list"><li class="ms-row"><div class="ms-row-body"><span class="ms-row-title">Telegram-бот</span><span class="ms-row-meta">відповідає лише тобі</span></div><span class="ms-badge ms-badge--ok">Підключено</span></li><li class="ms-row"><div class="ms-row-body"><span class="ms-row-title">Todoist</span><span class="ms-row-meta">справи створюються там</span></div><span class="ms-badge ms-badge--ok">Підключено</span></li><li class="ms-row"><div class="ms-row-body"><span class="ms-row-title">Розпізнавання мовлення</span><span class="ms-row-meta">де обробляється голос</span></div><span class="ms-badge">Обирає власник</span></li></ul></section></div></div></section><section class="ms-page" data-screen="journal" hidden><div class="ms-hero"><p class="ms-eyebrow">Щоденник</p><div class="ms-hero-row"><h1 class="ms-title">Грудень</h1><div class="ms-inline"><div class="ms-seg" role="group"><button type="button" aria-pressed="true">Стрічка</button><button type="button" aria-pressed="false">Підсумки</button></div><button type="button" class="ms-btn ms-btn--primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Новий запис</button></div></div></div><div class="ms-inline" role="group"><button type="button" class="ms-chip" aria-pressed="true">Усі</button><button type="button" class="ms-chip" aria-pressed="false">Наміри</button><button type="button" class="ms-chip" aria-pressed="false">Роздуми</button><button type="button" class="ms-chip" aria-pressed="false">Вдячність</button><button type="button" class="ms-chip" aria-pressed="false">#енергія</button><button type="button" class="ms-chip" aria-pressed="false">#стосунки</button></div><section class="ms-card ms-card--quiet"><div class="ms-grid ms-cols-3"><div class="ms-stat"><span class="ms-num">18</span><span class="ms-small">записів цього місяця</span></div><div class="ms-stat"><span class="ms-num">5</span><span class="ms-small">днів поспіль</span></div><div class="ms-stat"><span class="ms-num">рівніший</span><span class="ms-small">настрій проти листопада</span></div></div></section><section class="ms-card"><div class="ms-day"><div class="ms-day-date">12<small>субота</small></div><div><article class="ms-entry"><div class="ms-inline"><span class="ms-badge ms-badge--accent">Намір</span><span class="ms-small">7:40</span></div><h3 class="ms-entry-title">Слухати більше, ніж говорити</h3><p class="ms-text">Намір на день. Увечері повернуся й запишу, що з цього вийшло.</p></article><article class="ms-entry"><div class="ms-inline"><span class="ms-badge ms-badge--moon">з Telegram</span><span class="ms-small">8:10 · #енергія</span></div><h3 class="ms-entry-title">Ранок без будильника</h3><p class="ms-text">Сьогодні вперше за тиждень прокинулась без будильника. Тіло саме знає, коли досить.</p></article></div></div><div class="ms-day"><div class="ms-day-date">11<small>п'ятниця</small></div><div><article class="ms-entry"><div class="ms-inline"><span class="ms-badge">Роздум</span><span class="ms-small">21:15 · #стосунки</span></div><h3 class="ms-entry-title">Після розмови з мамою</h3><p class="ms-text">Помітила, що перестала захищатися. Просто слухала. І розмова вперше за довгий час не закінчилась утомою.</p></article></div></div><div class="ms-day"><div class="ms-day-date">10<small>четвер</small></div><div><article class="ms-entry"><div class="ms-inline"><span class="ms-badge ms-badge--ok">Вдячність</span><span class="ms-small">22:00</span></div><h3 class="ms-entry-title">Три вдячності</h3><p class="ms-text">За тишу зранку. За лист від Марії. За те, що дозволила собі не встигнути.</p></article></div></div></section></section><section class="ms-page" data-screen="tasks" hidden><div class="ms-hero"><p class="ms-eyebrow">Розвиток · Завдання</p><div class="ms-hero-row"><h1 class="ms-title">Справи</h1><div class="ms-inline"><div class="ms-seg" role="group"><button type="button" aria-pressed="true">Сьогодні</button><button type="button" aria-pressed="false">Тиждень</button><button type="button" aria-pressed="false">Згодом</button></div></div></div><p class=ms-lead>Завдання живуть у Todoist. Тут вони поруч із цілями та днем; усе, що зміниш, з'явиться і там.</p></div><div class="ms-grid ms-split"><section class="ms-card"><h3 class="ms-group-title">Сьогодні <small>2 з 5 лишилось</small></h3><ul class="ms-list"><li class="ms-row"><input type="checkbox" class="ms-check" aria-label="Подзвонити Олені щодо ретриту"><div class="ms-row-body"><span class="ms-row-title">Подзвонити Олені щодо ретриту</span><span class="ms-row-meta"><span class="ms-badge ms-badge--moon">з голосового</span>17:30 · Вхідні</span></div></li><li class="ms-row"><input type="checkbox" class="ms-check" aria-label="Прочитати 20 сторінок «Атомних звичок»"><div class="ms-row-body"><span class="ms-row-title">Прочитати 20 сторінок «Атомних звичок»</span><span class="ms-row-meta">увечері · Навчання</span></div></li><li class="ms-row"><input type="checkbox" class="ms-check" aria-label="Написати план ретриту" checked><div class="ms-row-body"><span class="ms-row-title is-done">Написати план ретриту</span><span class="ms-row-meta">Ретрит у Карпатах</span></div></li></ul><h3 class="ms-group-title">Завтра <small>2</small></h3><ul class="ms-list"><li class="ms-row"><input type="checkbox" class="ms-check" aria-label="Подзвонити Олені щодо ретриту"><div class="ms-row-body"><span class="ms-row-title">Подзвонити Олені щодо ретриту</span><span class="ms-row-meta">10:00 · Вхідні</span></div></li><li class="ms-row"><input type="checkbox" class="ms-check" aria-label="Надіслати програму учасницям"><div class="ms-row-body"><span class="ms-row-title">Надіслати програму учасницям</span><span class="ms-row-meta">до 18:00 · Ретрит у Карпатах</span></div></li></ul><div class="ms-add"><input class="ms-input" placeholder="Нове завдання: можна з часом, «у вівторок о 9»" aria-label="Нове завдання"><button type="button" class="ms-btn">Додати</button></div></section><div class="ms-stack"><section class="ms-card"><div class="ms-spread"><div class="ms-row-body"><span class="ms-row-title">Todoist</span><span class="ms-row-meta">синхронізовано 2 хв тому</span></div><span class="ms-badge ms-badge--ok">Підключено</span></div><button type="button" class="ms-btn ms-btn--outline">Оновити зараз</button></section><section class="ms-card"><div class="ms-card-head"><h2 class="ms-h2">Цілі, до яких ведуть справи</h2></div><div class="ms-stack ms-stack--tight"><div class="ms-spread"><span class="ms-row-title">Ретрит у Карпатах</span><span class="ms-small">4 з 9 кроків</span></div><div class="ms-progress" style="--v:44%"><i></i></div></div><div class="ms-stack ms-stack--tight"><div class="ms-spread"><span class="ms-row-title">Курс «Тіло і тиша»</span><span class="ms-small">2 з 6 кроків</span></div><div class="ms-progress" style="--v:33%"><i></i></div></div></section></div></div></section><section class="ms-page" data-screen="studio" hidden><div class="ms-hero"><p class="ms-eyebrow">Творчість · Студія</p><div class="ms-hero-row"><h1 class="ms-title">Допис із твоїх записів</h1><div class="ms-inline"></div></div><p class=ms-lead>Помічник збирає чернетку лише з того, що ти позначила «можна для дописів». Публікує тільки після твого схвалення.</p></div><div class="ms-grid ms-split"><section class="ms-card"><span class="ms-badge ms-badge--ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>Чернетка помічника</span><h2 class="ms-entry-title">Ми втомлюємось не від справ</h2><div class="ms-draft"><p>Ми втомлюємось не від справ. Ми втомлюємось від незавершеного: від того, що носимо в голові й нікуди не кладемо.</p><p>Учора я вперше просто слухала. Не готувала відповідь, не захищалась. І розмова, після якої зазвичай хочеться лягти, закінчилась тишею.</p><p>Спробуй сьогодні одну річ: запиши те, що крутиться в голові, і поклади на місце. Подивись, скільки сили повернеться.</p></div><p class="ms-why">Зібрано з: ідея з Telegram 12 грудня, запис «Після розмови з мамою», запис 3 грудня. Тон узято з твоїх попередніх дописів.</p><div class="ms-inline"><button type="button" class="ms-btn ms-btn--outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Редагувати</button><button type="button" class="ms-btn ms-btn--ghost">Тепліше</button><button type="button" class="ms-btn ms-btn--ghost">Коротше</button><button type="button" class="ms-btn ms-btn--ghost">Інший варіант</button></div></section><div class="ms-stack"><section class="ms-card"><div class="ms-card-head"><h2 class="ms-h2">Зерна</h2></div><ul class="ms-list"><li class="ms-row"><input type="checkbox" class="ms-check" aria-label="Ідея з Telegram: «втомлюємось від незавершеного»" checked><div class="ms-row-body"><span class="ms-row-title is-done">Ідея з Telegram: «втомлюємось від незавершеного»</span><span class="ms-row-meta">12 грудня · голосове</span></div></li><li class="ms-row"><input type="checkbox" class="ms-check" aria-label="Запис «Після розмови з мамою»" checked><div class="ms-row-body"><span class="ms-row-title is-done">Запис «Після розмови з мамою»</span><span class="ms-row-meta">11 грудня · дозволено для дописів</span></div></li><li class="ms-row"><input type="checkbox" class="ms-check" aria-label="Запис «Про тишу зранку»" checked><div class="ms-row-body"><span class="ms-row-title is-done">Запис «Про тишу зранку»</span><span class="ms-row-meta">3 грудня</span></div></li><li class="ms-row"><input type="checkbox" class="ms-check" aria-label="Запис «Три вдячності»"><div class="ms-row-body"><span class="ms-row-title">Запис «Три вдячності»</span><span class="ms-row-meta">10 грудня</span></div></li></ul></section><section class="ms-card"><div class="ms-card-head"><h2 class="ms-h2">Публікація</h2></div><ul class="ms-list"><li class="ms-row"><div class="ms-row-body"><span class="ms-row-meta">Канал</span><span class="ms-row-title">Telegram-канал «Між світами»</span></div></li><li class="ms-row"><div class="ms-row-body"><span class="ms-row-meta">Коли</span><span class="ms-row-title">завтра, 9:00</span></div><button type="button" class="ms-btn ms-btn--ghost">Змінити</button></li></ul><button type="button" class="ms-btn ms-btn--primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Схвалити і запланувати</button><p class="ms-small">Без твого схвалення нічого не публікується.</p></section></div></div></section><section class="ms-page" data-screen="progress" hidden><div class="ms-hero"><p class="ms-eyebrow">Поступ</p><div class="ms-hero-row"><h1 class="ms-title">Де ми зараз</h1><div class="ms-inline"></div></div><p class=ms-lead>Чесна картина: що вже працює, що робиться і що далі. Статуси змінює лід після рев'ю, а не виконавець.</p></div><section class="ms-card"><div class="ms-grid ms-cols-3"><div class="ms-stat"><span class="ms-num">3 з 25</span><span class="ms-small">модулів працюють на демо-даних</span></div><div class="ms-stat"><span class="ms-num">0</span><span class="ms-small">модулів на справжніх даних</span></div><div class="ms-stat"><span class="ms-num">0 з 2</span><span class="ms-small">підключень: Telegram, Todoist</span></div></div><div class="ms-progress" style="--v:12%"><i></i></div></section><section class="ms-card"><div class="ms-card-head"><h2 class="ms-h2">Шлях</h2></div><div class="ms-phase"><span class="ms-phase-dot is-done">✓</span><div class="ms-row-body"><span class="ms-row-title">Фундамент</span><span class="ms-row-meta">Каркас, навігація шістьма світами, дві теми, перевірки на кожну зміну.</span></div><span class="ms-badge ms-badge--ok">Готово</span></div><div class="ms-phase"><span class="ms-phase-dot is-done">✓</span><div class="ms-row-body"><span class="ms-row-title">Світ «Я» на демо-даних</span><span class="ms-row-meta">Сьогодні, Щоденник, Розвиток працюють; записи живуть на цьому комп'ютері.</span></div><span class="ms-badge ms-badge--ok">Готово</span></div><div class="ms-phase"><span class="ms-phase-dot is-now">3</span><div class="ms-row-body"><span class="ms-row-title">Новий вигляд</span><span class="ms-row-meta">Екрани за прототипом ліда; у меню лише те, що працює; ця сторінка поступу.</span></div><span class="ms-badge ms-badge--accent">Зараз</span></div><div class="ms-phase"><span class="ms-phase-dot">4</span><div class="ms-row-body"><span class="ms-row-title">Голос → справа</span><span class="ms-row-meta">Telegram-бот розуміє голосове або текст: ставить завдання в Todoist із часом, зберігає думку у «Вхідні».</span></div><span class="ms-badge ms-badge--moon">Далі</span></div><div class="ms-phase"><span class="ms-phase-dot">5</span><div class="ms-row-body"><span class="ms-row-title">Світ «Я» на справжніх даних</span><span class="ms-row-meta">Щоденник, цілі та звички зберігаються на сервері; завдання беруться з Todoist.</span></div><span class="ms-badge">Згодом</span></div><div class="ms-phase"><span class="ms-phase-dot">6</span><div class="ms-row-body"><span class="ms-row-title">Студія</span><span class="ms-row-meta">Чернетка допису з власних записів, схвалення людиною, публікація в Telegram-канал за розкладом.</span></div><span class="ms-badge">Згодом</span></div><div class="ms-phase"><span class="ms-phase-dot">7</span><div class="ms-row-body"><span class="ms-row-title">Кола</span><span class="ms-row-meta">Мала група зі спільною метою: спільні кроки й підтримка.</span></div><span class="ms-badge">Згодом</span></div><div class="ms-phase"><span class="ms-phase-dot">8</span><div class="ms-row-body"><span class="ms-row-title">Інші канали</span><span class="ms-row-meta">Instagram і Facebook: потрібен професійний акаунт і застосунок Meta.</span></div><span class="ms-badge">Згодом</span></div><div class="ms-phase"><span class="ms-phase-dot">9</span><div class="ms-row-body"><span class="ms-row-title">Решта модулів</span><span class="ms-row-meta">Беремо лише те, для чого є щоденна потреба; решта лишається на карті світів.</span></div><span class="ms-badge">Згодом</span></div></section></section></main></div><nav class="ms-bottom" aria-label="Нижня навігація"><a href="#today" data-go="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Сьогодні</a><a href="#inbox" data-go="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg>Вхідні</a><button type="button" class="ms-fab" aria-label="Записати думку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><a href="#journal" data-go="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Щоденник</a><a href="#tasks" data-go="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Справи</a></nav></div>
+<script>
+(function(){var ids=["today", "inbox", "journal", "tasks", "studio", "progress"];function go(id){if(ids.indexOf(id)<0)id="today";document.querySelectorAll("[data-screen]").forEach(function(s){s.hidden=s.dataset.screen!==id});document.querySelectorAll("[data-go]").forEach(function(a){if(a.dataset.go===id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});window.scrollTo(0,0)}
+document.addEventListener("click",function(e){var a=e.target.closest("[data-go]");if(a){e.preventDefault();history.replaceState(null,"","#"+a.dataset.go);go(a.dataset.go);return}
+var b=e.target.closest(".ms-seg button,.ms-chip");if(b){b.parentNode.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true")}
+if(e.target.closest("#theme")){var h=document.documentElement;h.dataset.theme=h.dataset.theme==="light"?"shadow":"light"}});
+document.addEventListener("change",function(e){if(e.target.classList.contains("ms-check")){var t=e.target.parentNode.querySelector(".ms-row-title");if(t)t.classList.toggle("is-done",e.target.checked)}});
+go(location.hash.slice(1)||"today")})();
+</script>
+</body>
+</html>

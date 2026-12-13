@@ -39,9 +39,10 @@ test("/growth/goals/[id]: відмітка кроку повертається �
   await page.goto(`/growth/goals/${goal?.id ?? ""}`);
   const check = page.getByRole("checkbox", { name: step?.title ?? "" });
   await expect(check).toBeVisible();
-  const before = await check.getAttribute("aria-checked");
+  const before = await check.isChecked();
 
   await check.click();
   await expect(page.getByText("Щось пішло не так")).toBeVisible();
-  await expect(check).toHaveAttribute("aria-checked", before ?? "false");
+  if (before) await expect(check).toBeChecked();
+  else await expect(check).not.toBeChecked();
 });

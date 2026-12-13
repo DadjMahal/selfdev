@@ -17,20 +17,14 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <header className={cn("flex flex-col gap-3 border-b border-line pb-5", className)}>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <header className={cn("ms-hero", className)}>
+      {eyebrow ? <p className="ms-eyebrow">{eyebrow}</p> : null}
+      <div className="ms-hero-row">
         <div className="flex min-w-0 flex-col gap-2">
-          {eyebrow ? (
-            <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-fg-muted">
-              {eyebrow}
-            </div>
-          ) : null}
-          <h1 className="font-display text-3xl leading-tight text-fg">{title}</h1>
-          {description ? (
-            <p className="measure text-sm text-fg-secondary">{description}</p>
-          ) : null}
+          <h1 className="ms-title">{title}</h1>
+          {description ? <p className="ms-lead">{description}</p> : null}
         </div>
-        {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+        {actions ? <div className="ms-inline">{actions}</div> : null}
       </div>
       {children}
     </header>
@@ -57,16 +51,10 @@ export function SectionHeading({
   return (
     <div className={cn("flex flex-wrap items-end justify-between gap-3", className)}>
       <div className="flex flex-col gap-1">
-        <Heading
-          id={id}
-          className={cn(
-            "font-display text-fg",
-            level === 2 ? "text-2xl leading-snug" : "text-xl leading-snug",
-          )}
-        >
+        <Heading id={id} className={level === 2 ? "ms-h2" : "ms-h2 text-lg"}>
           {title}
         </Heading>
-        {description ? <p className="text-sm text-fg-secondary">{description}</p> : null}
+        {description ? <p className="ms-small">{description}</p> : null}
       </div>
       {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
     </div>

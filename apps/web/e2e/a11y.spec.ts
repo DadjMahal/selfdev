@@ -6,8 +6,9 @@ import { expect, test } from "./fixtures";
 const pages = [
   { route: "/design", title: "Дизайн-система" },
   { route: "/map", title: "Карта світів" },
-  { route: "/today", title: "Сьогодні" },
-  { route: "/journal", title: /Щоденник/ },
+  /* Заголовок «Сьогодні» — привітання, «Щоденника» — назва місяця (прототип ліда). */
+  { route: "/today", title: /,/ },
+  { route: "/journal", title: /[А-ЯІЇЄ][а-яіїє]+/ },
   { route: "/journal/summary", title: /Підсумки/ },
   { route: "/growth", title: /Розвиток/ },
   { route: "/growth/habits", title: /Звички/ },

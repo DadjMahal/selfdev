@@ -22,6 +22,8 @@ const DESKTOP = { width: 1280, height: 900 };
  */
 /** Стани для екранів зі списками (група B). */
 const counts: Record<string, number> = {};
+/* Екрани, де h1 навмисно не дорівнює назві модуля (прототип ліда): привітання й місяць. */
+const H1: Record<string, RegExp> = { "/today": /,/, "/journal": /^[А-ЯІЇЄ][а-яіїє]+$/ };
 function count(group: string, amount: number): void {
   counts[group] = (counts[group] ?? 0) + amount;
 }
@@ -116,7 +118,9 @@ test.describe("група A: екрани світу «Я»", () => {
       for (const theme of THEMES) {
         const desktop = await openPage(browser, baseUrlOf(test.info()), screen.route, theme, DESKTOP);
         if (!desktop) continue;
-        await expect(desktop.locator("h1")).toContainText(screen.title);
+        const heading = H1[screen.route];
+        if (heading) await expect(desktop.locator("h1")).toHaveText(heading);
+        else await expect(desktop.locator("h1")).toContainText(screen.title);
         await shoot(desktop, theme, DESKTOP.width, screen.slug);
         count("A", 1);
         await desktop.context().close();

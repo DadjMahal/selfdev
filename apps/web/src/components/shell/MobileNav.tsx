@@ -27,42 +27,30 @@ export function MobileNav() {
 
   return (
     <>
-      <nav
-        aria-label={t.shell.mobileNav}
-        className="fixed inset-x-0 bottom-0 z-30 flex items-stretch justify-between border-t border-line bg-surface px-2 pb-1 lg:hidden"
-      >
-        {items.slice(0, 2).map((item) => (
-          <MobileItem
-            key={item.route}
-            route={item.route}
-            icon={item.icon}
-            labelKey={item.labelKey}
-            active={activeModule?.route === item.route}
-          />
-        ))}
-
-        <button
-          type="button"
-          onClick={openCapture}
-          aria-label={t.shell.quickCapture}
-          className="mx-1 -mt-4 inline-flex size-14 items-center justify-center self-center rounded-full bg-accent text-on-accent shadow-md"
-        >
-          <Sparkles aria-hidden="true" className="size-5" strokeWidth={1.5} />
+      <nav aria-label={t.shell.mobileNav} className="ms-bottom">
+        <MobileItem
+          route={items[0].route}
+          icon={items[0].icon}
+          labelKey={items[0].labelKey}
+          active={activeModule?.route === items[0].route}
+        />
+        <MobileItem
+          route={items[1].route}
+          icon={items[1].icon}
+          labelKey={items[1].labelKey}
+          active={activeModule?.route === items[1].route}
+        />
+        <button type="button" onClick={openCapture} aria-label={t.shell.quickCapture} className="ms-fab">
+          <Sparkles aria-hidden="true" strokeWidth={1.5} />
         </button>
-
         <MobileItem
           route={items[2].route}
           icon={items[2].icon}
           labelKey={items[2].labelKey}
           active={activeModule?.route === items[2].route}
         />
-
-        <button
-          type="button"
-          onClick={() => setMenuOpen(true)}
-          className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-xs text-fg-secondary"
-        >
-          <Menu aria-hidden="true" className="size-5" strokeWidth={1.5} />
+        <button type="button" onClick={() => setMenuOpen(true)}>
+          <Menu aria-hidden="true" strokeWidth={1.5} />
           {t.shell.mobileMenu}
         </button>
       </nav>
@@ -127,23 +115,9 @@ function MobileItem({
 }) {
   const t = useT();
   return (
-    <Link
-      href={route}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-md text-xs",
-        active ? "text-fg" : "text-fg-secondary",
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "absolute inset-x-4 top-0 h-0.5 rounded-full",
-          active ? "bg-accent" : "bg-transparent",
-        )}
-      />
-      <Icon aria-hidden="true" className="size-5" strokeWidth={active ? 2 : 1.5} />
-      <span className={active ? "font-medium" : undefined}>{t.shell[labelKey]}</span>
+    <Link href={route} aria-current={active ? "page" : undefined}>
+      <Icon aria-hidden="true" strokeWidth={active ? 2 : 1.5} />
+      {t.shell[labelKey]}
     </Link>
   );
 }
