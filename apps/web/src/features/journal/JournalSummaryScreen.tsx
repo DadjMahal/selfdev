@@ -126,8 +126,8 @@ export function JournalSummaryScreen() {
       </div>
 
       {period === "custom" ? (
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-sm text-fg">
+        <div className="ms-inline items-end">
+          <label className="ms-field">
             {t.journal.periodCustomFrom}
             <Input
               type="date"
@@ -138,7 +138,7 @@ export function JournalSummaryScreen() {
               }
             />
           </label>
-          <label className="flex flex-col gap-1 text-sm text-fg">
+          <label className="ms-field">
             {t.journal.periodCustomTo}
             <Input
               type="date"
@@ -164,26 +164,26 @@ export function JournalSummaryScreen() {
         <EmptyState title={t.journal.empty} description={t.journal.noEntriesInPeriod} />
       ) : (
         <div className="flex flex-col gap-4" data-testid="summary-period" data-period={`${range.from}/${range.to}`}>
-          <div className="grid gap-3 sm:grid-cols-4">
+          <div className="ms-grid ms-cols-3 sm:grid-cols-4">
             <Card>
-              <p className="text-sm text-fg-muted">{t.journal.entriesCount}</p>
-              <p className="font-display text-2xl text-fg" data-testid="summary-entries">
+              <p className="ms-small">{t.journal.entriesCount}</p>
+              <p className="ms-num" data-testid="summary-entries">
                 {data.entries_count}
               </p>
             </Card>
             <Card>
-              <p className="text-sm text-fg-muted">{t.journal.words}</p>
-              <p className="font-display text-2xl text-fg">{data.words_count}</p>
+              <p className="ms-small">{t.journal.words}</p>
+              <p className="ms-num">{data.words_count}</p>
             </Card>
             <Card>
-              <p className="text-sm text-fg-muted">{t.journal.daysWithEntries}</p>
-              <p className="font-display text-2xl text-fg">
+              <p className="ms-small">{t.journal.daysWithEntries}</p>
+              <p className="ms-num">
                 {data.days_with_entries.length} {t.journal.ofDays} {rangeLength(range)}
               </p>
             </Card>
             <Card>
-              <p className="text-sm text-fg-muted">{t.journal.averageMood}</p>
-              <p className="font-display text-2xl text-fg">
+              <p className="ms-small">{t.journal.averageMood}</p>
+              <p className="ms-num">
                 {data.mood_avg === null ? "—" : data.mood_avg.toFixed(1)}
               </p>
             </Card>
